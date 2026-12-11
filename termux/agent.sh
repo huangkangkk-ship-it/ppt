@@ -46,12 +46,14 @@ while true; do
         cat "$OUT"
       } > "$RESULT"
       rm -f "$OUT"
-      printf '%s' "$ID" > "$STATE"
-
       git add "$RESULT"
       git commit -m "Termux agent result $ID" >/dev/null 2>&1 || true
       git pull --rebase origin "$BRANCH" >/dev/null 2>&1 || true
-      git push origin "$BRANCH" || echo "[agent] Push failed; will retry after next poll."
+      if git push origin "$BRANCH"; then
+        printf '%s' "$ID" > "$STATE"
+      else
+        echo "[agent] Push failed; task will be retried after next poll."
+      fi
     fi
   fi
 
