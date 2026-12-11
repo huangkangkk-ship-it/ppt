@@ -34,27 +34,33 @@ jobs:
           cache: maven
           cache-dependency-path: upstream/server/pom.xml
 
-      - name: Compile and package server
+      - name: Run upstream server regression tests and package
         working-directory: upstream/server
         run: |
-          mvn -B -DskipTests clean package dependency:copy-dependencies \
+          mvn -B "-Dtest=!PassportTest" clean verify dependency:copy-dependencies \
             -DincludeScope=runtime -DoutputDirectory=target/lib
 
       - name: Assemble portable server bundle
+        shell: bash
         run: |
+          set -euo pipefail
           mkdir -p dist/PopTag-Server
-          cp upstream/server/target/*.jar dist/PopTag-Server/
+          mapfile -t jars < <(find upstream/server/target -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' | sort)
+          if [[ ${#jars[@]} -eq 0 ]]; then
+            echo "No server JAR produced by Maven" >&2
+            exit 1
+          fi
+          for jar in "${jars[@]}"; do cp "$jar" dist/PopTag-Server/; done
           cp -R upstream/server/target/lib dist/PopTag-Server/lib
-          cp upstream/server/Config.yaml dist/PopTag-Server/ 2>/dev/null || true
+          if [[ -f upstream/server/Config.yaml ]]; then cp upstream/server/Config.yaml dist/PopTag-Server/; fi
           cat > dist/PopTag-Server/README.txt <<'EOF'
           PopTag server cloud build
           Requires Java 21 or newer.
-          Start command (from this directory):
-            java -cp "YOUR_SERVER_JAR:lib/*" bnbemu.MainKt
-          This bundle is the server only. It is not an Android game client or APK.
+          Start with:
+            java -cp "bnb-emu-1.0-SNAPSHOT.jar:lib/*" bnbemu.MainKt
+          This bundle contains the server only. It is not an Android game client or APK.
           EOF
-          cd dist
-          zip -qr PopTag-Server-Linux.zip PopTag-Server
+          (cd dist && zip -qr PopTag-Server-Linux.zip PopTag-Server)
 
       - name: Upload server bundle
         uses: actions/upload-artifact@v4
