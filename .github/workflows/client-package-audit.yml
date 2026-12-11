@@ -47,7 +47,7 @@ jobs:
           {
             echo
             echo "## Startup script contents"
-            find /tmp/poptag-script-extract -type f -print -exec sh -c 'echo "--- $1"; sed -n "1,220p" "$1"' _ {} ;
+            find /tmp/poptag-script-extract -type f -print -exec sh -c 'echo "--- $1"; sed -n "1,220p" "$1"' _ {} +
           } >> /tmp/client-audit-report.txt
 
           echo
