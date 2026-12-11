@@ -1,28 +1,44 @@
 #!/data/data/com.termux/files/usr/bin/bash
-set -euo pipefail
+set -Eeuo pipefail
 
 REPO_URL="https://github.com/Fish0731/PopTag.git"
-SRC_DIR="${HOME}/PopTag-src"
+SRC_DIR="${POPTAG_SRC_DIR:-$HOME/PopTag-src}"
+SERVER_DIR="$SRC_DIR/server"
 
-echo "== PopTag Android/Termux 服务端构建验证 =="
+fail() { echo "[失败] $*" >&2; exit 1; }
+command -v pkg >/dev/null 2>&1 || fail "请在 Termux 终端内运行此脚本。"
+
+echo "=========================================="
+echo " PopTag Android / Termux 服务端安装与构建"
+echo "=========================================="
+echo "[1/5] 更新 Termux 软件包..."
 pkg update -y
-pkg install -y git openjdk-17 maven
+echo "[2/5] 安装构建依赖（Java 21、Maven、Git）..."
+pkg install -y git openjdk-21 maven
 
+echo "[3/5] 获取原版服务端源码..."
 if [ -d "$SRC_DIR/.git" ]; then
-  git -C "$SRC_DIR" pull --ff-only
+  git -C "$SRC_DIR" fetch --depth=1 origin
+  git -C "$SRC_DIR" reset --hard origin/HEAD 2>/dev/null || git -C "$SRC_DIR" pull --ff-only
 else
-  git clone "$REPO_URL" "$SRC_DIR"
+  git clone --depth=1 "$REPO_URL" "$SRC_DIR"
 fi
+[ -f "$SERVER_DIR/pom.xml" ] || fail "没有找到 server/pom.xml，源码目录不正确。"
 
-cd "$SRC_DIR/server"
-echo "Java:"
+echo "[4/5] 检查 Java 与 Maven..."
 java -version
-echo "Maven:"
 mvn -version
 
-echo "开始编译 Kotlin 服务端（暂不运行）..."
-mvn -DskipTests compile
+echo "[5/5] 编译服务端并复制运行依赖..."
+cd "$SERVER_DIR"
+mvn -B -DskipTests clean compile dependency:copy-dependencies -DincludeScope=runtime -DoutputDirectory=target/lib
+
+mkdir -p "$SERVER_DIR/data/local-accounts" "$SRC_DIR/logs"
+[ -f "$SERVER_DIR/Config.yaml" ] || fail "缺少 server/Config.yaml"
 
 echo
-echo "编译完成。注意：这只验证服务端，不是 Android 游戏客户端，也不是 APK。"
-echo "下一步需要在手机上运行服务端并检查 TCP/UDP 端口。"
+echo "[成功] 服务端构建完成。"
+echo "源码位置：$SRC_DIR"
+echo "启动命令：bash $HOME/ppt/termux/run-server.sh start"
+echo "如果本仓库不在 ~/ppt，请进入仓库目录后运行：bash termux/run-server.sh start"
+echo "注意：此结果仅代表服务端构建成功，不代表 Windows 客户端已能在 Android 运行。"
