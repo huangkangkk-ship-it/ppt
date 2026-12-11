@@ -39,7 +39,7 @@ jobs:
           {
             echo
             echo "## Important files"
-            grep -Ei '^Path = .*([/\\\\](Start|Stop)\\.cmd|CA\\.exe|改服务器地址\\.cmd|Config\\.ya?ml|\\.dll$|javaw?\\.exe$)' /tmp/archive-listing.txt || true
+            grep -Ei '^Path = .*(Start|Stop)[.]cmd$|^Path = .*CA[.]exe$|^Path = .*改服务器地址[.]cmd$|^Path = .*Config[.]ya?ml$|^Path = .*[.]dll$|^Path = .*javaw?[.]exe$' /tmp/archive-listing.txt || true
           } >> /tmp/client-audit-report.txt
 
           mkdir -p /tmp/poptag-script-extract
