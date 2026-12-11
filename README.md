@@ -10,9 +10,13 @@
 
 ## Android 当前操作入口
 
-在 Termux 中先把本仓库克隆到手机（私有仓库需要 GitHub CLI 登录权限），然后进入仓库目录：
+在 Termux 中先确认 GitHub CLI 已登录（你的仓库是私有仓库），再克隆迁移仓库：
 
 ```sh
+pkg install -y gh git
+gh auth status
+gh repo clone huangkangkk-ship-it/ppt ~/ppt
+cd ~/ppt
 bash termux/build-server.sh
 bash termux/run-server.sh start
 bash termux/run-server.sh status
