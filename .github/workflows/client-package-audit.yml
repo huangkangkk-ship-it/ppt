@@ -71,3 +71,49 @@ jobs:
           path: audit/CLIENT-PACKAGE-AUDIT.txt
           if-no-files-found: error
           retention-days: 14
+
+  windows-server-smoke-test:
+    runs-on: windows-latest
+    steps:
+      - name: Download and extract verified upstream package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          $url = "https://github.com/Fish0731/PopTag/releases/download/v2026.12.10-mapfix/PopTag-2010-LAN-Local-20261210.7z"
+          $expected = "7090cfef726e6e36cbf7b7fd5ae71a434f37a0ef8e4e3803587a99fc11491ed0"
+          $archive = Join-Path $env:RUNNER_TEMP "poptag-client.7z"
+          $root = Join-Path $env:RUNNER_TEMP "poptag-client"
+          Invoke-WebRequest -Uri $url -OutFile $archive
+          $actual = (Get-FileHash -Algorithm SHA256 $archive).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) { throw "Release archive SHA-256 mismatch: $actual" }
+          $sevenZip = Join-Path $env:ProgramFiles "7-Zip\7z.exe"
+          if (-not (Test-Path $sevenZip)) { choco install 7zip -y --no-progress; $sevenZip = Join-Path $env:ProgramFiles "7-Zip\7z.exe" }
+          New-Item -ItemType Directory -Path $root -Force | Out-Null
+          & $sevenZip x $archive "-o$root" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "7-Zip extraction failed: $LASTEXITCODE" }
+          "POPTAG_ROOT=$root" >> $env:GITHUB_ENV
+
+      - name: Start the bundled local server with the original PowerShell launcher
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = $env:POPTAG_ROOT
+          Set-Location $root
+          & (Join-Path $root "Start.ps1") -ServerOnly
+          $ports = @(Get-NetTCPConnection -State Listen -LocalPort 3838,47611 -ErrorAction SilentlyContinue | Select-Object -ExpandProperty LocalPort -Unique)
+          if ((3838 -notin $ports) -or (47611 -notin $ports)) {
+            Get-Content (Join-Path $root "logs/server.err.log") -ErrorAction SilentlyContinue
+            throw "Bundled server did not open both expected ports."
+          }
+          Write-Host "Bundled server started and is listening on ports 3838 and 47611."
+          & (Join-Path $root "Stop.ps1")
+
+      - name: Upload server startup logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: PopTag-Windows-Server-Smoke-Logs
+          path: ${{ runner.temp }}/poptag-client/logs/*.log
+          if-no-files-found: ignore
+          retention-days: 7
