@@ -14,12 +14,12 @@ echo "=========================================="
 echo "[1/5] 更新 Termux 软件包..."
 pkg update -y
 echo "[2/5] 安装构建依赖（Java 21、Maven、Git）..."
-pkg install -y git openjdk-21 maven
+pkg install -y git openjdk-21 maven iproute2
 
 echo "[3/5] 获取原版服务端源码..."
 if [ -d "$SRC_DIR/.git" ]; then
-  git -C "$SRC_DIR" fetch --depth=1 origin
-  git -C "$SRC_DIR" reset --hard origin/HEAD 2>/dev/null || git -C "$SRC_DIR" pull --ff-only
+  git -C "$SRC_DIR" fetch --depth=1 origin main
+  git -C "$SRC_DIR" reset --hard FETCH_HEAD
 else
   git clone --depth=1 "$REPO_URL" "$SRC_DIR"
 fi
@@ -27,6 +27,8 @@ fi
 
 echo "[4/5] 检查 Java 与 Maven..."
 java -version
+JAVA_MAJOR="$(java -version 2>&1 | head -n 1 | sed 's/.*version "\([0-9]*\).*/\1/')"
+[ -n "$JAVA_MAJOR" ] && [ "$JAVA_MAJOR" -ge 21 ] || fail "需要 Java 21 或更高版本。"
 mvn -version
 
 echo "[5/5] 编译服务端并复制运行依赖..."
