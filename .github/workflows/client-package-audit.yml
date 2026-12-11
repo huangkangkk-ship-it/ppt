@@ -45,7 +45,7 @@ jobs:
           } >> /tmp/client-audit-report.txt
 
           mkdir -p /tmp/poptag-script-extract
-          7z x -y -o/tmp/poptag-script-extract /tmp/poptag-client.7z '*Start.cmd' '*Stop.cmd' '*Start.ps1' '*Stop.ps1' '*改服务器地址.cmd' 'client/CA.exe' >/tmp/7z-extract.log || true
+          7z x -y -o/tmp/poptag-script-extract /tmp/poptag-client.7z '*Start.cmd' '*Stop.cmd' '*Start.ps1' '*Stop.ps1' '*改服务器地址.cmd' 'client/CA.exe' 'runtime/bin/java.exe' >/tmp/7z-extract.log || true
           {
             echo
             echo "## Startup script contents"
@@ -56,6 +56,7 @@ jobs:
           find /tmp/poptag-script-extract -type f -printf '%p %s bytes\n' >> /tmp/client-audit-report.txt
           grep -A7 '^Path = Start.ps1$' /tmp/archive-listing.txt >> /tmp/client-audit-report.txt || true
           if [[ -f /tmp/poptag-script-extract/client/CA.exe ]]; then file /tmp/poptag-script-extract/client/CA.exe >> /tmp/client-audit-report.txt; fi
+          if [[ -f /tmp/poptag-script-extract/runtime/bin/java.exe ]]; then file /tmp/poptag-script-extract/runtime/bin/java.exe >> /tmp/client-audit-report.txt; fi
 
           echo
           echo "Audit report only; proprietary client binaries and game resources are not uploaded." >> /tmp/client-audit-report.txt
