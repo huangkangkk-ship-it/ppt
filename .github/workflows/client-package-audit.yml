@@ -24,7 +24,7 @@ jobs:
         run: |
           set -euo pipefail
           url="https://github.com/Fish0731/PopTag/releases/download/v2026.12.10-mapfix/PopTag-2010-LAN-Local-20261210.7z"
-          expected="7090cfef726e6e36cbf7b7fd5ae71a434f37a0ef8e4e3803587a99fc11491ed"
+          expected="7090cfef726e6e36cbf7b7fd5ae71a434f37a0ef8e4e3803587a99fc11491ed0"
           curl --fail --location --retry 3 --output /tmp/poptag-client.7z "$url"
           actual="$(sha256sum /tmp/poptag-client.7z | awk '{print $1}')"
           echo "Downloaded SHA-256: $actual"
