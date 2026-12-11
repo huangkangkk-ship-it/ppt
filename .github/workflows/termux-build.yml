@@ -13,16 +13,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - name: Checkout upstream server source
+        run: git clone --depth=1 https://github.com/Fish0731/PopTag.git PopTag-src
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
           cache: maven
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.x"
-      - name: Checkout upstream server
-        run: git clone --depth=1 https://github.com/Fish0731/PopTag.git PopTag-src
+          cache-dependency-path: PopTag-src/server/pom.xml
       - name: Compile server and runtime dependencies
         working-directory: PopTag-src/server
         run: mvn -B -DskipTests clean compile dependency:copy-dependencies -DincludeScope=runtime -DoutputDirectory=target/lib
