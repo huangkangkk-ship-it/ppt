@@ -1,0 +1,64 @@
+name: Audit upstream Windows client package
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/client-package-audit.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-release-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install 7-Zip
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y p7zip-full
+
+      - name: Download and verify upstream release archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://github.com/Fish0731/PopTag/releases/download/v2026.12.10-mapfix/PopTag-2010-LAN-Local-20261210.7z"
+          expected="7090cfef726e6e36cbf7b7fd5ae71a434f37a0ef8e4e3803587a99fc11491ed"
+          curl --fail --location --retry 3 --output /tmp/poptag-client.7z "$url"
+          actual="$(sha256sum /tmp/poptag-client.7z | awk '{print $1}')"
+          test "$actual" = "$expected"
+          echo "SHA-256 verified: $actual" > /tmp/client-audit-report.txt
+          echo "Archive size: $(stat -c '%s bytes' /tmp/poptag-client.7z)" >> /tmp/client-audit-report.txt
+
+      - name: Inspect archive structure and startup scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          7z l -slt /tmp/poptag-client.7z > /tmp/archive-listing.txt
+          {
+            echo
+            echo "## Important files"
+            grep -Ei '^Path = .*([/\\\\](Start|Stop)\\.cmd|CA\\.exe|改服务器地址\\.cmd|Config\\.ya?ml|\\.dll$|javaw?\\.exe$)' /tmp/archive-listing.txt || true
+          } >> /tmp/client-audit-report.txt
+
+          mkdir -p /tmp/poptag-script-extract
+          7z x -y -o/tmp/poptag-script-extract /tmp/poptag-client.7z '*Start.cmd' '*Stop.cmd' '*改服务器地址.cmd' >/tmp/7z-extract.log || true
+          {
+            echo
+            echo "## Startup script contents"
+            find /tmp/poptag-script-extract -type f -print -exec sh -c 'echo "--- $1"; sed -n "1,220p" "$1"' _ {} ;
+          } >> /tmp/client-audit-report.txt
+
+          echo
+          echo "Audit report only; proprietary client binaries and game resources are not uploaded." >> /tmp/client-audit-report.txt
+          mkdir -p audit
+          cp /tmp/client-audit-report.txt audit/CLIENT-PACKAGE-AUDIT.txt
+
+      - name: Upload text-only audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: PopTag-Client-Package-Audit
+          path: audit/CLIENT-PACKAGE-AUDIT.txt
+          if-no-files-found: error
+          retention-days: 14
