@@ -4,26 +4,24 @@
 
 ## 当前进度
 
-- 已确认上游包含 Windows 原生客户端（CA.exe、DLL、资源）和 Kotlin/Netty 服务端。
-- 已添加 GitHub Actions 云端构建工作流：`.github/workflows/cloud-build.yml`。
-- 已添加安卓迁移技术状态说明：`android/README.md`。
+- 已确认上游包含 Windows 原生客户端和 Kotlin/Netty 服务端。
+- 已在 GitHub Actions 云端成功编译、打包上游 Linux 服务端。
+- 云端工作流现已升级为先运行上游服务端回归测试，再打包构建产物。
+- 已记录客户端缺口与安卓移植路线：见 [客户端可行性分析](android/CLIENT-FEASIBILITY.md)。
 - **目前还没有可安装的 Android APK，也没有可直接游玩的网页客户端。**
 
 ## 云端构建
 
-打开本仓库的 [Actions](https://github.com/huangkangkk-ship-it/ppt/actions)，选择 **Cloud build PopTag server** 工作流。构建成功后，在对应运行记录的 Artifacts 中下载 `PopTag-Server-Linux`。
+打开本仓库的 [Actions](https://github.com/huangkangkk-ship-it/ppt/actions)，选择 **Cloud build PopTag server**。构建成功后，在对应运行记录的 Artifacts 中下载 `PopTag-Server-Linux`。
 
-这只是 Linux 服务端构建包，不是 Android 客户端，也不会自动提供 24 小时在线服务器。
+这只是 Linux 服务端构建包，不是 Android 客户端，也不会自动提供 24 小时在线游戏服务器。
 
-## 下一阶段
+## 安卓客户端下一阶段
 
-1. 先验证云端服务端构建是否通过。
-2. 评估原版 Windows 客户端在 Android 兼容层的可运行性。
-3. 如果兼容层不可用，再开展真正的 Android 客户端移植（协议、资源、渲染、输入和音频）。
-4. 以安卓手机实际登录、大厅、建房和对局作为验收标准。
+上游 Git 树没有客户端源代码、Android 工程或网页客户端。原版客户端和资源另在上游 Release 的 Windows 整合包中。真正移植必须复用兼容层运行原版客户端并验证，或从协议、资源解码、渲染、音频和触控开始重新实现客户端。
 
-## 重要限制
+最终验收标准：安卓手机实际登录、大厅、建房、进入对局并完成一局游戏。
 
-原仓库没有可直接编译的 Android 客户端源码。不能将 CA.exe 直接转换成 APK，也不能用一个 WebView 空壳冒充完整移植。GitHub Actions 是临时构建环境，不是持续运行的游戏服务器。
+## 限制
 
-版权属于原权利人；未经许可不公开重新分发原版客户端及受保护资源。
+不能将 CA.exe 直接转换成 APK，也不能用 WebView 空壳冒充完整移植。GitHub Actions 是临时构建环境，不是持续运行的游戏服务器。未经许可不公开重新分发原版客户端及受保护资源。
