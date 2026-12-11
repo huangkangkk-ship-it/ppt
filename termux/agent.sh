@@ -27,7 +27,7 @@ while true; do
     ACTION="${LINE#*|}"
     LAST_ID="$(cat "$STATE" 2>/dev/null || true)"
 
-    if [ -n "$ID" ] && [ "$ID" != "$LINE" ] && [ "$ID" != "$LAST_ID" ]; then
+    if [ -n "$ID" ] && [ "$ID" != "$LINE" ] && [ "$ACTION" != "none" ] && [ "$ID" != "$LAST_ID" ]; then
       echo "[agent] Received task $ID: $ACTION"
       OUT="$(mktemp)"
       RC=0
