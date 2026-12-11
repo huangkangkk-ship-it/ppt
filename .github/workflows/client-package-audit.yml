@@ -45,12 +45,13 @@ jobs:
           } >> /tmp/client-audit-report.txt
 
           mkdir -p /tmp/poptag-script-extract
-          7z x -y -o/tmp/poptag-script-extract /tmp/poptag-client.7z '*Start.cmd' '*Stop.cmd' '*改服务器地址.cmd' >/tmp/7z-extract.log || true
+          7z x -y -o/tmp/poptag-script-extract /tmp/poptag-client.7z '*Start.cmd' '*Stop.cmd' '*Start.ps1' '*Stop.ps1' '*改服务器地址.cmd' 'client/CA.exe' >/tmp/7z-extract.log || true
           {
             echo
             echo "## Startup script contents"
             find /tmp/poptag-script-extract -type f -print -exec sh -c 'echo "--- $1"; sed -n "1,220p" "$1"' _ {} +
           } >> /tmp/client-audit-report.txt
+          if [[ -f /tmp/poptag-script-extract/client/CA.exe ]]; then file /tmp/poptag-script-extract/client/CA.exe >> /tmp/client-audit-report.txt; fi
 
           echo
           echo "Audit report only; proprietary client binaries and game resources are not uploaded." >> /tmp/client-audit-report.txt
