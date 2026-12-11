@@ -51,6 +51,25 @@ jobs:
             echo "## Startup script contents"
             find /tmp/poptag-script-extract -type f -print -exec sh -c 'echo "--- $1"; sed -n "1,220p" "$1"' _ {} +
           } >> /tmp/client-audit-report.txt
+          echo >> /tmp/client-audit-report.txt
+          echo "## Extracted file sizes" >> /tmp/client-audit-report.txt
+          find /tmp/poptag-script-extract -type f -printf '%p %s bytes\\n' >> /tmp/client-audit-report.txt
+          grep -A7 '^Path = Start.ps1
+
+          echo
+          echo "Audit report only; proprietary client binaries and game resources are not uploaded." >> /tmp/client-audit-report.txt
+          mkdir -p audit
+          cp /tmp/client-audit-report.txt audit/CLIENT-PACKAGE-AUDIT.txt
+          cat audit/CLIENT-PACKAGE-AUDIT.txt
+
+      - name: Upload text-only audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: PopTag-Client-Package-Audit
+          path: audit/CLIENT-PACKAGE-AUDIT.txt
+          if-no-files-found: error
+          retention-days: 14
+ /tmp/archive-listing.txt >> /tmp/client-audit-report.txt || true
           if [[ -f /tmp/poptag-script-extract/client/CA.exe ]]; then file /tmp/poptag-script-extract/client/CA.exe >> /tmp/client-audit-report.txt; fi
 
           echo
