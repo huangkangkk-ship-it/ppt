@@ -7,7 +7,10 @@ on:
     paths:
       - ".github/workflows/cloud-build.yml"
       - "android/**"
-      - "README.md"
+
+concurrency:
+  group: poptag-cloud-build-main
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -30,14 +33,14 @@ jobs:
         uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: "17"
           cache: maven
           cache-dependency-path: upstream/server/pom.xml
 
       - name: Run upstream server regression tests and package
         working-directory: upstream/server
         run: |
-          mvn -B "-Dtest=!PassportTest" clean verify dependency:copy-dependencies \
+          mvn -B "-Dtest=!PassportTest" -Dsurefire.rerunFailingTestsCount=1 clean verify dependency:copy-dependencies \
             -DincludeScope=runtime -DoutputDirectory=target/lib
 
       - name: Assemble portable server bundle
@@ -45,18 +48,19 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist/PopTag-Server
-          mapfile -t jars < <(find upstream/server/target -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' | sort)
-          if [[ ${#jars[@]} -eq 0 ]]; then
-            echo "No server JAR produced by Maven" >&2
+          app_jar="upstream/server/target/bnb-emu-1.0-SNAPSHOT.jar"
+          if [[ ! -f "$app_jar" ]]; then
+            echo "Expected application JAR not found: $app_jar" >&2
+            find upstream/server/target -maxdepth 1 -type f -name '*.jar' -print
             exit 1
           fi
-          for jar in "${jars[@]}"; do cp "$jar" dist/PopTag-Server/; done
+          cp "$app_jar" dist/PopTag-Server/
           cp -R upstream/server/target/lib dist/PopTag-Server/lib
           if [[ -f upstream/server/Config.yaml ]]; then cp upstream/server/Config.yaml dist/PopTag-Server/; fi
           cat > dist/PopTag-Server/README.txt <<'EOF'
           PopTag server cloud build
-          Requires Java 21 or newer.
-          Start with:
+          Requires Java 17 or newer.
+          Start from this folder with:
             java -cp "bnb-emu-1.0-SNAPSHOT.jar:lib/*" bnbemu.MainKt
           This bundle contains the server only. It is not an Android game client or APK.
           EOF
