@@ -18,6 +18,10 @@
 4. 服务端启动后才运行 `client/CA.exe`。
 5. `Stop.ps1` 同样依赖 `Get-CimInstance` 和 `Stop-Process`。
 
+## 原版启动链的 Windows 验证
+
+GitHub Actions 在 Windows Server 2025 上下载并校验原版整合包，执行原版 `Start.ps1 -ServerOnly`，成功监听本地端口 3838 和 47611，随后调用 `Stop.ps1` 关闭服务端。这证明整合包的服务端启动链在原生 Windows 环境可正常工作；它不代表客户端 GUI 已被自动测试，也不代表 Winlator 兼容。
+
 ## 对 Winlator 的意义
 
 Winlator 基于 Wine 的 Windows 兼容环境。原版入口并不是直接运行游戏，而是先要求 PowerShell，再使用 Windows 进程/网络管理 cmdlet。若该环境没有可用的 PowerShell 或对应 cmdlet，点击 `Start.cmd` 可能无法启动；只运行 `CA.exe` 又会缺少先行启动的本地服务端。
