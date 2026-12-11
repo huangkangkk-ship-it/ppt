@@ -32,6 +32,7 @@ start_server() {
   fi
   rm -f "$PID_FILE"
   echo "[启动] 正在启动 PopTag 服务端..."
+  if command -v termux-wake-lock >/dev/null 2>&1; then termux-wake-lock || true; fi
   (
     cd "$SERVER_DIR"
     nohup java $JAVA_OPTS -cp "target/classes:target/lib/*" bnbemu.MainKt >>"$OUT_LOG" 2>>"$ERR_LOG" </dev/null &
@@ -60,9 +61,10 @@ stop_server() {
   local pid
   pid="$(cat "$PID_FILE")"
   kill "$pid" 2>/dev/null || true
-  for _ in $(seq 1 20); do
+  for ((i=0; i<20; i++)); do
     if ! kill -0 "$pid" 2>/dev/null; then
       rm -f "$PID_FILE"
+      if command -v termux-wake-unlock >/dev/null 2>&1; then termux-wake-unlock || true; fi
       echo "[已停止]"
       return
     fi
@@ -70,6 +72,7 @@ stop_server() {
   done
   kill -9 "$pid" 2>/dev/null || true
   rm -f "$PID_FILE"
+  if command -v termux-wake-unlock >/dev/null 2>&1; then termux-wake-unlock || true; fi
   echo "[已强制停止]"
 }
 status_server() {
