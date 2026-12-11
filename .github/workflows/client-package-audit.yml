@@ -27,7 +27,9 @@ jobs:
           expected="7090cfef726e6e36cbf7b7fd5ae71a434f37a0ef8e4e3803587a99fc11491ed"
           curl --fail --location --retry 3 --output /tmp/poptag-client.7z "$url"
           actual="$(sha256sum /tmp/poptag-client.7z | awk '{print $1}')"
-          test "$actual" = "$expected"
+          echo "Downloaded SHA-256: $actual"
+          echo "Release SHA-256: $expected"
+          if [[ "$actual" != "$expected" ]]; then echo "Archive digest mismatch" >&2; exit 1; fi
           echo "SHA-256 verified: $actual" > /tmp/client-audit-report.txt
           echo "Archive size: $(stat -c '%s bytes' /tmp/poptag-client.7z)" >> /tmp/client-audit-report.txt
 
