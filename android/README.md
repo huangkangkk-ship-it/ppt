@@ -11,6 +11,14 @@
 
 工作流 `.github/workflows/cloud-build.yml` 在 GitHub Actions 的 Linux 云端构建上游服务端，并生成 `PopTag-Server-Linux.zip` 构建产物。该产物用于后续云端部署/联机验证，不是 Android 客户端。
 
+## Winlator 试运行入口
+
+已添加一个实验性启动脚本：[Start-Winlator.bat](Start-Winlator.bat)。它绕过原版 `Start.cmd` 调用的 PowerShell，直接用整合包自带的 `runtime/bin/java.exe` 启动本地服务端，等待 15 秒后再启动 `client/CA.exe`。
+
+使用时把这个 BAT 文件下载后，放到原版整合包根目录（与 `Start.cmd` 同一层），再在 Winlator 中运行它。不要把它放进 `client` 子目录。此脚本尚未在真实安卓手机上验证；它只是绕过 PowerShell 启动链的测试方案，并不能保证 Winlator 的 x86/x64 兼容层一定能运行游戏。
+
+原版启动脚本依赖 `powershell.exe`，其 `Start.ps1` 还调用 `Get-CimInstance` 和 `Get-NetTCPConnection` 检查进程与端口。这些 Windows 管理接口在 Wine/Winlator 环境中可能不可用，是启动无反应的一个具体排查方向。客户端 `CA.exe` 已确认是 32 位 Intel x86 Windows GUI 程序。
+
 ## 安卓可玩化的技术路线
 
 1. 先通过云端构建验证上游服务端源码和依赖。
