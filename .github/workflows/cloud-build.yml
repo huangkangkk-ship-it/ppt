@@ -1,0 +1,65 @@
+name: Cloud build PopTag server
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/cloud-build.yml"
+      - "android/**"
+      - "README.md"
+
+permissions:
+  contents: read
+
+jobs:
+  build-linux-server:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout migration workspace
+        uses: actions/checkout@v4
+
+      - name: Checkout upstream PopTag source
+        uses: actions/checkout@v4
+        with:
+          repository: Fish0731/PopTag
+          ref: main
+          path: upstream
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: upstream/server/pom.xml
+
+      - name: Compile and package server
+        working-directory: upstream/server
+        run: |
+          mvn -B -DskipTests clean package dependency:copy-dependencies \
+            -DincludeScope=runtime -DoutputDirectory=target/lib
+
+      - name: Assemble portable server bundle
+        run: |
+          mkdir -p dist/PopTag-Server
+          cp upstream/server/target/*.jar dist/PopTag-Server/
+          cp -R upstream/server/target/lib dist/PopTag-Server/lib
+          cp upstream/server/Config.yaml dist/PopTag-Server/ 2>/dev/null || true
+          cat > dist/PopTag-Server/README.txt <<'EOF'
+          PopTag server cloud build
+          Requires Java 21 or newer.
+          Start command (from this directory):
+            java -cp "YOUR_SERVER_JAR:lib/*" bnbemu.MainKt
+          This bundle is the server only. It is not an Android game client or APK.
+          EOF
+          cd dist
+          zip -qr PopTag-Server-Linux.zip PopTag-Server
+
+      - name: Upload server bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: PopTag-Server-Linux
+          path: dist/PopTag-Server-Linux.zip
+          if-no-files-found: error
+          retention-days: 14
