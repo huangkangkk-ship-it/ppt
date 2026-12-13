@@ -4,7 +4,8 @@ from __future__ import annotations
 import argparse,base64,hashlib,json,struct
 from pathlib import Path
 
-PREFIXES=("LoginStage/","SelectServerStage/","Lobby/","Prepare/","GlobalUI/","Etc/")
+PREFIXES=("LoginStage/","SelectServerStage/","Lobby/","Prepare/","GlobalUI/")
+EXTRA_FILES={"Etc/Room_Num.bin","Etc/SpecialRoomChar.bin","Etc/Dlg_SelectUser.bin","Etc/Dlg_SelectUserBt_Select.bin"}
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--resource",type=Path,default=Path("resource"))
@@ -15,7 +16,7 @@ def main():
     assets={}; skipped=[]
     for entry in manifest["entries"]:
         rel=entry["file"].replace("\\","/")
-        if not rel.casefold().endswith(".bin") or not rel.startswith(PREFIXES): continue
+        if not rel.casefold().endswith(".bin") or not (rel.startswith(PREFIXES) or rel in EXTRA_FILES): continue
         path=archive/rel
         raw=path.read_bytes()
         if len(raw)<16:
