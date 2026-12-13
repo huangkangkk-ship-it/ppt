@@ -210,9 +210,11 @@ jobs:
           catalog = json.loads(catalog_text.split("window.PPT_ORIGINAL_MAP_CATALOG = ", 1)[1].strip().rstrip(";"))
           large_maps = [m for m in catalog["maps"] if m["width"] == 49 and m["height"] == 37]
           assert len(large_maps) == 1, "The original 49x37 map template must be present"
-          assert "m.width<=64&&m.height<=64" in html, "The web selector must include the original 49x37 map"
-          assert large_maps[0]["maxPlayer"] >= 4 and large_maps[0]["maxTeam"] >= 2 and len(large_maps[0]["spawns"]) >= 4, "The 49x37 map must meet the current four-player selector rules"
-          print("Installable PWA assets and original 49x37 map selector eligibility verified")
+          assert "m.width<=64&&m.height<=64" in html, "The map catalog size limit must not discard the original 49x37 template"
+          large_map = large_maps[0]
+          assert large_map["name"] == "Square01" and large_map["maxPlayer"] == 1 and len(large_map["spawns"]) == 1, "Square01's original single-player metadata must be preserved"
+          assert not (large_map["maxPlayer"] >= 4 and large_map["maxTeam"] >= 2 and len(large_map["spawns"]) >= 4), "Single-player Square01 must not enter the four-player battle selector"
+          print("Installable PWA assets and original 49x37 Square01 catalog metadata verified; correctly excluded from four-player battle selector")
           PY
       - name: Package offline game
         run: |
