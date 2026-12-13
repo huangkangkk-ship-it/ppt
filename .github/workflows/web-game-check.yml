@@ -228,7 +228,7 @@ jobs:
       - name: Package offline game
         run: |
           cd web
-          zip -r ../PPT-Web-Offline.zip index.html README.md sprite-v2.js original-sprites.js original-characters.js original-map-tiles.js original-map-layout.js original-map-catalog.js original-map-theme-assets.js original-map-runtime.js original-items.js item-rules.js manifest.webmanifest icon.svg sw.js portal.js
+          zip -r ../PPT-Web-Offline.zip index.html README.md sprite-v2.js original-sprites.js original-characters.js original-map-tiles.js original-map-layout.js original-map-catalog.js original-map-theme-assets.js original-map-runtime.js original-items.js item-rules.js manifest.webmanifest icon.svg sw.js portal.js portal-ui.js original-ui-assets.js
       - name: Upload playable offline game
         uses: actions/upload-artifact@v4
         with:
