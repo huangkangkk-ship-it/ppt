@@ -46,6 +46,12 @@ def main() -> int:
             failures.append({"map": path.stem, "error": str(exc)})
     if not maps:
         raise RuntimeError("No original map templates were decoded")
+    dimension_counts = {}
+    theme_counts = {}
+    for item in maps:
+        key = str(item["width"]) + "x" + str(item["height"])
+        dimension_counts[key] = dimension_counts.get(key, 0) + 1
+        theme_counts[item["theme"]] = theme_counts.get(item["theme"], 0) + 1
     bundle = {
         "schema": "ppt/original-map-catalog@1",
         "source": "krrr/BnbEmuResource",
@@ -57,7 +63,7 @@ def main() -> int:
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text("/* All decoded original map templates; source artwork is not altered. */\nwindow.PPT_ORIGINAL_MAP_CATALOG = " + json.dumps(bundle, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
-    print(json.dumps({"map_count": len(maps), "failure_count": len(failures), "failures": failures[:20], "original_assets_untouched": True}, ensure_ascii=False, indent=2))
+    print(json.dumps({"map_count": len(maps), "failure_count": len(failures), "dimensions": dimension_counts, "themes": theme_counts, "failures": failures[:20], "original_assets_untouched": True}, ensure_ascii=False, indent=2))
     if failures:
         raise SystemExit(2)
     return 0
