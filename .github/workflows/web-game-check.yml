@@ -113,6 +113,9 @@ jobs:
           print("HTML structure checks passed")
           PY
           node --check /tmp/game.js
+          node --check web/sprite-v2.js
+          node --check web/original-sprites.js
+          node tools/test_sprite_v2_node.js
       - name: Verify self-contained offline build
         run: |
           ! grep -Eo 'https?://[^" ]+' web/index.html
@@ -121,7 +124,7 @@ jobs:
       - name: Package offline game
         run: |
           cd web
-          zip -r ../PPT-Web-Offline.zip index.html README.md
+          zip -r ../PPT-Web-Offline.zip index.html README.md sprite-v2.js original-sprites.js
       - name: Upload playable offline game
         uses: actions/upload-artifact@v4
         with:
