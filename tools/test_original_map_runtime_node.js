@@ -44,6 +44,8 @@ const prepared = window.PPTOriginalMapRuntime.prepare("RuntimeFixture");
 assert.equal(prepared.width, 2);
 assert.equal(prepared.height, 1);
 assert.equal(prepared.cells[1].blockName, "Tile00_Box/BoxGray");
+assert.equal(prepared.shouldDrawBlock(prepared.cells[1], 2), true);
+assert.equal(prepared.shouldDrawBlock(prepared.cells[1], 0), false, "destroyed original boxes must disappear");
 assert.equal(prepared.missing.length, 0);
 assert.equal(prepared.frame("Tile00_Box/BoxGray", "Default", 100).source, "original-bytes");
 assert.equal(window.PPTOriginalMapRuntime.cacheSize(), 2);
