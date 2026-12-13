@@ -111,6 +111,7 @@ jobs:
           python3 tools/build_original_map_tiles.py --resource resource --output build/original-assets/original-map-tiles.js
           python3 tools/build_original_map_layout.py --resource resource --map-name Village00 --output build/original-assets/original-map-layout.js
           python3 tools/build_original_map_catalog.py --resource resource --output web/original-map-catalog.js
+          python3 tools/build_original_map_theme_assets.py --resource resource --output web/original-map-theme-assets.js
           python3 tools/build_original_item_sprites.py --resource resource --output build/original-assets/original-items.js
           python3 - <<'PY'
           import json
@@ -170,7 +171,7 @@ jobs:
           assert max(step["frameIndex"] for step in blink["steps"]) < blink_frame_count
           print("HTML structure and original idle-blink animation references passed")
           PY
-          python3 -m py_compile tools/build_original_character_bundles.py tools/build_original_map_tiles.py tools/build_original_map_layout.py tools/build_original_map_catalog.py tools/build_original_item_sprites.py
+          python3 -m py_compile tools/build_original_character_bundles.py tools/build_original_map_tiles.py tools/build_original_map_layout.py tools/build_original_map_catalog.py tools/build_original_map_theme_assets.py tools/build_original_item_sprites.py
           node --check /tmp/game.js
           node --check web/sprite-v2.js
           node --check web/original-sprites.js
@@ -178,6 +179,7 @@ jobs:
           node --check web/original-map-tiles.js
           node --check web/original-map-layout.js
           node --check web/original-map-catalog.js
+          node --check web/original-map-theme-assets.js
           node --check web/original-items.js
           node --check web/item-rules.js
           node tools/test_sprite_v2_node.js
@@ -199,14 +201,14 @@ jobs:
           html = (web / "index.html").read_text()
           assert 'rel="manifest"' in html and 'navigator.serviceWorker.register' in html
           sw = (web / "sw.js").read_text()
-          for name in ("index.html", "sprite-v2.js", "original-sprites.js", "original-characters.js", "original-map-tiles.js", "original-map-layout.js", "original-map-catalog.js", "original-items.js", "item-rules.js", "manifest.webmanifest", "icon.svg"):
+          for name in ("index.html", "sprite-v2.js", "original-sprites.js", "original-characters.js", "original-map-tiles.js", "original-map-layout.js", "original-map-catalog.js", "original-map-theme-assets.js", "original-items.js", "item-rules.js", "manifest.webmanifest", "icon.svg"):
               assert name in sw, f"Service worker does not precache {name}"
           print("Installable PWA manifest, icon, and offline cache references verified")
           PY
       - name: Package offline game
         run: |
           cd web
-          zip -r ../PPT-Web-Offline.zip index.html README.md sprite-v2.js original-sprites.js original-characters.js original-map-tiles.js original-map-layout.js original-map-catalog.js original-items.js item-rules.js manifest.webmanifest icon.svg sw.js
+          zip -r ../PPT-Web-Offline.zip index.html README.md sprite-v2.js original-sprites.js original-characters.js original-map-tiles.js original-map-layout.js original-map-catalog.js original-map-theme-assets.js original-items.js item-rules.js manifest.webmanifest icon.svg sw.js
       - name: Upload playable offline game
         uses: actions/upload-artifact@v4
         with:
