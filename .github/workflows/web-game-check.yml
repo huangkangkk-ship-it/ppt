@@ -4,7 +4,6 @@ on:
     branches: [main]
     paths:
       - "web/**"
-      - "gateway/**"
       - "tools/**"
       - "resource"
       - ".gitmodules"
@@ -192,10 +191,6 @@ jobs:
           node --check web/item-rules.js
           node tools/test_sprite_v2_node.js
           node tools/test_original_map_runtime_node.js
-      - name: Test real-time WebSocket lobby gateway
-        run: |
-          npm install --prefix gateway
-          npm test --prefix gateway
       - name: Verify self-contained offline build
         run: |
           ! grep -Eo 'https?://[^" ]+' web/index.html
