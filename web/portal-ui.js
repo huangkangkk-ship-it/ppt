@@ -11,13 +11,13 @@
     try{const sprite=decoder.buildAnimations({sprites:{asset:{static:entry.static,adjust:entry.adjust||null}}},"original",1).asset;cache.set(key,sprite.canvases[0]);}
     catch(error){console.warn("Original UI sprite decode failed",key,error);missing.add(key);}
    }
-   if(cache.has(key))return {key,canvas:cache.get(key)};
+   if(cache.has(key))return {key,canvas:cache.get(key),url:cache.get(key).toDataURL("image/png")};
   }
   return null;
  }
  function paint(element,candidates,mode="contain"){
   if(!element)return false;const item=frame(candidates);if(!item)return false;
-  element.style.backgroundImage="url("+item.canvas.toDataURL("image/png")+")";
+  element.style.backgroundImage="url("+item.url+")";
   element.style.backgroundRepeat="no-repeat";element.style.backgroundPosition="center";
   element.style.backgroundSize=mode==="stretch"?"100% 100%":"contain";
   element.dataset.originalSprite=item.key;return true;
@@ -51,7 +51,7 @@
   if(!section)return;
   const card=section.querySelector(".portal-card"),bg=frame(group.background),portal=document.getElementById("portal");
   if(bg){
-   section.style.backgroundImage="url("+bg.canvas.toDataURL("image/png")+")";
+   section.style.backgroundImage="url("+bg.url+")";
    section.style.backgroundRepeat="no-repeat";section.style.backgroundPosition="center";
    section.style.backgroundSize="cover";section.dataset.originalBackground=bg.key;
   }else section.dataset.originalBackgroundMissing=group.background.join(",");
