@@ -4,12 +4,12 @@
 
 ## 运行
 
-将整个 `web` 目录保持在同一文件夹内，直接用现代浏览器打开 `index.html`。推荐 Chrome / Edge。游戏需要同时加载本地的 `sprite-v2.js`、`original-sprites.js`、`original-characters.js` 和 `original-map-tiles.js` 和 `original-items.js`，不要只复制 index.html。
+将整个 `web` 目录保持在同一文件夹内，直接用现代浏览器打开 `index.html`。推荐 Chrome / Edge。游戏需要同时加载本地的 `sprite-v2.js`、`original-sprites.js`、`original-characters.js`、`original-map-tiles.js` 和 `original-items.js`，不要只复制 index.html。
 
 ## 安装到安卓 / 离线运行
 
 - 将 `web` 目录部署到 HTTPS 静态网站（例如 GitHub Pages），首次联网打开一次游戏。
-- 浏览器会缓存游戏 HTML、原版角色、地图图层素材和解码器；之后可从浏览器菜单添加到主屏幕，以独立窗口启动。
+- 浏览器会缓存游戏 HTML、原版角色、地图图层、拾取道具素材和解码器；之后可从浏览器菜单添加到主屏幕，以独立窗口启动。
 - `sw.js` 只缓存本游戏同源文件，不请求游戏服务器；首次安装仍需要联网完成缓存。
 - 直接用 `file://` 打开时，浏览器通常不允许注册 Service Worker，仍可像以前一样直接运行本地文件。
 
@@ -30,7 +30,7 @@
 
 ## 原版素材接入情况
 
-现在已不只是圆形占位角色：游戏已接入原始资源仓库中的 C00 角色素材，包含四方向行走、眨眼、死亡、受击和胜利动作的选定动画数据。
+现在已不只是圆形占位角色：四名玩家分别使用 C00-C03 原版角色模型，包含四方向行走、眨眼、死亡、受击和胜利动作的选定动画数据。
 
 - `original-sprites.js`：选定 C00 原始 `LayerStatic` / `LayerAdjust` 二进制文件的无损 Base64 封装，并包含从原始 `fx/ObjectTable/ObjectTable.bin` 解析出的动作帧序列。
 - `original-characters.js`：C01、C02、C03 的原始 Sprite v2 图层和 ObjectTable 动作帧/时序；四名玩家分别使用 C00-C03。
@@ -50,7 +50,7 @@
 GitHub Actions 会：
 - 检查三组原始资源及 ObjectTable 索引；
 - 验证原始 Sprite v2 帧表、图集边界和 RLE 像素流；
-- 用 Node 实际解码 C00-C03 原始角色图层与 Tile00 地图图层，并检查原始帧索引和未染色像素；
+- 用 Node 实际解码 C00-C03 原始角色、Tile00 地图及三种拾取道具图层，并检查上游 SHA-256、原始帧索引和未染色像素；
 - 检查 HTML / JavaScript 语法并打包离线游戏。
 
 在 Android 手机或投影仪浏览器上仍需实际启动验证帧率、触控和显示比例。
