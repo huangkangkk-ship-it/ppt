@@ -69,6 +69,8 @@ def main():
     positions = [script_order.index(name) if name in script_order else -1 for name in required_order]
     if any(position < 0 for position in positions) or positions != sorted(positions):
         raise SystemExit("Original UI/character scripts are missing or loaded in the wrong order")
+    if 'login:{"loginForm":["LoginStage__LO_Bt1P"]}' not in portal_ui:
+        raise SystemExit("Offline login is not mapped to the original one-player button")
     if "PPTOriginalPortalUI?.setSeatAvatar" not in portal:
         raise SystemExit("Room seats are not wired to original character sprites")
     if 'id="quickJoinBtn"' not in html or '$("quickJoinBtn").addEventListener' not in portal:
