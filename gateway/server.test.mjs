@@ -16,8 +16,9 @@ function nextMessage(ws, predicate = () => true, timeout = 2500) {
 }
 async function connect(url, nickname) {
   const ws = new WebSocket(url);
+  const hello = nextMessage(ws, m => m.type === "hello");
   await new Promise((resolve, reject) => { ws.once("open", resolve); ws.once("error", reject); });
-  await nextMessage(ws, m => m.type === "hello");
+  await hello;
   ws.send(JSON.stringify({ type: "login", nickname }));
   const login = await nextMessage(ws, m => m.type === "login:ok");
   return { ws, userId: login.userId };
@@ -30,7 +31,7 @@ test("web lobby supports login, room creation, joining, readiness and host start
   const host = await connect(url, "房主");
   const guest = await connect(url, "玩家乙");
   t.after(async () => {
-    host.ws.close(); guest.ws.close();
+    for (const client of app.wss.clients) client.terminate();
     await new Promise(resolve => app.server.close(resolve));
   });
 
