@@ -70,7 +70,7 @@ def read_tile_info(raw: bytes) -> dict[str, dict]:
     return result
 
 
-def decode_map(raw: bytes, object_names: list[str], tile_info: dict[str, dict], require_sprite_mapping: bool = True) -> dict:
+def decode_map(raw: bytes, object_names: list[str], tile_info: dict[str, dict], require_sprite_mapping: bool = True, include_object_names: bool = False) -> dict:
     if len(raw) < 72:
         raise ValueError("Map template is shorter than its fixed header")
     header = struct.unpack_from("<18i", raw, 0)
@@ -145,22 +145,24 @@ def decode_map(raw: bytes, object_names: list[str], tile_info: dict[str, dict], 
                 else:
                     kind = "WALL"
             counts[kind] = counts.get(kind, 0) + 1
-            cells.append({
+            cell = {
                 "row": row,
                 "col": col,
                 "groundKey": ground_key,
                 "blockKey": block_key,
                 "groundObjectId": ground_id,
                 "blockObjectId": block_id,
-                "groundObjectName": ground_name,
-                "blockObjectName": block_name,
                 "kind": kind,
                 "durability": durability,
                 "widthCells": width_cells,
                 "heightCells": height_cells,
                 "isMovable": movable,
                 "isPinTile": bool(ground_spec.get("isPinTile", False)),
-            })
+            }
+            if include_object_names:
+                cell["groundObjectName"] = ground_name
+                cell["blockObjectName"] = block_name
+            cells.append(cell)
 
     for spawn in spawns:
         cell = cells[spawn["row"] * width + spawn["col"]]
