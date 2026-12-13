@@ -177,7 +177,7 @@ jobs:
           node --check /tmp/game.js
           node --check web/portal.js
           node --check web/lobby-config.js
-          python3 -c 'from pathlib import Path; h=Path("web/index.html").read_text(); assert "id=\"portal\"" in h and "id=\"loginScreen\"" in h and "id=\"lobbyScreen\"" in h and "id=\"createScreen\"" in h and "id=\"roomScreen\"" in h and "id=\"backToRoom\"" in h; assert "portal.js" in h; print("Classic login/lobby/room flow markup verified")'
+          python3 -c 'from pathlib import Path; h=Path("web/index.html").read_text(); assert "id=\"portal\"" in h and "id=\"loginScreen\"" in h and "id=\"lobbyScreen\"" in h and "id=\"createScreen\"" in h and "id=\"roomScreen\"" in h and "id=\"backToRoom\"" in h and "id=\"portalNotice\"" in h and "id=\"lobbyNotice\"" in h; assert "portal.js" in h and "lobby-config.js" in h; print("Classic login/lobby/room flow markup verified")'
           node --check web/sprite-v2.js
           node --check web/original-sprites.js
           node --check web/original-characters.js
