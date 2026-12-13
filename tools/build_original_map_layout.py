@@ -70,7 +70,7 @@ def read_tile_info(raw: bytes) -> dict[str, dict]:
     return result
 
 
-def decode_map(raw: bytes, object_names: list[str], tile_info: dict[str, dict]) -> dict:
+def decode_map(raw: bytes, object_names: list[str], tile_info: dict[str, dict], require_sprite_mapping: bool = True) -> dict:
     if len(raw) < 72:
         raise ValueError("Map template is shorter than its fixed header")
     header = struct.unpack_from("<18i", raw, 0)
@@ -118,9 +118,9 @@ def decode_map(raw: bytes, object_names: list[str], tile_info: dict[str, dict]) 
             block_name = object_names[block_id] if 0 <= block_id < len(object_names) else None
             ground_key = TILE_KEYS.get(ground_name) if ground_name else None
             block_key = TILE_KEYS.get(block_name) if block_name else None
-            if ground_name and not ground_key:
+            if require_sprite_mapping and ground_name and not ground_key:
                 raise ValueError(f"No embedded ground sprite mapping for {ground_name}")
-            if block_name and not block_key:
+            if require_sprite_mapping and block_name and not block_key:
                 raise ValueError(f"No embedded block sprite mapping for {block_name}")
 
             ground_spec = tile_info.get(ground_name, {}) if ground_name else {}
@@ -152,6 +152,8 @@ def decode_map(raw: bytes, object_names: list[str], tile_info: dict[str, dict]) 
                 "blockKey": block_key,
                 "groundObjectId": ground_id,
                 "blockObjectId": block_id,
+                "groundObjectName": ground_name,
+                "blockObjectName": block_name,
                 "kind": kind,
                 "durability": durability,
                 "widthCells": width_cells,
