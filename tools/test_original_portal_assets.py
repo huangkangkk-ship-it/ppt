@@ -13,6 +13,23 @@ def bundle(path: Path, symbol: str):
         raise SystemExit(f"Missing {symbol} in {path}")
     return json.loads(text.split(prefix, 1)[1].strip().rstrip(";"))
 
+
+def jpeg_size(data_url: str):
+    import base64
+    raw = base64.b64decode(data_url.split(",", 1)[1])
+    pos = 2
+    while pos + 9 < len(raw):
+        if raw[pos] != 0xFF:
+            pos += 1
+            continue
+        marker = raw[pos + 1]
+        length = int.from_bytes(raw[pos + 2:pos + 4], "big")
+        if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+            return (int.from_bytes(raw[pos + 7:pos + 9], "big"),
+                    int.from_bytes(raw[pos + 5:pos + 7], "big"))
+        pos += 2 + length
+    raise SystemExit("Could not read original JPEG dimensions")
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--web", type=Path, default=Path("web"))
@@ -33,6 +50,10 @@ def main():
     for key in ("LoginStage__CAStage", "Lobby__CAStageRenew", "Prepare__CAStage"):
         if ui["assets"][key].get("format") != "jpeg":
             raise SystemExit(f"Original stage background is not preserved as JPEG: {key}")
+        if jpeg_size(ui["assets"][key]["imageData"]) != (800, 600):
+            raise SystemExit(f"Original stage background is not 800×600: {key}")
+    if "width:min(100vw,133.333dvh)" not in html or "height:min(75vw,100dvh)" not in html:
+        raise SystemExit("Portal does not preserve the original 4:3 stage coordinate surface")
 
     chars = bundle(web / "original-characters.js", "PPT_ORIGINAL_CHARACTERS")
     base = bundle(web / "original-sprites.js", "PPT_ORIGINAL_SPRITES")
