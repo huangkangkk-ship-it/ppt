@@ -75,3 +75,14 @@ The resource-aware build now extracts C01, C02, and C03 directly from the origin
 ### Original Tile00 map assets
 
 The arena uses original Tile00 `Grass00/Grass01`, `Road00/Road01/Road02`, `BoxGray/BoxRed/BoxOrange`, `Tree00`, `HouseRed/HouseBlue/HouseYellow`, `Fountain00`, `Windmill`, and `Herb00` Sprite v2 files. These are losslessly embedded in `original-map-tiles.js`; the original BoxGray, BoxRed, and BoxOrange Broken actions and fountain/windmill/herb animation records come from ObjectTable. The arena layout now comes from the original `fx/Map/Village00.bin`: 15 columns by 13 rows, four original spawn points, 93 solid cells, 70 breakable boxes, and 32 open cells. The map source bytes and SHA-256 are embedded in `original-map-layout.js`; ground and block object IDs are resolved through the original ObjectTable and TileInfoList. Other original maps are not yet wired into the game.
+
+## 从原始资源重新生成素材包
+
+以下命令在仓库根目录运行，要求原始资源子模块已检出；脚本只读取源文件，不修改它们：
+
+```bash
+python3 tools/build_original_character_bundles.py --resource resource --output web/original-characters.js --characters C01 C02 C03
+python3 tools/build_original_map_tiles.py --resource resource --output web/original-map-tiles.js
+python3 tools/build_original_map_layout.py --resource resource --map-name Village00 --output web/original-map-layout.js
+python3 tools/build_original_item_sprites.py --resource resource --output web/original-items.js
+```
