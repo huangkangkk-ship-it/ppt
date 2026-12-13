@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - "web/**"
+      - "tools/**"
+      - "resource"
+      - ".gitmodules"
       - ".github/workflows/deploy-web-preview.yml"
   workflow_dispatch:
 
