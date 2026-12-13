@@ -5,7 +5,23 @@ require("../web/sprite-v2.js");
 require("../web/original-sprites.js");
 require("../web/original-characters.js");
 require("../web/original-map-tiles.js");
+require("../web/original-items.js");
 const crypto = require("node:crypto");
+const itemBundle = global.PPT_ORIGINAL_ITEMS;
+if (!itemBundle || itemBundle.schema !== "ppt/original-item-sprites@1") throw new Error("original pickup sprite bundle missing");
+for (const key of ["power", "speed", "extra"]) {
+  const entry = itemBundle.sprites[key];
+  if (!entry || !entry.static) throw new Error(`original pickup sprite missing: ${key}`);
+  const raw = PPTSpriteV2.fromBase64(entry.static);
+  const digest = crypto.createHash("sha256").update(raw).digest("hex");
+  if (digest !== entry.sha256) throw new Error(`pickup ${key}: upstream source SHA-256 mismatch`);
+  const parsed = PPTSpriteV2.parseSpriteV2(raw);
+  const decoded = PPTSpriteV2.compositeLayers(raw, null, "red");
+  if (parsed.version !== 2 || !decoded.frameCount || decoded.frameCount !== parsed.frameCount)
+    throw new Error(`pickup ${key}: Sprite v2 decode failed`);
+  if (!decoded.frames.some(frame => frame.rgba.some((value, index) => index % 4 === 3 && value > 0)))
+    throw new Error(`pickup ${key}: no visible original pixels`);
+}
 const mapBundle = global.PPT_ORIGINAL_MAP_TILES;
 if (!mapBundle || mapBundle.theme !== "Tile00") throw new Error("original Tile00 map bundle missing");
 const mapTileNames = ["grass", "road", "box", "tree", "house", "fountain", "windmill", "herb"];
