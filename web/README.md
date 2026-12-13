@@ -4,7 +4,7 @@
 
 ## 运行
 
-将整个 `web` 目录保持在同一文件夹内，直接用现代浏览器打开 `index.html`。推荐 Chrome / Edge。游戏需要同时加载本地的 `sprite-v2.js`、`original-sprites.js`、`original-characters.js` 和 `original-map-tiles.js`，不要只复制 index.html。
+将整个 `web` 目录保持在同一文件夹内，直接用现代浏览器打开 `index.html`。推荐 Chrome / Edge。游戏需要同时加载本地的 `sprite-v2.js`、`original-sprites.js`、`original-characters.js` 和 `original-map-tiles.js` 和 `original-items.js`，不要只复制 index.html。
 
 ## 安装到安卓 / 离线运行
 
@@ -34,7 +34,8 @@
 
 - `original-sprites.js`：选定 C00 原始 `LayerStatic` / `LayerAdjust` 二进制文件的无损 Base64 封装，并包含从原始 `fx/ObjectTable/ObjectTable.bin` 解析出的动作帧序列。
 - `original-characters.js`：C01、C02、C03 的原始 Sprite v2 图层和 ObjectTable 动作帧/时序；四名玩家分别使用 C00-C03。
-- `original-map-tiles.js`：Tile00 的 Grass00、Road00、BoxGray、Tree00、HouseBlue、Fountain00、Windmill、Herb00 原始图层；BoxGray 破坏、喷泉、风车和草丛动作时序来自原始 ObjectTable。
+- `original-map-tiles.js`：Tile00 的 Grass00、Road00、BoxGray、Tree00、HouseBlue、Fountain00、Windmill、Herb00 原始图层；箱子破坏、喷泉、风车和草丛动作时序来自原始 ObjectTable。
+- `original-items.js`：原版 `fx/Item/MaxPower.bin`、`Skate.bin`、`Bomb.bin`，分别用于火力、速度和额外泡泡道具；原始二进制及清单 SHA-256 均保留。
 - `sprite-v2.js`：浏览器端 Sprite v2 解码器，处理 BGR24 RLE、RGB565 RLE、C1 分离 Alpha、帧裁剪、hotX/hotY 对齐、双层合成及 HLS 调色支持；当前游戏使用 identity 调色，不改变原始像素。
 - `ASSET-RESEARCH.md`：资源格式、索引统计、解析验证和未完成事项。
 
@@ -42,7 +43,7 @@
 
 ## 当前限制
 
-这仍是第一版玩法原型，不是完整原版泡泡堂复刻。当前内置 C00-C03 四套原版角色的选定动作、Tile00 原版地面/道路/房屋/树木/箱子/喷泉/风车/草丛图层，以及 Bubble00 原版泡泡与爆炸动画。地图布局仍由程序生成，并非从原版关卡文件逐关还原；更多道具原图、其他主题地图、音效、菜单、联网对战和完整 AI 战术尚未移植。
+这仍是第一版玩法原型，不是完整原版泡泡堂复刻。当前内置 C00-C03 四套原版角色的选定动作、Tile00 原版地面/道路/房屋/树木/箱子/喷泉/风车/草丛图层、MaxPower/Skate/Bomb 原版道具图标，以及 Bubble00 原版泡泡与爆炸动画。地图布局仍由程序生成，并非从原版关卡文件逐关还原；更多道具原图、其他主题地图、音效、菜单、联网对战和完整 AI 战术尚未移植。
 
 ## 自动验证
 
