@@ -67,7 +67,7 @@ function handle(ws, message) {
   const type = cleanText(message?.type, 32);
   if (type === "login") {
     if (ws.user) return fail(ws, "ALREADY_LOGGED_IN", "当前连接已经登录");
-    if (clients.size > MAX_USERS) return fail(ws, "SERVER_FULL", "大厅人数已满");
+    if (clients.size >= MAX_USERS) return fail(ws, "SERVER_FULL", "大厅人数已满");
     const nickname = cleanText(message.nickname, 12);
     if (!nickname) return fail(ws, "BAD_NICKNAME", "昵称不能为空");
     ws.user = { id: randomUUID(), nickname, roomId: null };
@@ -102,6 +102,7 @@ function handle(ws, message) {
   if (type === "room:join") {
     const room = rooms.get(cleanText(message.roomId, 16));
     if (!room) return fail(ws, "ROOM_NOT_FOUND", "房间不存在或已关闭");
+    if (ws.user.roomId === room.id) return broadcastRoom(room);
     if (room.status !== "waiting") return fail(ws, "ROOM_IN_GAME", "房间正在游戏中");
     if (room.members.length >= room.capacity) return fail(ws, "ROOM_FULL", "房间人数已满");
     if (room.password && cleanText(message.password, 12) !== room.password) return fail(ws, "BAD_PASSWORD", "房间密码错误");
