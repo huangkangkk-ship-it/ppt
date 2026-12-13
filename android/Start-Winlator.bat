@@ -56,7 +56,7 @@ echo [2/4] Starting local server...
 echo Server output: %SERVERLOG%
 echo ==== Launch %DATE% %TIME% ====>>"%SERVERLOG%"
 pushd "%SERVER%"
-start "PopTag Server" /D "%SERVER%" "%JAVA%" -Djava.net.preferIPv4Stack=true -cp "classes;lib\*" bnbemu.MainKt 1>>"%SERVERLOG%" 2>>&1
+start "PopTag Server" /D "%SERVER%" "%JAVA%" -Djava.net.preferIPv4Stack=true -cp "classes;lib\*" bnbemu.MainKt >>"%SERVERLOG%" 2>&1
 popd
 
 echo.
