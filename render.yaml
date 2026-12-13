@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: ppt-lobby-gateway
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./gateway/Dockerfile
+    dockerContext: ./gateway
+    healthCheckPath: /health
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: 8080
+      - key: PPT_ALLOWED_ORIGIN
+        value: https://huangkangkk-ship-it.github.io
