@@ -53,8 +53,14 @@
     });
 
     function frame(objectName, actionName, elapsedMs) {
-      const action = objects[objectName]?.actions?.[actionName] ||
-        objects[objectName]?.actions?.Default;
+      const actions = objects[objectName]?.actions;
+      if (!actions) return null;
+      const requested = Object.keys(actions).find(name => name.toLowerCase() === String(actionName || "").toLowerCase());
+      const preferred = ["default", "idle", "stand", "normal", "wait"];
+      const fallbackName = preferred.map(key => Object.keys(actions).find(name => name.toLowerCase() === key)).find(Boolean) ||
+        Object.keys(actions).find(name => !/broken|destroy|break|shaken|push|move/i.test(name)) ||
+        Object.keys(actions)[0];
+      const action = actions[requested || fallbackName];
       if (!action) return null;
       const canvases = action.sprite.canvases || [];
       if (!canvases.length) return null;
