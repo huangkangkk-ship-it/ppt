@@ -49,7 +49,7 @@ button:active{filter:brightness(1.25);transform:translateY(1px)}
 const canvas=document.getElementById("game"),ctx=canvas.getContext("2d"),overlay=document.getElementById("overlay"),hud=document.getElementById("hud");
 const W=15,H=13,T=40,OX=0,OY=0;
 const COLORS={blue:"#4ca9ff",red:"#ff626d"};
-let map=[],mapGroundKeys=[],mapBlockKeys=[],mapDurability=[],hiddenItems=[],initialGroundItems=[],players=[],bombs=[],flames=[],items=[],boxBreaks=[],decorations=[],running=false,paused=false,last=0,round=1,frame=0,winner="",keys={},touchDirs=new Set(),message="",messageUntil=0;
+let map=[],mapGroundKeys=[],mapBlockKeys=[],mapDurability=[],movableBoxes=[],hiddenItems=[],initialGroundItems=[],players=[],bombs=[],flames=[],items=[],boxBreaks=[],decorations=[],running=false,paused=false,last=0,round=1,frame=0,winner="",keys={},touchDirs=new Set(),message="",messageUntil=0;
 let originalSpriteSets=null,originalCharacterSets={},originalSpriteError="",originalFxSprite=null,originalTileSet={},originalItemSet={},originalMapRuntime=null,selectedMapName="Village00";
 try{if(window.PPTSpriteV2&&window.PPT_ORIGINAL_SPRITES){const baseCharacterAnimations=window.PPTSpriteV2.buildAnimations(window.PPT_ORIGINAL_SPRITES,"original",1);originalSpriteSets={blue:baseCharacterAnimations,red:baseCharacterAnimations};}}catch(e){originalSpriteError=String(e&&e.message||e);console.warn("Original sprite decode failed:",e);}try{if(window.PPTSpriteV2&&window.PPT_ORIGINAL_CHARACTERS){for(const [id,bundle] of Object.entries(window.PPT_ORIGINAL_CHARACTERS)){const characterAnimations=window.PPTSpriteV2.buildAnimations(bundle,"original",1);originalCharacterSets[id]={blue:characterAnimations,red:characterAnimations};}}}catch(e){originalSpriteError=originalSpriteError||String(e&&e.message||e);console.warn("Additional original character decode failed:",e);}try{if(window.PPTSpriteV2&&window.PPT_ORIGINAL_SPRITES?.effects?.bubble){originalFxSprite=window.PPTSpriteV2.buildAnimations({sprites:{bubble:window.PPT_ORIGINAL_SPRITES.effects.bubble}},"original",1).bubble;}}catch(e){originalSpriteError=originalSpriteError||String(e&&e.message||e);console.warn("Original effect decode failed:",e);}try{if(window.PPTSpriteV2&&window.PPT_ORIGINAL_MAP_TILES){for(const [key,entry] of Object.entries(window.PPT_ORIGINAL_MAP_TILES.tiles)){originalTileSet[key]=window.PPTSpriteV2.buildAnimations({sprites:{tile:entry}},"original",1).tile;}}}catch(e){originalSpriteError=originalSpriteError||String(e&&e.message||e);console.warn("Original Tile00 map tile decode failed:",e);}try{if(window.PPTSpriteV2&&window.PPT_ORIGINAL_ITEMS){for(const [key,entry] of Object.entries(window.PPT_ORIGINAL_ITEMS.sprites)){originalItemSet[key]=window.PPTSpriteV2.buildAnimations({sprites:{item:entry}},"original",1).item;}}}catch(e){originalSpriteError=originalSpriteError||String(e&&e.message||e);console.warn("Original pickup sprite decode failed:",e);}
 try{if(window.PPTOriginalMapRuntime&&window.PPT_ORIGINAL_MAP_CATALOG&&window.PPT_ORIGINAL_MAP_THEME_ASSETS){originalMapRuntime=window.PPTOriginalMapRuntime.prepare("Village00");const select=document.getElementById("mapSelect");const playable=window.PPT_ORIGINAL_MAP_CATALOG.maps.filter(m=>m.width===W&&m.height===H&&m.maxPlayer>=4&&m.maxTeam>=2&&Array.isArray(m.spawns)&&m.spawns.length>=4);select.innerHTML=playable.map(m=>'<option value="'+m.name+'">'+m.name+' · '+m.theme+'</option>').join("");select.value="Village00";select.addEventListener("change",()=>{selectedMapName=select.value;try{originalMapRuntime=window.PPTOriginalMapRuntime.prepare(selectedMapName);say("已切换原版地图："+selectedMapName);}catch(e){selectedMapName="Village00";select.value=selectedMapName;originalMapRuntime=window.PPTOriginalMapRuntime.prepare(selectedMapName);say("地图加载失败，已恢复 Village00");}});}}catch(e){originalSpriteError=originalSpriteError||String(e&&e.message||e);console.warn("Original map ObjectTable runtime failed:",e);}
@@ -67,7 +67,7 @@ function makeMap(){
   mapGroundKeys=Array.from({length:H},()=>Array(W).fill(null));
   mapBlockKeys=Array.from({length:H},()=>Array(W).fill(null));
   mapDurability=Array.from({length:H},()=>Array(W).fill(0));
-  for(const c of originalMapRuntime.cells){const hard=c.kind==="WALL"||c.kind==="BARBED_WIRE";const destructible=c.kind==="BOX"||c.kind==="MOVABLE_BOX";map[c.row][c.col]=hard?1:(destructible?2:0);mapDurability[c.row][c.col]=c.durability||1;}
+  for(const c of originalMapRuntime.cells){const hard=c.kind==="WALL"||c.kind==="BARBED_WIRE";const destructible=c.kind==="BOX"||c.kind==="MOVABLE_BOX";map[c.row][c.col]=hard?1:(destructible?2:0);mapDurability[c.row][c.col]=c.durability||1;if(c.isMovable&&destructible)movableBoxes.push({x:c.col,y:c.row,cell:c});}
   hiddenItems=new Array(W*H).fill(null);initialGroundItems=[];decorations=[];
   const itemLayout={
    mapName:selectedMapName,width:W,height:H,itemTable:selected.itemTable,
@@ -133,6 +133,26 @@ function walkable(x,y,who){
  if(!inside(x,y)||map[y][x]!==0)return false;
  return !bombs.some(b=>b.x===x&&b.y===y&&!(b.owner===who&&b.ownerCanPass));
 }
+function tryPushMovableBox(p,dx,dy){
+  if(!originalMapRuntime||Math.abs(dx)+Math.abs(dy)<0.001)return false;
+  const horizontal=Math.abs(dx)>=Math.abs(dy),sx=horizontal?Math.sign(dx):0,sy=horizontal?0:Math.sign(dy);
+  if(!sx&&!sy)return false;
+  const current=cell(p.x,p.y),bx=current.x+sx,by=current.y+sy;
+  if(!inside(bx,by)||map[by][bx]!==2)return false;
+  const box=movableBoxes.find(b=>b.x===bx&&b.y===by);
+  if(!box)return false;
+  const tx=bx+sx,ty=by+sy;
+  const targetHasBomb=bombs.some(b=>b.x===tx&&b.y===ty);
+  if(!inside(tx,ty)||!originalMapRuntime.canPush(box.cell,map[ty]?.[tx],targetHasBomb))return false;
+  if(items.some(it=>it.x===tx&&it.y===ty)||players.some(q=>q!==p&&q.alive&&cell(q.x,q.y).x===tx&&cell(q.x,q.y).y===ty))return false;
+  map[by][bx]=0;map[ty][tx]=2;
+  mapDurability[ty][tx]=mapDurability[by][bx];mapDurability[by][bx]=0;
+  mapBlockKeys[ty][tx]=mapBlockKeys[by][bx];mapBlockKeys[by][bx]=null;
+  const oldIndex=by*W+bx,newIndex=ty*W+tx;
+  hiddenItems[newIndex]=hiddenItems[oldIndex];hiddenItems[oldIndex]=null;
+  box.x=tx;box.y=ty;
+  return true;
+}
 function tryMove(p,dx,dy,dt){
  if(!p.alive)return;
  let len=Math.hypot(dx,dy);if(!len){p.moving=false;return;}
@@ -141,8 +161,8 @@ function tryMove(p,dx,dy,dt){
  let nx=p.x+dx*p.speed*dt/16.67,ny=p.y+dy*p.speed*dt/16.67;
  const r=17;
  const can=(x,y)=>{let pts=[[x-r,y-r],[x+r,y-r],[x-r,y+r],[x+r,y+r]];return pts.every(([a,b])=>walkable(Math.floor(a/T),Math.floor(b/T),p))&&players.every(q=>q===p||!q.alive||Math.hypot(x-q.x,y-q.y)>=25);};
- if(can(nx,p.y))p.x=nx;
- if(can(p.x,ny))p.y=ny;
+ if(!can(nx,p.y))tryPushMovableBox(p,dx,0);if(can(nx,p.y))p.x=nx;
+ if(!can(p.x,ny))tryPushMovableBox(p,0,dy);if(can(p.x,ny))p.y=ny;
  const occupied=cell(p.x,p.y);bombs.forEach(b=>{if(b.owner===p&&b.ownerCanPass&&(occupied.x!==b.x||occupied.y!==b.y))b.ownerCanPass=false;});
 }
 function placeBomb(p){
@@ -195,7 +215,7 @@ function draw(){
   const originalGround=originalCell?.groundName?originalMapRuntime.frame(originalCell.groundName,"Default",performance.now()):null;
   if(originalGround)ctx.drawImage(originalGround,px,py,T,T);else if(ground)ctx.drawImage(ground,px,py,T,T);else{ctx.fillStyle=(x+y)%2?"#477d65":"#51876b";ctx.fillRect(px,py,T,T);}
   const blockKey=mapBlockKeys[y]?.[x];
-  const blockStillExists=originalMapRuntime?.shouldDrawBlock(originalCell,map[y][x]);
+  const blockStillExists=originalCell?.isMovable?false:originalMapRuntime?.shouldDrawBlock(originalCell,map[y][x]);
   const originalBlock=blockStillExists?originalMapRuntime.frame(originalCell.blockName,"Default",performance.now()):null;
   if(originalBlock)ctx.drawImage(originalBlock,px+(T-originalBlock.width)/2,py+T-originalBlock.height);
   else if(blockKey){
@@ -206,7 +226,8 @@ function draw(){
    if(image)ctx.drawImage(image,px+(T-image.width)/2,py+T-image.height);
   }
  }
- boxBreaks.forEach(b=>{
+ movableBoxes.forEach(b=>{const image=originalMapRuntime?.frame(b.cell.blockName,"Default",performance.now());if(image){const px=b.x*T,py=b.y*T;ctx.drawImage(image,px+(T-image.width)/2,py+T-image.height);}});
+  boxBreaks.forEach(b=>{
   const state=window.PPT_ORIGINAL_MAP_TILES?.states?.[b.stateKey],anim=originalTileSet[b.tileKey];let fi=state?.steps?.[0]?.frameIndex??1,t=b.age;
   if(state){for(const step of state.steps){const delay=Math.max(1,step.delayTicks)*(window.PPT_ORIGINAL_MAP_TILES.tickMs||30);if(t<delay){fi=step.frameIndex;break;}t-=delay;fi=step.frameIndex;}}
   const image=anim?.canvases?.[fi];if(image){const px=b.x*T,py=b.y*T;ctx.imageSmoothingEnabled=false;ctx.drawImage(image,px+(T-image.width)/2,py+T-image.height);}
