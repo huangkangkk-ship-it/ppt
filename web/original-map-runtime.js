@@ -69,12 +69,16 @@
       return canvases[action.steps[action.steps.length - 1].frameIndex] || canvases[0];
     }
 
+    function shouldDrawBlock(cell, gameCellValue) {
+      return !!(cell && cell.blockName && (gameCellValue !== 0 || cell.kind === "PASSABLE"));
+    }
+
     return {
       name: map.name, width: map.width, height: map.height,
       maxPlayer: map.maxPlayer, maxTeam: map.maxTeam,
       spawns: map.spawns, itemTable: map.itemTable,
       cells, objects, missing,
-      frame,
+      frame, shouldDrawBlock,
       originalSourceSha256: map.sourceSha256,
     };
   }
