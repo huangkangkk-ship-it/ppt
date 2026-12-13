@@ -28,15 +28,16 @@ The playable Canvas prototype now uses selected original assets rather than only
 - Four distinct original characters C00-C03, with original Blink, Die, Faint, Hurrah, and four directional Walk actions and their ObjectTable frame/timing records.
 - Original Bubble00 bomb and explosion animation.
 - Original pickup sprites for `fx/Item/MaxPower.bin`, `Skate.bin`, and `Bomb.bin`, with upstream SHA-256 values checked by the Node validation script.
-- Original Tile00 Grass00, Road00, BoxGray, Tree00, HouseBlue, Fountain00, Windmill, and Herb00 map graphics, with BoxGray break, fountain, windmill, and herb timing sourced from ObjectTable.
+- Original Tile00 Grass00/Grass01, Road00/Road01/Road02, BoxGray/BoxRed/BoxOrange, Tree00, HouseRed/Blue/Yellow, Fountain00, Windmill, and Herb00 map graphics, with crate break and scenery animation timings sourced from ObjectTable.
 - Original `fx/Item/MaxPower.bin`, `Skate.bin`, and `Bomb.bin` pickup sprites for firepower, speed, and extra-bomb drops; each embedded byte stream is checked against the upstream manifest SHA-256.
-- Original source bytes are embedded losslessly in `original-sprites.js`, `original-characters.js`, `original-map-tiles.js`, and `original-items.js`. Gameplay rendering uses the identity palette so the original source pixels are not recolored.
+- Original Village00 map layout is decoded from `fx/Map/Village00.bin`: 15×13 cells, four original spawn points, 93 walls, 70 boxes, and 32 open cells. The source map bytes and SHA-256 are embedded in `original-map-layout.js`; tile IDs are resolved through the original ObjectTable and TileInfoList.
+- Original source bytes are embedded losslessly in `original-sprites.js`, `original-characters.js`, `original-map-tiles.js`, `original-map-layout.js`, and `original-items.js`. Gameplay rendering uses the identity palette so the original source pixels are not recolored.
 
-This is still a focused original-art port, not a complete PopTag recreation. The arena layout is procedural rather than reconstructed from original level files. Other map themes, all characters and effects, additional item art, audio, menus, online services, and the original client rules remain incomplete.
+This is still a focused original-art port, not a complete PopTag recreation. Village00 is the first integrated original level; the other map templates in `fx/Map` have not yet been connected. Other character/effect assets, additional item art, audio, menus, online services, and the original client rules remain incomplete.
 
 ## Next technical milestones
 
-1. Decode additional original map themes and level layouts, then replace the procedural arena with original level data where available.
+1. Add more original `fx/Map/*.bin` level layouts and a map selector, reusing the ObjectTable/TileInfoList resolver.
 2. Expand original effect and power-up coverage, including crate drop and item animations.
 3. Verify more animation states and collision/pivot alignment against the original Windows client.
 4. Test the complete build on Android and the Hisense projector browser for touch controls, frame rate, offline launch, and display scaling.
