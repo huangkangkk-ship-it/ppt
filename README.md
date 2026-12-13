@@ -8,7 +8,7 @@
 - 已在 GitHub Actions 云端成功编译、打包上游 Linux 服务端。
 - 云端工作流现已先运行上游服务端回归测试，再实际启动打包后的 Linux 服务端，检查 TCP 3838、4848、4849、47611 与 UDP 3839、4849、4151–4160 全部监听成功；最近一次完整验证通过：[GitHub Actions #49080530830](https://github.com/huangkangkk-ship-it/ppt/actions/runs/49080530830)。
 - 构建产物已改为可直接解压的 `PopTag-Server-Linux` 文件结构，不再是内嵌 ZIP 的二次压缩包。
-- Winlator BAT 已通过 GitHub Actions 的 Windows 静态检查，并在原版整合包中成功启动服务端、验证 TCP 3838 与 47611 监听；现在还会预检客户端关键 DLL 是否齐全。CI 对原版客户端进行了 PE 架构和 DLL 导入审查：CA.exe 与客户端 DLL 为 x86，随包 Java 为 x64。以上仍不是 Winlator/安卓实机验证，也未测试客户端 GUI。详见 [启动链审查](android/CLIENT-STARTUP-AUDIT.md) 和 [安卓 Winlator 操作指南](android/WINLATOR-SETUP.md)。
+- Winlator BAT 已通过 GitHub Actions 的 Windows 静态检查，并在原版整合包中成功启动服务端、验证 TCP 3838 与 47611 监听；现在还会预检客户端关键 DLL 是否齐全。CI 对原版客户端进行了 PE 架构和 DLL 导入审查：CA.exe 与客户端 DLL 为 x86，随包 Java 为 x64；另确认原版客户端默认地址为 127.0.0.1，本地同容器启动无需 PowerShell 修改地址。以上仍不是 Winlator/安卓实机验证，也未测试客户端 GUI。详见 [启动链审查](android/CLIENT-STARTUP-AUDIT.md) 和 [安卓 Winlator 操作指南](android/WINLATOR-SETUP.md)。
 - 已记录客户端缺口与安卓移植路线：见 [客户端可行性分析](android/CLIENT-FEASIBILITY.md)。
 - **目前还没有可安装的 Android APK，也没有可直接游玩的网页客户端。**
 
