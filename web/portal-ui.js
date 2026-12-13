@@ -71,6 +71,11 @@
   if(table)paint(table,["Lobby__LB_Img","Lobby__Dlg_LB-RoomInfoImg"],"stretch");
   section.querySelectorAll(".portal-room-table th").forEach(cell=>paint(cell,["Lobby__LB_Bt_All","Lobby__LB_Img"],"stretch"));
   section.querySelectorAll(".portal-seat").forEach((seat,index)=>{if(index>0)paint(seat,["Prepare__Dlg_PRE-RoominfoRenew","Lobby__ReadyBox"],"stretch");});
+  section.querySelectorAll(".portal-note").forEach(note=>{
+   if(paint(note,["GlobalUI__MenuDlg_Back","Lobby__TextBox","Prepare__Dlg_PRE-RoominfoRenew"],"stretch")){
+    note.style.border="0";note.style.borderRadius="0";note.style.backgroundColor="transparent";
+   }
+  });
   portal.dataset.originalUiScreen=screen;
  }
  function show(name){apply(({loginScreen:"login",lobbyScreen:"lobby",createScreen:"create",roomScreen:"room"})[name]||"login");}
