@@ -110,6 +110,7 @@ jobs:
           mkdir -p build/original-assets
           python3 tools/build_original_map_tiles.py --resource resource --output build/original-assets/original-map-tiles.js
           python3 tools/build_original_map_layout.py --resource resource --map-name Village00 --output build/original-assets/original-map-layout.js
+          python3 tools/build_original_ui_assets.py --resource resource --output web/original-ui-assets.js
           python3 tools/build_original_map_catalog.py --resource resource --output web/original-map-catalog.js
           python3 tools/build_original_map_theme_assets.py --resource resource --output web/original-map-theme-assets.js
           python3 tools/build_original_item_sprites.py --resource resource --output build/original-assets/original-items.js
@@ -174,6 +175,8 @@ jobs:
           python3 -m py_compile tools/build_original_character_bundles.py tools/build_original_map_tiles.py tools/build_original_map_layout.py tools/build_original_map_catalog.py tools/build_original_map_theme_assets.py tools/build_original_item_sprites.py
           node --check /tmp/game.js
           node --check web/portal.js
+          node --check web/portal-ui.js
+          node --check web/original-ui-assets.js
           python3 -c 'from pathlib import Path; h=Path("web/index.html").read_text(); assert "id=\"portal\"" in h and "id=\"loginScreen\"" in h and "id=\"lobbyScreen\"" in h and "id=\"createScreen\"" in h and "id=\"roomScreen\"" in h and "id=\"backToRoom\"" in h and "id=\"portalNotice\"" in h and "id=\"lobbyNotice\"" in h; assert "portal.js" in h; p=Path("web/portal.js").read_text(); assert "new WebSocket" not in p and "PPT_GAME_CONFIG" in p and "botCount" in p; assert "gateway" not in p and "lobby-config" not in h; print("Offline login/lobby/AI room flow verified")'
           node --check web/sprite-v2.js
           node --check web/original-sprites.js
@@ -183,6 +186,7 @@ jobs:
           node --check web/original-map-catalog.js
           node --check web/original-map-theme-assets.js
           node --check web/original-map-runtime.js
+          python3 -c 'import json; p=open("web/original-ui-assets.js",encoding="utf-8").read(); d=json.loads(p.split("window.PPT_ORIGINAL_UI_ASSETS = ",1)[1].strip().rstrip(";")); assert d["originalAssetsUntouched"] and len(d["assets"])>0; assert any(k.startswith("LoginStage__") for k in d["assets"]); assert any(k.startswith("Lobby__") for k in d["assets"]); assert any(k.startswith("Prepare__") for k in d["assets"]); print("Original login/lobby/room UI sprites:",len(d["assets"]))'
           python3 -c 'p=open("web/original-map-runtime.js",encoding="utf-8").read(); assert "selectedActionCache" in p and "selectedActionCache.set(cacheKey, selected)" in p; print("Original ObjectTable action lookup cache verified")'
           python3 -c 'import json; p=open("web/original-map-theme-assets.js",encoding="utf-8").read(); d=json.loads(p.split("window.PPT_ORIGINAL_MAP_THEME_ASSETS = ",1)[1].strip().rstrip(";")); assert d["spriteCount"] > 0 and d["missingCount"] == 0 and len(d["objects"]) == d["referencedObjectCount"]; print("Original theme sprites:", d["spriteCount"], "missing:", d["missingCount"])'
           node --check web/original-items.js
