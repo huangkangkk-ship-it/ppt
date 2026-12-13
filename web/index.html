@@ -138,17 +138,17 @@ function tryPushMovableBox(p,dx,dy,dt){
   const horizontal=Math.abs(dx)>=Math.abs(dy),sx=horizontal?Math.sign(dx):0,sy=horizontal?0:Math.sign(dy);
   if(!sx&&!sy)return false;
   const current=cell(p.x,p.y),bx=current.x+sx,by=current.y+sy;
-  if(!inside(bx,by)||map[by][bx]!==2)return false;
+  if(!inside(bx,by)||map[by][bx]!==2){p.pushTarget=null;p.pushHoldMs=0;return false;}
   const box=movableBoxes.find(b=>b.x===bx&&b.y===by);
-  if(!box)return false;
+  if(!box){p.pushTarget=null;p.pushHoldMs=0;return false;}
   const tx=bx+sx,ty=by+sy;
   const targetHasBomb=bombs.some(b=>b.x===tx&&b.y===ty);
-  if(!inside(tx,ty)||!originalMapRuntime.canPush(box.cell,map[ty]?.[tx],targetHasBomb))return false;
+  if(!inside(tx,ty)||!originalMapRuntime.canPush(box.cell,map[ty]?.[tx],targetHasBomb)){p.pushTarget=null;p.pushHoldMs=0;return false;}
   const now=performance.now();if(box.slideUntil>now){p.pushTarget=null;p.pushHoldMs=0;return false;}
   const pushKey=bx+":"+by+":"+sx+":"+sy;
   if(p.pushTarget===pushKey)p.pushHoldMs+=dt;else{p.pushTarget=pushKey;p.pushHoldMs=dt;}
   if(p.pushHoldMs<180)return false;
-  if(items.some(it=>it.x===tx&&it.y===ty)||players.some(q=>q!==p&&q.alive&&cell(q.x,q.y).x===tx&&cell(q.x,q.y).y===ty))return false;
+  if(items.some(it=>it.x===tx&&it.y===ty)||players.some(q=>q!==p&&q.alive&&cell(q.x,q.y).x===tx&&cell(q.x,q.y).y===ty)){p.pushTarget=null;p.pushHoldMs=0;return false;}
   map[by][bx]=0;map[ty][tx]=2;
   mapDurability[ty][tx]=mapDurability[by][bx];mapDurability[by][bx]=0;
   mapBlockKeys[ty][tx]=mapBlockKeys[by][bx];mapBlockKeys[by][bx]=null;
