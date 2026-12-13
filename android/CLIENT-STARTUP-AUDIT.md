@@ -7,7 +7,7 @@
 - 根目录有 `Start.cmd`、`Start.ps1`、`Stop.cmd`、`Stop.ps1`。
 - 游戏程序位于 `client/CA.exe`。
 - 本地服务端位于 `server/`。
-- 随包提供 Java 运行环境 `runtime/bin/java.exe`。
+- 随包提供 Java 运行环境 `runtime/bin/java.exe`，经 PE 检查为 **Windows x64（PE32+）**；游戏 `CA.exe` 则为 **Windows x86（PE32）**。在 ARM64 安卓上通过 Winlator 运行时，Java 需要 Box64，32 位客户端还需要相应的 x86/WoW64 兼容支持。
 - `CA.exe` 是 PE32、Intel i386 的 32 位 Windows GUI 程序，大小约 7.3 MB。
 
 ## 原版启动过程
@@ -30,6 +30,6 @@ Winlator 基于 Wine 的 Windows 兼容环境。原版入口并不是直接运�
 
 ## 实验性替代入口
 
-本仓库提供 [Start-Winlator.bat](Start-Winlator.bat)，尝试绕过 PowerShell：直接启动随包 Java 服务端，等待 15 秒，再启动原版客户端。将该文件复制到整合包根目录（与 `Start.cmd` 同一层）后，在 Winlator 中运行。
+本仓库提供 [Start-Winlator.bat](Start-Winlator.bat)，尝试绕过 PowerShell：先运行随包 x64 Java 做预检，再启动本地服务端，并等待 TCP 3838 与 47611 两个端口都监听后启动原版客户端。将该文件复制到整合包根目录（与 `Start.cmd` 同一层）后，在 Winlator 中运行。服务端输出记录在 `logs/winlator-server.log`。
 
-**限制：** 该 BAT 尚未在真实安卓手机上验证；固定等待时间不能保证服务端一定启动成功；也不能保证 Winlator 能运行随包 Java 或原版 x86 客户端。它是用于定位问题的实验脚本，不是已验证的 Android 移植。
+**限制：** 该 BAT 尚未在真实安卓手机上验证；端口检测只能确认 TCP 监听，不能证明游戏客户端 GUI 已成功渲染或已登录。Winlator 必须能运行随包 Windows x64 Java 和 32 位 x86 客户端。它是用于定位问题的实验脚本，不是已验证的 Android 移植。
