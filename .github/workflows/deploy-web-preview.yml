@@ -33,12 +33,15 @@ jobs:
           test -f web/original-sprites.js
           test -f web/original-characters.js
           test -f web/original-map-tiles.js
+          test -f web/original-map-layout.js
           test -f web/original-items.js
           node --check web/sprite-v2.js
           node --check web/original-sprites.js
           node --check web/original-characters.js
           node --check web/original-map-tiles.js
+          node --check web/original-map-layout.js
           node --check web/original-items.js
+          node tools/test_sprite_v2_node.js
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload website
