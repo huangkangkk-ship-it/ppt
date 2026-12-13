@@ -177,7 +177,7 @@ function placeBomb(p){
 }
 function explode(b){
  const dirs4=[[1,0],[-1,0],[0,1],[0,-1]],tiles=[[b.x,b.y]];
- for(const [dx,dy] of dirs4)for(let i=1;i<=b.power;i++){let x=b.x+dx*i,y=b.y+dy*i;if(!inside(x,y)||map[y][x]===1)break;tiles.push([x,y]);if(map[y][x]===2){const tileKey=mapBlockKeys[y]?.[x]||"boxRed",stateKey=tileKey+"Broken";if((mapDurability[y]?.[x]||1)>1){mapDurability[y][x]--;break;}const movedBoxIndex=movableBoxes.findIndex(box=>box.x===x&&box.y===y);if(movedBoxIndex>=0)movableBoxes.splice(movedBoxIndex,1);map[y][x]=0;mapBlockKeys[y][x]=null;mapDurability[y][x]=0;boxBreaks.push({x,y,age:0,tileKey,stateKey});const hidden=hiddenItems[y*W+x];if(hidden){const itemType=gameItemType(hidden.itemType);if(itemType)items.push({x,y,type:itemType});}hiddenItems[y*W+x]=null;break;}}
+ for(const [dx,dy] of dirs4)for(let i=1;i<=b.power;i++){let x=b.x+dx*i,y=b.y+dy*i;if(!inside(x,y)||map[y][x]===1)break;tiles.push([x,y]);if(map[y][x]===2){const tileKey=mapBlockKeys[y]?.[x]||"boxRed",stateKey=tileKey+"Broken";if((mapDurability[y]?.[x]||1)>1){mapDurability[y][x]--;break;}const movedBoxIndex=movableBoxes.findIndex(box=>box.x===x&&box.y===y);if(movedBoxIndex>=0)movableBoxes.splice(movedBoxIndex,1);map[y][x]=0;mapBlockKeys[y][x]=null;mapDurability[y][x]=0;boxBreaks.push({x,y,age:0,tileKey,stateKey,objectName:originalMapRuntime?.cells?.[y*W+x]?.blockName||null});const hidden=hiddenItems[y*W+x];if(hidden){const itemType=gameItemType(hidden.itemType);if(itemType)items.push({x,y,type:itemType});}hiddenItems[y*W+x]=null;break;}}
  const now=performance.now();tiles.forEach(([x,y])=>flames.push({x,y,life:650,max:650}));
  bombs.forEach(other=>{if(other!==b&&tiles.some(([x,y])=>x===other.x&&y===other.y))other.fuse=0;});
  players.forEach(p=>{if(!p.alive||p.shield>0)return;let c=cell(p.x,p.y);if(tiles.some(([x,y])=>x===c.x&&y===c.y)&&p.invuln<=0){p.alive=false;p.deadAt=now;p.spriteStartedAt=now;p.moving=false;}});
@@ -193,7 +193,7 @@ function update(dt){
  });
  bombs.forEach(b=>{b.age+=dt;b.fuse-=dt;});for(let i=bombs.length-1;i>=0;i--)if(bombs[i].fuse<=0){let b=bombs.splice(i,1)[0];b.owner.bombCount=Math.max(0,b.owner.bombCount-1);explode(b);}
  flames.forEach(f=>f.life-=dt);flames=flames.filter(f=>f.life>0);
- boxBreaks.forEach(b=>b.age+=dt);boxBreaks=boxBreaks.filter(b=>{const state=window.PPT_ORIGINAL_MAP_TILES?.states?.[b.stateKey];const duration=state?state.steps.reduce((n,x)=>n+Math.max(1,x.delayTicks)*(window.PPT_ORIGINAL_MAP_TILES.tickMs||30),0):210;return b.age<duration;});
+ boxBreaks.forEach(b=>b.age+=dt);boxBreaks=boxBreaks.filter(b=>{const state=window.PPT_ORIGINAL_MAP_TILES?.states?.[b.stateKey];const duration=b.objectName?(originalMapRuntime?.actionDuration(b.objectName,"Broken")||210):(state?state.steps.reduce((n,x)=>n+Math.max(1,x.delayTicks)*(window.PPT_ORIGINAL_MAP_TILES.tickMs||30),0):210);return b.age<duration;});
  const aliveBlue=players.filter(p=>p.team==="blue"&&p.alive).length,aliveRed=players.filter(p=>p.team==="red"&&p.alive).length;
  const human=players.find(p=>p.human);hud.textContent=`蓝队 ${aliveBlue} · 红队 ${aliveRed}  |  泡泡 ${human?.bombCount||0}/${human?.bombMax||1}  |  火力 ${human?.power||2}`;
  if(aliveBlue===0||aliveRed===0){running=false;winner=aliveBlue?"蓝队胜利！":"红队胜利！";const winningTeam=aliveBlue?"blue":"red";players.filter(p=>p.alive&&p.team===winningTeam).forEach(p=>{p.celebrate=true;p.moving=false;p.spriteStartedAt=performance.now();});showEnd();}
@@ -233,6 +233,8 @@ function draw(){
  }
  movableBoxes.forEach(b=>{const image=originalMapRuntime?.frame(b.cell.blockName,"Default",performance.now());if(image){const now=performance.now(),progress=b.slideUntil>now?Math.max(0,Math.min(1,(now-b.slideStartedAt)/300)):1,drawX=(b.fromX??b.x)+(b.x-(b.fromX??b.x))*progress,drawY=(b.fromY??b.y)+(b.y-(b.fromY??b.y))*progress,px=drawX*T,py=drawY*T;ctx.drawImage(image,px+(T-image.width)/2,py+T-image.height);}});
   boxBreaks.forEach(b=>{
+  const originalBreak=b.objectName?originalMapRuntime?.frame(b.objectName,"Broken",b.age):null;
+  if(originalBreak){const px=b.x*T,py=b.y*T;ctx.imageSmoothingEnabled=false;ctx.drawImage(originalBreak,px+(T-originalBreak.width)/2,py+T-originalBreak.height);return;}
   const state=window.PPT_ORIGINAL_MAP_TILES?.states?.[b.stateKey],anim=originalTileSet[b.tileKey];let fi=state?.steps?.[0]?.frameIndex??1,t=b.age;
   if(state){for(const step of state.steps){const delay=Math.max(1,step.delayTicks)*(window.PPT_ORIGINAL_MAP_TILES.tickMs||30);if(t<delay){fi=step.frameIndex;break;}t-=delay;fi=step.frameIndex;}}
   const image=anim?.canvases?.[fi];if(image){const px=b.x*T,py=b.y*T;ctx.imageSmoothingEnabled=false;ctx.drawImage(image,px+(T-image.width)/2,py+T-image.height);}
