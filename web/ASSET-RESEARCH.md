@@ -135,3 +135,17 @@ The first three little-endian DWORDs are respectively `(44, 2, 44)`, `(32, 2, 6)
 The selected IDDX icon file contains two zlib blocks whose expanded sizes are 52 and 1,412 bytes. The expanded prefixes are binary structures, not PNG, BMP, DDS, GIF, or RIFF file headers. Thus PACK0001 decompression is only the outer container step; the inner icon/image representation still needs decoding.
 
 The CI artifact `PPT-Original-Layer-Layout-Probe` preserves the full sample headers, common-prefix/difference offsets, and decompressed block prefixes for continued analysis. No source resource bytes are changed.
+
+## Sprite v2 decoding and C00 character animation
+
+A strict read-only parser now confirms that the sampled `LayerStatic` and `LayerAdjust` files use the Sprite v2 container:
+- 16-byte little-endian header: frame count, version (`2`), atlas count, reserved field.
+- Atlas directory: one little-endian height/width pair per atlas.
+- 48-byte frame descriptors, including hot-spot coordinates, atlas index, crop rectangle, and additional raw fields.
+- Length-prefixed atlas payloads, with scanline RLE. The tested samples include BGR24 (`0xC0`) and RGB565 encodings; the decoder also supports the split-alpha `0xC1` variant.
+
+The exact original `fx/Character/C00-WalkDown_A` pair validates as 5 frames in both layers, with 5 atlases each. The browser decoder in `web/sprite-v2.js` reconstructs RGBA pixels, crops frames, aligns the two layers by their hot spots, composites them, and applies the original nine-color HLS team palette to the adjust layer. `web/original-sprites.js` embeds the selected original C00 layer bytes losslessly as base64; it also includes ObjectTable animation states and timing.
+
+The C00 ObjectTable contains 76 states. Its Walk Down state references `Character/C00-WalkDown_A` and uses the sequence `0,1,2,0,3,4`, each for 3 ticks. The tick duration is 30 ms, so each step lasts 90 ms. The game uses these source step indices and tick values rather than inventing a new animation cadence.
+
+The standalone HTML game now draws these original C00 character sprites for both teams (red and blue tint), with the original geometric placeholder retained only as a fallback if decoding fails. The bundle currently includes C00 walk directions, blink, die, faint, and hurrah animations; it is a focused playable subset, not the full 893 MB resource collection.
