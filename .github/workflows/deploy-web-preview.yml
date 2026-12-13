@@ -70,3 +70,5 @@ jobs:
         uses: actions/deploy-pages@v4
 
 # Original tile filename matching is validated by the extraction step.
+
+# Rebuild after case-insensitive source resource path resolution.
