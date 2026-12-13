@@ -65,6 +65,60 @@ jobs:
           This bundle contains the server only. It is not an Android game client or APK.
           EOF
 
+      - name: Smoke-test packaged TCP and UDP listeners
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd dist/PopTag-Server
+          java -cp "bnb-emu-1.0-SNAPSHOT.jar:lib/*" bnbemu.MainKt > "$RUNNER_TEMP/poptag-server-smoke.log" 2>&1 &
+          server_pid=$!
+          cleanup() {
+            kill "$server_pid" 2>/dev/null || true
+            wait "$server_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          python3 - <<'PY'
+          import errno
+          import socket
+          import sys
+          import time
+
+          tcp_ports = [3838, 4848, 4849, 47611]
+          udp_ports = [3839, 4849, *range(4151, 4161)]
+          deadline = time.time() + 45
+
+          def tcp_ready(port):
+              try:
+                  with socket.create_connection(("127.0.0.1", port), timeout=0.4):
+                      return True
+              except OSError:
+                  return False
+
+          def udp_ready(port):
+              probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+              try:
+                  probe.bind(("0.0.0.0", port))
+                  return False
+              except OSError as exc:
+                  return exc.errno == errno.EADDRINUSE
+              finally:
+                  probe.close()
+
+          while time.time() < deadline:
+              missing_tcp = [p for p in tcp_ports if not tcp_ready(p)]
+              missing_udp = [p for p in udp_ports if not udp_ready(p)]
+              if not missing_tcp and not missing_udp:
+                  print("TCP listeners ready:", ", ".join(map(str, tcp_ports)))
+                  print("UDP listeners ready:", ", ".join(map(str, udp_ports)))
+                  sys.exit(0)
+              time.sleep(0.5)
+
+          print("Missing TCP listeners:", missing_tcp, file=sys.stderr)
+          print("Missing UDP listeners:", missing_udp, file=sys.stderr)
+          sys.exit(1)
+          PY
+          cat "$RUNNER_TEMP/poptag-server-smoke.log"
+          
       - name: Upload server bundle
         uses: actions/upload-artifact@v4
         with:
