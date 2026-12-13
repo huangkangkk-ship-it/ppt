@@ -9,7 +9,7 @@
 :root{color-scheme:dark;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#101827;color:#f5f7fb}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101827;touch-action:none}
 body{display:flex;flex-direction:column}.top{height:54px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:#172337;border-bottom:1px solid #31435d;gap:8px}
-.brand{font-weight:800;letter-spacing:.5px}.status{font-size:12px;color:#c5d2e5}.top button,.panel button{border:1px solid #536783;border-radius:10px;background:#263b58;color:white;padding:8px 12px;font-weight:700}
+.brand{font-weight:800;letter-spacing:.5px}.status{font-size:12px;color:#c5d2e5}.asset-status{font-size:10px;color:#8fd9bd;white-space:nowrap}.asset-status.failed{color:#ffd27a}.top button,.panel button{border:1px solid #536783;border-radius:10px;background:#263b58;color:white;padding:8px 12px;font-weight:700}
 main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px}
 #stage{position:relative;width:min(100%,calc((100dvh - 180px)*1.45));max-height:100%;aspect-ratio:13/9;display:flex;align-items:center;justify-content:center}
 canvas{width:100%;height:100%;object-fit:contain;border:2px solid #435875;border-radius:12px;background:#172337;box-shadow:0 12px 40px #0008}
@@ -26,7 +26,7 @@ button:active{filter:brightness(1.25);transform:translateY(1px)}
 </style>
 </head>
 <body>
-<header class="top"><div class="brand">🫧 泡泡对战 <span style="color:#8fd9bd">单机版</span></div><div class="status" id="hud">蓝队 1 · 红队 3</div><button id="pauseBtn">暂停</button></header>
+<header class="top"><div class="brand">🫧 泡泡对战 <span style="color:#8fd9bd">单机版</span></div><div class="status" id="hud">蓝队 1 · 红队 3</div><div class="asset-status" id="assetStatus">原版角色素材检测中</div><button id="pauseBtn">暂停</button></header>
 <main><div id="stage"><canvas id="game" width="780" height="540" aria-label="泡泡对战游戏画面"></canvas>
 <div id="overlay"><div class="panel"><h1>泡泡对战</h1><p>单机激战 · 你带领蓝队，对抗红队人机。<br>方向键 / WASD 移动，空格放泡泡。手机可用屏幕按钮。</p><div class="actions"><button class="primary" id="startBtn">开始游戏</button><button id="helpBtn">操作说明</button></div><p id="menuNote">当前版本：基础地图、泡泡爆炸、道具、人机对战。</p></div></div>
 </div></main>
@@ -41,7 +41,7 @@ const W=13,H=9,T=60,OX=0,OY=0;
 const COLORS={blue:"#4ca9ff",red:"#ff626d"};
 let map=[],players=[],bombs=[],flames=[],items=[],running=false,paused=false,last=0,round=1,frame=0,winner="",keys={},touchDirs=new Set(),message="",messageUntil=0;
 let originalSpriteSets=null,originalSpriteError="";
-try{if(window.PPTSpriteV2&&window.PPT_ORIGINAL_SPRITES){originalSpriteSets={blue:window.PPTSpriteV2.buildAnimations(window.PPT_ORIGINAL_SPRITES,"blue",1),red:window.PPTSpriteV2.buildAnimations(window.PPT_ORIGINAL_SPRITES,"red",1)};}}catch(e){originalSpriteError=String(e&&e.message||e);console.warn("Original sprite decode failed:",e);}
+try{if(window.PPTSpriteV2&&window.PPT_ORIGINAL_SPRITES){originalSpriteSets={blue:window.PPTSpriteV2.buildAnimations(window.PPT_ORIGINAL_SPRITES,"blue",1),red:window.PPTSpriteV2.buildAnimations(window.PPT_ORIGINAL_SPRITES,"red",1)};}}catch(e){originalSpriteError=String(e&&e.message||e);console.warn("Original sprite decode failed:",e);}const assetStatus=document.getElementById("assetStatus");if(originalSpriteSets&&originalSpriteSets.blue&&originalSpriteSets.blue.walkDown){assetStatus.textContent="原版角色素材：已加载";assetStatus.title="C00 原始角色图层已解码";}else{assetStatus.textContent="原版角色素材：未加载";assetStatus.classList.add("failed");assetStatus.title=originalSpriteError||"未找到原始角色资源";}
 const dirs={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 const cell=(x,y)=>({x:Math.floor(x/T),y:Math.floor(y/T)});
 const center=(x,y)=>({x:x*T+T/2,y:y*T+T/2});
