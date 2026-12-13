@@ -139,7 +139,7 @@ def main() -> int:
         "/* Lossless original Tile00 Sprite v2 map layers and ObjectTable timings. */\n"
         "window.PPT_ORIGINAL_MAP_TILES = "
         + json.dumps(bundle, ensure_ascii=False, separators=(",", ":"))
-        + ";\\n",
+        + ";\n",
         encoding="utf-8",
     )
     print(json.dumps({
