@@ -49,7 +49,7 @@ jobs:
           {
             echo
             echo "## Startup script contents"
-            find /tmp/poptag-script-extract -type f \( -name '*.cmd' -o -name '*.ps1' \) -print -exec sh -c 'for f do echo "--- $f"; sed -n "1,220p" "$f"; done' _ {} +
+            find /tmp/poptag-script-extract -type f \( -name '*.cmd' -o -name '*.ps1' \) -print -exec sh -c 'for f do echo "--- $f"; sed -n "1,400p" "$f"; done' _ {} +
           } >> /tmp/client-audit-report.txt
           echo >> /tmp/client-audit-report.txt
           echo "## Extracted file sizes" >> /tmp/client-audit-report.txt
