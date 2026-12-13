@@ -66,3 +66,18 @@ This is a meaningful step toward the original animation pipeline, but it is not
 yet a decoded sprite renderer. The remaining work is to map frame records to
 resource frame payloads, decode the pixel format and offsets, and verify timing
 and layering against the original client before using them in the HTML game.
+
+### CI result: original animation index
+
+The first complete read of the three original ObjectTables succeeded:
+
+| Table | Objects | Actions | Frame records | Unique resource refs |
+| --- | ---: | ---: | ---: | ---: |
+| CharTE | 11,702 | 17,888 | 82,151 | 13,769 |
+| EmoTE | 8,965 | 11,075 | 80,600 | 8,961 |
+| fx | 2,960 | 10,107 | 53,761 | 3,844 |
+
+The index parser validated each table through its final byte and retained every frame record as
+an 8-byte raw hex string. The CI job passed. This confirms that the original resources have a
+substantial explicit action-to-resource-to-frame reference layer. It does **not** yet decode
+those frame records into image rectangles, pivots, pixel data, or timing.
