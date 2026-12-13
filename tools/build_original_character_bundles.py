@@ -88,10 +88,10 @@ def main() -> int:
     manifest_path = fx_root / "_idd_manifest.json"
     table = table_path.read_bytes()
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    files = {
-        entry["file"].replace("\\", "/").casefold(): fx_root / entry["file"]
-        for entry in manifest["entries"]
-    }
+    files = {}
+    for entry in manifest["entries"]:
+        relative = entry["file"].replace("\\\\", "/")
+        files[relative.casefold()] = fx_root / relative
 
     output = {
         "schema": "ppt/original-character-bundles@1",
