@@ -15,84 +15,88 @@ echo PopTag - Winlator diagnostic launcher
 echo ================================================
 echo Root: %ROOT%
 echo.
+echo This launcher expects the complete upstream 7z package.
+echo Copy this BAT into the package root beside Start.cmd.
+echo.
 
 if not exist "%JAVA%" (
-  echo [ERROR] Bundled Java runtime not found:
-  echo         %JAVA%
-  echo Put this BAT beside Start.cmd in the original game folder.
-  pause
-  exit /b 1
+  echo [ERROR] Bundled Java runtime not found: "%JAVA%"
+  goto FAIL
 )
 if not exist "%SERVER%\classes\bnbemu\MainKt.class" (
   echo [ERROR] Server classes not found:
-  echo         %SERVER%\classes\bnbemu\MainKt.class
-  echo This release package layout does not match this launcher.
-  pause
-  exit /b 1
+  echo         "%SERVER%\classes\bnbemu\MainKt.class"
+  goto FAIL
+)
+if not exist "%SERVER%\lib\*" (
+  echo [ERROR] Server dependency JARs not found in "%SERVER%\lib"
+  goto FAIL
 )
 if not exist "%CLIENT%" (
-  echo [ERROR] Game client not found:
-  echo         %CLIENT%
-  pause
-  exit /b 1
-)
-if not exist "%SERVER%\lib" (
-  echo [ERROR] Server dependency folder not found: %SERVER%\lib
-  pause
-  exit /b 1
+  echo [ERROR] Game client not found: "%CLIENT%"
+  goto FAIL
 )
 
-echo [1/4] Checking bundled Java...
+echo [1/4] Checking bundled Windows Java runtime...
 "%JAVA%" -version
 if errorlevel 1 (
-  echo [ERROR] Java cannot run in this Winlator container.
-  echo Check the container's Windows architecture and Box86/Box64 settings.
-  pause
-  exit /b 1
+  echo [ERROR] The bundled x64 Windows Java runtime cannot run here.
+  echo This package uses x64 Java plus a 32-bit x86 game client.
+  echo Check Winlator Box64 and x86/WoW64 compatibility settings.
+  goto FAIL
 )
 
 echo.
-echo [2/4] Starting local server...
-echo Server output: %SERVERLOG%
+echo [2/4] Starting local game server...
 echo ==== Launch %DATE% %TIME% ====>>"%SERVERLOG%"
 pushd "%SERVER%"
 start "PopTag Server" /D "%SERVER%" "%JAVA%" -Djava.net.preferIPv4Stack=true -cp "classes;lib\*" bnbemu.MainKt >>"%SERVERLOG%" 2>&1
 popd
 
 echo.
-echo [3/4] Waiting up to 45 seconds for TCP port 3838...
+echo [3/4] Waiting up to 60 seconds for BOTH server TCP ports 3838 and 47611...
 set "READY=0"
-for /L %%I in (1,1,45) do (
+for /L %%I in (1,1,60) do (
   netstat -ano -p tcp 2>nul | findstr /R /C:":3838 .*LISTENING" >nul
-  if not errorlevel 1 (
-    set "READY=1"
-    goto SERVER_READY
-  )
-  timeout /t 1 /nobreak >nul 2>nul
+  if errorlevel 1 goto WAIT_NEXT
+  netstat -ano -p tcp 2>nul | findstr /R /C:":47611 .*LISTENING" >nul
+  if errorlevel 1 goto WAIT_NEXT
+  set "READY=1"
+  goto SERVER_READY
+  :WAIT_NEXT
+  ping -n 2 127.0.0.1 >nul
 )
 :SERVER_READY
 if "%READY%"=="1" (
-  echo [OK] Server TCP port 3838 is listening.
+  echo [OK] Both required TCP ports are listening.
 ) else (
-  echo [WARNING] Port 3838 was not detected after 45 seconds.
-  echo Check the server window and:
-  echo %SERVERLOG%
+  echo [ERROR] Server did not open both required ports within 60 seconds.
+  echo Check server output:
+  echo "%SERVERLOG%"
   echo.
-  choice /C YN /N /M "Launch the game client anyway? [Y/N] "
+  choice /C YN /N /M "Try launching the game client anyway? [Y/N] "
   if errorlevel 2 exit /b 2
 )
 
 echo.
-echo [4/4] Starting original x86 Windows game client...
+echo [4/4] Starting original 32-bit Windows game client...
 start "PopTag Client" /D "%ROOT%client" "%CLIENT%"
 
 echo.
-echo Launcher finished issuing the start commands.
-echo If the game does not open, send these details:
+echo Start commands issued. This does NOT prove the client rendered or logged in.
+echo If it fails, provide:
 echo 1. Winlator version and container preset
-echo 2. Whether Java -version printed successfully
-echo 3. The last 80 lines of %SERVERLOG%
-echo 4. Whether a PopTag Client process/window appeared
+echo 2. Output of the Java version check
+echo 3. The last lines of "%SERVERLOG%"
+echo 4. Whether a PopTag Client window appeared
 echo.
 pause
 endlocal
+exit /b 0
+
+:FAIL
+echo.
+echo Launcher preflight failed. No game client was started.
+pause
+endlocal
+exit /b 1
