@@ -137,6 +137,7 @@ jobs:
           assert max(step["frameIndex"] for step in blink["steps"]) < blink_frame_count
           print("HTML structure and original idle-blink animation references passed")
           PY
+          python3 -m py_compile tools/build_original_character_bundles.py tools/build_original_map_tiles.py tools/build_original_map_layout.py tools/build_original_item_sprites.py
           node --check /tmp/game.js
           node --check web/sprite-v2.js
           node --check web/original-sprites.js
