@@ -62,7 +62,7 @@ if /I "%~1"=="/serveronly" (
 )
 
 echo.
-echo [3/4] Waiting up to 60 seconds for BOTH server TCP ports 3838 and 47611...
+echo [3/4] Waiting up to 60 seconds for ALL required TCP and UDP server ports...
 set "READY=0"
 for /L %%I in (1,1,60) do (
   call :CHECK_SERVER_PORTS
@@ -72,12 +72,12 @@ for /L %%I in (1,1,60) do (
 if "%READY%"=="1" (
   echo [OK] Both required TCP ports are listening.
 ) else (
-  echo [ERROR] Server did not open both required ports within 60 seconds.
+  echo [ERROR] Server did not open every required TCP and UDP port within 60 seconds.
   echo Check server output:
   echo "%SERVERLOG%"
-  echo.
-  choice /C YN /N /M "Try launching the game client anyway? [Y/N] "
-  if errorlevel 2 exit /b 2
+  pause
+  endlocal
+  exit /b 2
 )
 
 echo.
@@ -97,10 +97,14 @@ endlocal
 exit /b 0
 
 :CHECK_SERVER_PORTS
-netstat -ano -p tcp 2>nul | findstr /R /C:":3838 .*LISTENING" >nul
-if errorlevel 1 goto PORTS_NOT_READY
-netstat -ano -p tcp 2>nul | findstr /R /C:":47611 .*LISTENING" >nul
-if errorlevel 1 goto PORTS_NOT_READY
+for %%P in (3838 4848 4849 47611) do (
+  netstat -ano -p tcp 2>nul | findstr /R /C:":%%P .*LISTENING" >nul
+  if errorlevel 1 goto PORTS_NOT_READY
+)
+for %%P in (3839 4849 4151 4152 4153 4154 4155 4156 4157 4158 4159 4160) do (
+  netstat -ano -p udp 2>nul | findstr /R /C:":%%P " >nul
+  if errorlevel 1 goto PORTS_NOT_READY
+)
 set "READY=1"
 exit /b 0
 
