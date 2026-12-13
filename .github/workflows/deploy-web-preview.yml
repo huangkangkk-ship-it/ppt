@@ -38,6 +38,7 @@ jobs:
           test -f web/original-map-layout.js
           test -f tools/build_original_map_catalog.py
           test -f tools/build_original_map_theme_assets.py
+          python3 -m py_compile tools/build_original_map_layout.py tools/build_original_map_catalog.py tools/build_original_map_theme_assets.py
           test -f web/original-items.js
           test -f web/item-rules.js
           node --check web/sprite-v2.js
