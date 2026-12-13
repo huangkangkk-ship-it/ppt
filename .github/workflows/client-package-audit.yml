@@ -45,7 +45,7 @@ jobs:
           } >> /tmp/client-audit-report.txt
 
           mkdir -p /tmp/poptag-script-extract
-          7z x -y -o/tmp/poptag-script-extract /tmp/poptag-client.7z '*Start.cmd' '*Stop.cmd' '*Start.ps1' '*Stop.ps1' '*改服务器地址.cmd' 'client/CA.exe' 'runtime/bin/java.exe' >/tmp/7z-extract.log || true
+          7z x -y -o/tmp/poptag-script-extract /tmp/poptag-client.7z '*Start.cmd' '*Stop.cmd' '*Start.ps1' '*Stop.ps1' '*改服务器地址.cmd' 'client/CA.exe' 'client/*.dll' 'runtime/bin/java.exe' >/tmp/7z-extract.log || true
           {
             echo
             echo "## Startup script contents"
@@ -60,6 +60,9 @@ jobs:
             echo "## Game client PE architecture and imported Windows DLLs" >> /tmp/client-audit-report.txt
             file /tmp/poptag-script-extract/client/CA.exe >> /tmp/client-audit-report.txt
             objdump -p /tmp/poptag-script-extract/client/CA.exe | grep -E 'file format|architecture:|Subsystem|Magic|DLL Name:' >> /tmp/client-audit-report.txt || true
+            echo >> /tmp/client-audit-report.txt
+            echo "## Client-side DLL architecture inventory" >> /tmp/client-audit-report.txt
+            find /tmp/poptag-script-extract/client -maxdepth 1 -type f -iname '*.dll' -print0 | sort -z | xargs -0 -r file >> /tmp/client-audit-report.txt
           fi
           if [[ -f /tmp/poptag-script-extract/runtime/bin/java.exe ]]; then
             echo >> /tmp/client-audit-report.txt
