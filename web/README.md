@@ -4,12 +4,12 @@
 
 ## 运行
 
-将整个 `web` 目录保持在同一文件夹内，直接用现代浏览器打开 `index.html`。推荐 Chrome / Edge。游戏需要同时加载本地的 `sprite-v2.js`、`original-sprites.js`、`original-characters.js`、`original-map-tiles.js`、`original-map-layout.js`、`original-items.js` 和 `item-rules.js`，不要只复制 index.html。
+将整个 `web` 目录保持在同一文件夹内，直接用现代浏览器打开 `index.html`。推荐 Chrome / Edge。游戏需要同时加载本地的 `sprite-v2.js`、`original-sprites.js`、`original-characters.js`、`original-map-tiles.js`、`original-map-layout.js`、`original-map-catalog.js`、`original-items.js` 和 `item-rules.js`，不要只复制 index.html。
 
 ## 安装到安卓 / 离线运行
 
 - 将 `web` 目录部署到 HTTPS 静态网站（例如 GitHub Pages），首次联网打开一次游戏。
-- 浏览器会缓存游戏 HTML、原版角色、地图图层、拾取道具素材和解码器；之后可从浏览器菜单添加到主屏幕，以独立窗口启动。
+- 浏览器会缓存游戏 HTML、原版角色、地图图层、746 张原版地图模板目录、拾取道具素材和解码器；之后可从浏览器菜单添加到主屏幕，以独立窗口启动。
 - `sw.js` 只缓存本游戏同源文件，不请求游戏服务器；首次安装仍需要联网完成缓存。
 - 直接用 `file://` 打开时，浏览器通常不允许注册 Service Worker，仍可像以前一样直接运行本地文件。
 
@@ -45,7 +45,7 @@
 
 ## 当前限制
 
-这仍是第一版玩法原型，不是完整原版泡泡堂复刻。当前内置 C00-C03 四套原版角色的选定动作、Tile00 原版地面/道路/房屋/树木/箱子/喷泉/风车/草丛图层、Fire/Roller/Bomb 原版道具图标，以及 Bubble00 原版泡泡与爆炸动画。目前已还原 Village00 一张原版地图；其他关卡和主题地图尚未接入。其他加权道具类型（如鞋、拳击、载具和金币）的图像与效果、音效、菜单、联网对战和完整 AI 战术仍未移植。
+这仍是第一版玩法原型，不是完整原版泡泡堂复刻。当前内置 C00-C03 四套原版角色的选定动作、Tile00 原版地面/道路/房屋/树木/箱子/喷泉/风车/草丛图层、Fire/Roller/Bomb 原版道具图标，以及 Bubble00 原版泡泡与爆炸动画。新增全量地图目录解析：已从原版资源子模块读取并解码 746 张 `.bin` 地图模板，保留每格原始 ObjectTable 名称、ID、TileInfo 地形类型、出生点与原文件 SHA-256，并在网页启动前加载目录。当前真正接入绘制与可玩流程的仍只有 Village00；其余地图虽已完成数据目录解析，但对应主题图块、完整地图渲染和玩法规则尚未全部接入。其他加权道具类型（如鞋、拳击、载具和金币）的图像与效果、音效、菜单、联网对战和完整 AI 战术仍未移植。
 
 ## 自动验证
 
