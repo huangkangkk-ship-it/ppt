@@ -96,7 +96,8 @@ jobs:
             ':47611 .*LISTENING',
             'java.exe',
             'bnbemu.MainKt',
-            '/serveronly'
+            '/serveronly',
+            'Server-only smoke test cannot continue without both ports.'
           )
           foreach ($token in $required) {
             if (-not $source.Contains($token)) { throw "Launcher is missing required contract token: $token" }
