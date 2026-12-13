@@ -8,7 +8,7 @@ global.window = {
       itemTable: { itemSpawnProb: 0, weightOverrides: [], fixedItems: [{ itemName: "Item/ItemBomb", col: 1, row: 0, probability: 100 }, { itemName: "Item/ItemBomb", col: 0, row: 0, probability: 100 }] },
       sourceSha256: "fixture-sha",
       cells: [
-        [-1, 0, "EMPTY", 0, 1, 1, false, false],
+        [-1, -1, "EMPTY", 0, 1, 1, false, false],
         [0, 1, "BOX", 1, 1, 1, false, false]
       ]
     }]
