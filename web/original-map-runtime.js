@@ -73,12 +73,16 @@
       return !!(cell && cell.blockName && (gameCellValue !== 0 || cell.kind === "PASSABLE"));
     }
 
+    function canPush(cell, targetCellValue, targetHasBomb) {
+      return !!(cell && cell.isMovable && targetCellValue === 0 && !targetHasBomb);
+    }
+
     return {
       name: map.name, width: map.width, height: map.height,
       maxPlayer: map.maxPlayer, maxTeam: map.maxTeam,
       spawns: map.spawns, itemTable: map.itemTable,
       cells, objects, missing,
-      frame, shouldDrawBlock,
+      frame, shouldDrawBlock, canPush,
       originalSourceSha256: map.sourceSha256,
     };
   }
