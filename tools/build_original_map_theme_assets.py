@@ -40,6 +40,7 @@ def main() -> int:
     total_original_bytes = 0
     def load_resource(resource_name: str):
         nonlocal total_original_bytes
+        resource_name = resource_name.strip().replace("\\\\", "/")
         rel = resource_name if resource_name.casefold().endswith(".bin") else resource_name + ".bin"
         rel = rel.replace("\\\\", "/")
         meta = entries.get(rel.casefold())
@@ -47,6 +48,8 @@ def main() -> int:
             folder, filename = rel.rsplit("/", 1)
             rel = by_theme_and_stem.get((folder.casefold(), norm(Path(filename).stem)), rel)
             meta = entries.get(rel.casefold())
+        if meta is not None:
+            rel = meta["file"].replace("\\\\", "/")
         path = fx / rel
         if meta is None or not path.is_file():
             return None
