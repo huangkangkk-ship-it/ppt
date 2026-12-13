@@ -71,7 +71,7 @@
    }else if(candidates.length)button.dataset.originalSpriteMissing=candidates.join(",");
   });
   section.querySelectorAll("input,select").forEach(control=>{
-   const candidates=["Etc__TextBox","Lobby__TextBox"];
+   const candidates=["Lobby__TextBox"];
    if(paint(control,candidates,"stretch")){
     control.style.backgroundColor="transparent";control.style.border="0";
     control.style.borderRadius="0";control.style.color="#fff";
