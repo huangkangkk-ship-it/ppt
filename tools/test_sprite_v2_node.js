@@ -29,6 +29,21 @@ for (const key of ["walkDown","walkLeft","walkRight","walkUp","blink","die","fai
   for (const step of state.steps) if (step.frameIndex >= frames) throw new Error(`${key}: frame index outside Sprite v2`);
 }
 if (!visiblePixels || !blueTintDiff) throw new Error("decoded sprite pixels or team tint missing");
+const crypto = require("node:crypto");
+const bubbleEntry = bundle.effects && bundle.effects.bubble;
+if (!bubbleEntry || !bubbleEntry.static) throw new Error("original Bubble00 effect asset missing");
+const bubbleBytes = PPTSpriteV2.fromBase64(bubbleEntry.static);
+const bubbleSha = crypto.createHash("sha256").update(bubbleBytes).digest("hex");
+if (bubbleSha !== bundle.effects.bubbleSha256) throw new Error("Bubble00 original bytes SHA-256 mismatch");
+const bubbleAnim = PPTSpriteV2.buildAnimations({ sprites: { bubble: bubbleEntry } }, "red", 1).bubble;
+if (bubbleAnim.frameCount !== 9 || bubbleAnim.canvases.length !== 9) throw new Error("Bubble00 Sprite v2 frames failed to decode");
+for (const key of ["bubbleLock", "bubbleExp"]) {
+  const state = bundle.states[key];
+  if (!state || !state.steps.length) throw new Error(`Bubble ObjectTable state missing: ${key}`);
+  for (const step of state.steps) if (step.frameIndex >= bubbleAnim.frameCount) throw new Error(`${key}: frame index outside Bubble00 Sprite v2`);
+}
+if (bundle.states.bubbleLock.steps.at(-1).delayTicks !== 0xffffffff) throw new Error("Bubble lock terminal hold marker changed");
+
 const { deflateSync } = require("node:zlib");
 const walkStatic = PPTSpriteV2.fromBase64(bundle.sprites.walkDown.static);
 const walkAdjust = PPTSpriteV2.fromBase64(bundle.sprites.walkDown.adjust);
