@@ -7,7 +7,7 @@
 - 已确认上游 Git 源码树不含客户端二进制；可玩的 Windows 客户端与资源位于上游 Release 的约 351 MB 7z 整合包中，包含 x86 `client/CA.exe`、x64 `runtime/bin/java.exe` 和本地服务端。
 - 已在 GitHub Actions 云端成功编译、打包上游 Linux 服务端。
 - 云端工作流现已升级为先运行上游服务端回归测试，再打包构建产物。
-- 已补强 Winlator 启动入口：检查随包 Java、服务端文件，并等待 TCP 3838 与 47611 均监听后才启动客户端；日志写入 `logs/winlator-server.log`。详见 [启动链审查](android/CLIENT-STARTUP-AUDIT.md)。
+- 已补强 Winlator 启动入口：检查随包 Java、服务端文件，并等待 TCP 3838 与 47611 均监听后才启动客户端；日志写入 `logs/winlator-server.log`。详见 [启动链审查](android/CLIENT-STARTUP-AUDIT.md) 和 [安卓 Winlator 操作指南](android/WINLATOR-SETUP.md)。
 - 已记录客户端缺口与安卓移植路线：见 [客户端可行性分析](android/CLIENT-FEASIBILITY.md)。
 - **目前还没有可安装的 Android APK，也没有可直接游玩的网页客户端。**
 
