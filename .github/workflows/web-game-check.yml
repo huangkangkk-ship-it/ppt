@@ -141,7 +141,7 @@ jobs:
           catalog_text = Path("web/original-map-catalog.js").read_text(encoding="utf-8")
           assert "window.PPT_ORIGINAL_MAP_CATALOG = " in catalog_text
           catalog = json.loads(catalog_text.split("window.PPT_ORIGINAL_MAP_CATALOG = ", 1)[1].strip().rstrip(";"))
-          assert catalog["mapCount"] > 1 and catalog["failureCount"] == 0
+          assert catalog["mapCount"] == 746 and catalog["failureCount"] == 0
           assert all(m["cells"] and len(m["cells"]) == m["width"] * m["height"] for m in catalog["maps"])
           print("All original map templates decoded and validated")
           PY
