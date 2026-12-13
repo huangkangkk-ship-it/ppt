@@ -7,6 +7,7 @@
  function frame(candidates){
   for(const key of candidates){
    const entry=data.assets[key];if(!entry){missing.add(key);continue;}
+   if(entry.imageData)return {key,url:entry.imageData};
    if(!cache.has(key)){
     try{const sprite=decoder.buildAnimations({sprites:{asset:{static:entry.static,adjust:entry.adjust||null}}},"original",1).asset;cache.set(key,sprite.canvases[0]);}
     catch(error){console.warn("Original UI sprite decode failed",key,error);missing.add(key);}
