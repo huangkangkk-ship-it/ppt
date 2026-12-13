@@ -36,7 +36,7 @@
  const groups={
   login:{background:["LoginStage__CAStage"],panel:["LoginStage__LO_LogTable00","LoginStage__LO_LogTable01"]},
   lobby:{background:["Lobby__CAStageRenew","Lobby__CAStage"],panel:["Lobby__LB_Img"]},
-  create:{background:["Lobby__Dlg_Creat","Lobby__Dlg_LB-NMCreate"],panel:["Lobby__Dlg_Creat","Lobby__Dlg_LB-NMCreate"]},
+  create:{background:["Lobby__CAStageRenew","Lobby__CAStage"],panel:["Lobby__Dlg_Creat","Lobby__Dlg_LB-NMCreate"]},
   room:{background:["Prepare__CAStage"],panel:["Prepare__Dlg_PRE-RoominfoRenew","Prepare__Dlg_PRE-NMRoominfo"]}
  };
  const screenIds={login:"loginScreen",lobby:"lobbyScreen",create:"createScreen",room:"roomScreen"};
@@ -77,7 +77,7 @@
    }else control.dataset.originalSpriteMissing=candidates.join(",");
   });
   const table=section.querySelector(".portal-room-table");
-  if(table)paint(table,["Lobby__LB_Img","Lobby__Dlg_LB-RoomInfoImg"],"stretch");
+  if(table)paint(table,["Lobby__LB_Img"],"stretch");
   section.querySelectorAll(".portal-room-table th").forEach(cell=>paint(cell,["Lobby__LB_Bt_All"],"stretch"));
   section.querySelectorAll(".portal-seat").forEach(seat=>paint(seat,["Prepare__PRE_Img"],"stretch"));
   section.querySelectorAll(".portal-note").forEach(note=>{
