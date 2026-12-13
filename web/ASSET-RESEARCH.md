@@ -144,7 +144,7 @@ A strict read-only parser now confirms that the sampled `LayerStatic` and `Layer
 - 48-byte frame descriptors, including hot-spot coordinates, atlas index, crop rectangle, and additional raw fields.
 - Length-prefixed atlas payloads, with scanline RLE. The tested samples include BGR24 (`0xC0`) and RGB565 encodings; the decoder also supports the split-alpha `0xC1` variant.
 
-The exact original `fx/Character/C00-WalkDown_A` pair validates as 5 frames in both layers, with 5 atlases each. The browser decoder in `web/sprite-v2.js` reconstructs RGBA pixels, crops frames, aligns the two layers by their hot spots, composites them, and applies the original nine-color HLS team palette to the adjust layer. `web/original-sprites.js` embeds the selected original C00 layer bytes losslessly as base64; it also includes ObjectTable animation states and timing.
+The exact original `fx/Character/C00-WalkDown_A` pair validates as 5 frames in both layers, with 5 atlases each. The browser decoder in `web/sprite-v2.js` reconstructs RGBA pixels, crops frames, aligns the two layers by their hot spots, composites them, and can apply the original nine-color HLS palette to the adjust layer. For this build, the gameplay renderer uses the identity palette for both teams so the embedded source pixels are not recolored. `web/original-sprites.js` embeds the selected original C00 layer bytes losslessly as base64; it also includes ObjectTable animation states and timing.
 
 The C00 ObjectTable contains 76 states. Its Walk Down state references `Character/C00-WalkDown_A` and uses the sequence `0,1,2,0,3,4`, each for 3 ticks. The tick duration is 30 ms, so each step lasts 90 ms. The game uses these source step indices and tick values rather than inventing a new animation cadence.
 
