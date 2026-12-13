@@ -71,6 +71,19 @@ jobs:
           assert all(layer["matches_manifest"] for x in report["samples"].values() for layer in x["linked_layers"])
           print("Original frame records and linked layer files verified")
           PY
+      - name: Probe original layer layout and decompressed icon blocks
+        run: |
+          python3 tools/probe_original_layer_layout.py --resource resource --output build/original-assets/layer-layout-probe.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("build/original-assets/layer-layout-probe.json").read_text())
+          assert report["original_assets_untouched"] is True
+          assert set(report["layer_pairs"]) == {"CharTE", "EmoTE", "fx"}
+          assert report["packed_icon"]["block_count"] > 0
+          assert all(x["static"]["size"] > 0 and x["adjust"]["size"] > 0 for x in report["layer_pairs"].values())
+          print("Original layer pair and packed icon structural probe passed")
+          PY
       - name: Check embedded JavaScript syntax
         run: |
           python3 - <<'PY'
@@ -115,6 +128,14 @@ jobs:
         with:
           name: PPT-Original-Frame-Record-Probe
           path: build/original-assets/frame-record-probe.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload original layer layout probe
+        uses: actions/upload-artifact@v4
+        with:
+          name: PPT-Original-Layer-Layout-Probe
+          path: build/original-assets/layer-layout-probe.json
           if-no-files-found: error
           retention-days: 30
 
