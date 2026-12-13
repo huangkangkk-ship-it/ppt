@@ -59,3 +59,7 @@ GitHub Actions 会：
 - 通过 `fx/ObjectTable/ObjectTable.bin` 解析 `Bomb/Bubble` 的 `00 Lock` 与 `02 ExpKill` 动作，逐帧使用原始 frameIndex / delayTicks；`0xFFFFFFFF` 末帧延时按静止帧处理。
 - 游戏放置泡泡和爆炸时优先绘制原版 Sprite v2 图像；只有解码失败时才回退到程序绘制图形。
 - 泡泡素材作为独立 effects 资源解码，避免角色队伍调色管线重复解码。
+
+### Original character animation update
+
+The game now plays the original C00 idle blink action while characters stand still. Moving interrupts the blink and resumes the matching original walk direction. The source sprite bytes and timing records are preserved; the CI workflow validates the blink frame references.
