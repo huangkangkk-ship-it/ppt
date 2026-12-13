@@ -43,13 +43,13 @@ CI 对原版 Release 包中的地址字段做了只读检查：
 
 GitHub Actions 在 Windows Server 2025 上下载并校验原版整合包，执行原版 `Start.ps1 -ServerOnly`，成功监听本地端口 3838 和 47611，随后调用 `Stop.ps1` 关闭服务端。
 
-后续又把本仓库的 `Start-Winlator.bat` 复制到同一整合包根目录，以 `/serveronly` 模式启动。CI 成功执行了批处理入口，并确认服务端打开 TCP 3838 与 47611 两个端口。另有独立静态检查验证了文件路径、端口轮询和缺少 Java 时的失败提示。
+后续又把本仓库的 `Start-Winlator.bat` 复制到同一整合包根目录，以 `/serveronly` 模式启动。CI 成功执行批处理入口，等待 TCP 3838、4848、4849、47611 全部监听后正常退出；外部检查同时确认 UDP 3839、4849、4151–4160 全部监听。独立静态检查也验证了完整 DLL 预检、端口轮询和缺少 Java 时的失败提示。最近一次通过：[GitHub Actions #49085882227](https://github.com/huangkangkk-ship-it/ppt/actions/runs/49085882227)。
 
 这证明 BAT 的服务端启动路径在原生 Windows 环境可以工作；它不代表 Winlator 的 Wine 兼容层已通过测试，也不代表客户端 GUI 已显示或能够登录。
 
 ## Linux 服务端构建验证
 
-独立的云端构建工作流运行上游回归测试并生成便携服务端目录包。GitHub Actions 随后直接启动该构建包，确认 TCP 3838、4848、4849、47611，以及 UDP 3839、4849、4151–4160 均已成功监听。最近一次完整测试通过：[GitHub Actions #49080530830](https://github.com/huangkangkk-ship-it/ppt/actions/runs/49080530830)。
+独立的云端构建工作流运行上游回归测试并生成便携服务端目录包。GitHub Actions 随后直接启动该构建包，确认 TCP 3838、4848、4849、47611，以及 UDP 3839、4849、4151–4160 均已成功监听。最近一次完整测试通过：[GitHub Actions #49086605566](https://github.com/huangkangkk-ship-it/ppt/actions/runs/49086605566)。
 
 这项测试验证 Linux 服务端构建包可启动及其监听端口，不代表 Android 设备已运行该 Linux 包，也不替代 Winlator Windows 客户端测试。
 
