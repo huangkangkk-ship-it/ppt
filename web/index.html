@@ -148,8 +148,9 @@ function draw(){
   const now=performance.now();
   let key=!p.alive?"die":p.celebrate?"hurrah":walkKey;
   if(p.alive&&!p.moving&&!p.celebrate){
-   const blinkState=window.PPT_ORIGINAL_SPRITES.states.blink;
-   const blinkDuration=blinkState.steps.reduce((n,x)=>n+Math.max(1,x.delayTicks)*window.PPT_ORIGINAL_SPRITES.tickMs,0);
+   const idleBundle=window.PPT_ORIGINAL_CHARACTERS?.[p.character]||window.PPT_ORIGINAL_SPRITES;
+   const blinkState=idleBundle.states.blink;
+   const blinkDuration=blinkState.steps.reduce((n,x)=>n+Math.max(1,x.delayTicks)*(idleBundle.tickMs||window.PPT_ORIGINAL_SPRITES.tickMs),0);
    if(p.blinkStartedAt&&now-p.blinkStartedAt>=blinkDuration){
     p.blinkStartedAt=0;
     p.blinkAt=now+2600+Math.random()*3000;
