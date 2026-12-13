@@ -30,7 +30,7 @@ button:active{filter:brightness(1.25);transform:translateY(1px)}
 <body>
 <header class="top"><div class="brand">🫧 泡泡对战 <span style="color:#8fd9bd">单机版</span></div><div class="status" id="hud">蓝队 2 · 红队 2</div><div class="asset-status" id="assetStatus">原版角色素材检测中</div><button id="pauseBtn">暂停</button></header>
 <main><div id="stage"><canvas id="game" width="600" height="520" aria-label="泡泡对战游戏画面"></canvas>
-<div id="overlay"><div class="panel"><h1>泡泡对战</h1><p>单机激战 · 你带领蓝队，对抗红队人机。<br>方向键 / WASD 移动，空格放泡泡。手机可用屏幕按钮。</p><label for="mapSelect" style="display:block;text-align:left;font-size:12px;color:#aebdd1;margin-top:12px">选择原版地图（15×13）</label><select id="mapSelect"><option value="Village00">Village00</option></select><div class="actions"><button class="primary" id="startBtn">开始游戏</button><button id="helpBtn">操作说明</button></div><p id="menuNote">正在加载原版资源目录……</p></div></div>
+<div id="overlay"><div class="panel"><h1>泡泡对战</h1><p>单机激战 · 你带领蓝队，对抗红队人机。<br>方向键 / WASD 移动，空格放泡泡。手机可用屏幕按钮。</p><label for="mapSelect" style="display:block;text-align:left;font-size:12px;color:#aebdd1;margin-top:12px">选择原版地图（按原始尺寸加载）</label><select id="mapSelect"><option value="Village00">Village00</option></select><div class="actions"><button class="primary" id="startBtn">开始游戏</button><button id="helpBtn">操作说明</button></div><p id="menuNote">正在加载原版资源目录……</p></div></div>
 </div></main>
 <section id="controls"><div><div class="pad"><button data-dir="up">▲</button><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div></div><div class="hint">移动<br>方向键 / WASD</div><button class="bomb" id="bombBtn">放泡泡</button><div class="hint">空格键<br>放置泡泡</div></section>
 <script src="sprite-v2.js"></script>
@@ -47,21 +47,30 @@ button:active{filter:brightness(1.25);transform:translateY(1px)}
 "use strict";
 (()=>{
 const canvas=document.getElementById("game"),ctx=canvas.getContext("2d"),overlay=document.getElementById("overlay"),hud=document.getElementById("hud");
-const W=15,H=13,T=40,OX=0,OY=0;
+let W=15,H=13;const T=40,OX=0,OY=0;
 const COLORS={blue:"#4ca9ff",red:"#ff626d"};
 let map=[],mapGroundKeys=[],mapBlockKeys=[],mapDurability=[],movableBoxes=[],hiddenItems=[],initialGroundItems=[],players=[],bombs=[],flames=[],items=[],boxBreaks=[],decorations=[],running=false,paused=false,last=0,round=1,frame=0,winner="",keys={},touchDirs=new Set(),message="",messageUntil=0;
 let originalSpriteSets=null,originalCharacterSets={},originalSpriteError="",originalFxSprite=null,originalTileSet={},originalItemSet={},originalMapRuntime=null,selectedMapName="Village00";
 try{if(window.PPTSpriteV2&&window.PPT_ORIGINAL_SPRITES){const baseCharacterAnimations=window.PPTSpriteV2.buildAnimations(window.PPT_ORIGINAL_SPRITES,"original",1);originalSpriteSets={blue:baseCharacterAnimations,red:baseCharacterAnimations};}}catch(e){originalSpriteError=String(e&&e.message||e);console.warn("Original sprite decode failed:",e);}try{if(window.PPTSpriteV2&&window.PPT_ORIGINAL_CHARACTERS){for(const [id,bundle] of Object.entries(window.PPT_ORIGINAL_CHARACTERS)){const characterAnimations=window.PPTSpriteV2.buildAnimations(bundle,"original",1);originalCharacterSets[id]={blue:characterAnimations,red:characterAnimations};}}}catch(e){originalSpriteError=originalSpriteError||String(e&&e.message||e);console.warn("Additional original character decode failed:",e);}try{if(window.PPTSpriteV2&&window.PPT_ORIGINAL_SPRITES?.effects?.bubble){originalFxSprite=window.PPTSpriteV2.buildAnimations({sprites:{bubble:window.PPT_ORIGINAL_SPRITES.effects.bubble}},"original",1).bubble;}}catch(e){originalSpriteError=originalSpriteError||String(e&&e.message||e);console.warn("Original effect decode failed:",e);}try{if(window.PPTSpriteV2&&window.PPT_ORIGINAL_MAP_TILES){for(const [key,entry] of Object.entries(window.PPT_ORIGINAL_MAP_TILES.tiles)){originalTileSet[key]=window.PPTSpriteV2.buildAnimations({sprites:{tile:entry}},"original",1).tile;}}}catch(e){originalSpriteError=originalSpriteError||String(e&&e.message||e);console.warn("Original Tile00 map tile decode failed:",e);}try{if(window.PPTSpriteV2&&window.PPT_ORIGINAL_ITEMS){for(const [key,entry] of Object.entries(window.PPT_ORIGINAL_ITEMS.sprites)){originalItemSet[key]=window.PPTSpriteV2.buildAnimations({sprites:{item:entry}},"original",1).item;}}}catch(e){originalSpriteError=originalSpriteError||String(e&&e.message||e);console.warn("Original pickup sprite decode failed:",e);}
-try{if(window.PPTOriginalMapRuntime&&window.PPT_ORIGINAL_MAP_CATALOG&&window.PPT_ORIGINAL_MAP_THEME_ASSETS){originalMapRuntime=window.PPTOriginalMapRuntime.prepare("Village00");const select=document.getElementById("mapSelect");const playable=window.PPT_ORIGINAL_MAP_CATALOG.maps.filter(m=>m.width===W&&m.height===H&&m.maxPlayer>=4&&m.maxTeam>=2&&Array.isArray(m.spawns)&&m.spawns.length>=4);select.innerHTML=playable.map(m=>'<option value="'+m.name+'">'+m.name+' · '+m.theme+'</option>').join("");select.value="Village00";select.addEventListener("change",()=>{selectedMapName=select.value;try{originalMapRuntime=window.PPTOriginalMapRuntime.prepare(selectedMapName);say("已切换原版地图："+selectedMapName);}catch(e){selectedMapName="Village00";select.value=selectedMapName;originalMapRuntime=window.PPTOriginalMapRuntime.prepare(selectedMapName);say("地图加载失败，已恢复 Village00");}});}}catch(e){originalSpriteError=originalSpriteError||String(e&&e.message||e);console.warn("Original map ObjectTable runtime failed:",e);}
+try{if(window.PPTOriginalMapRuntime&&window.PPT_ORIGINAL_MAP_CATALOG&&window.PPT_ORIGINAL_MAP_THEME_ASSETS){const select=document.getElementById("mapSelect");const playable=window.PPT_ORIGINAL_MAP_CATALOG.maps.filter(m=>Number.isInteger(m.width)&&Number.isInteger(m.height)&&m.width>0&&m.height>0&&m.width<=40&&m.height<=40&&m.maxPlayer>=4&&m.maxTeam>=2&&Array.isArray(m.spawns)&&m.spawns.length>=4&&Array.isArray(m.cells)&&m.cells.length===m.width*m.height);select.replaceChildren(...playable.map(m=>{const option=document.createElement("option");option.value=m.name;option.textContent=m.name+" · "+m.width+"×"+m.height+" · "+m.theme;return option;}));if(!playable.some(m=>m.name==="Village00"))throw new Error("Village00 原版地图不在可玩目录中");select.value=selectedMapName="Village00";originalMapRuntime=window.PPTOriginalMapRuntime.prepare(selectedMapName);select.addEventListener("change",()=>{selectedMapName=select.value;try{makeMap();say("已加载原版地图："+selectedMapName+"（"+W+"×"+H+"）");}catch(e){console.warn("Original map selection failed:",e);selectedMapName="Village00";select.value=selectedMapName;makeMap();say("地图加载失败，已恢复 Village00");}});}}catch(e){originalSpriteError=originalSpriteError||String(e&&e.message||e);console.warn("Original map ObjectTable runtime failed:",e);}
 const assetStatus=document.getElementById("assetStatus");if(originalSpriteSets&&originalSpriteSets.blue&&originalSpriteSets.blue.walkDown){const loadedCharacterIds=["C00",...Object.keys(originalCharacterSets)].sort();assetStatus.textContent="原版素材已加载"+(originalMapRuntime?" · ObjectTable地图动作":" · Village00");assetStatus.title=loadedCharacterIds.map(id=>id+" 原始角色图层已解码").join("；")+(originalTileSet.grass?"；Tile00 原版地面、道路、树木、房屋、箱子、喷泉、风车和草丛图层已解码":"")+(originalMapRuntime?"；原版地图对象动作与动画已接入":"")+(originalItemSet.power?"；Fire、Roller、Bomb 原版道具图层已解码":"")+(window.PPT_ORIGINAL_ITEMS?.itemRules?"；ItemAttr 143 项权重与原版随机池已加载":"");}else{assetStatus.textContent="原版角色素材：未加载";assetStatus.classList.add("failed");assetStatus.title=originalSpriteError||"未找到原始角色资源";}
 const dirs={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 const cell=(x,y)=>({x:Math.floor(x/T),y:Math.floor(y/T)});
 const center=(x,y)=>({x:x*T+T/2,y:y*T+T/2});
 const inside=(x,y)=>x>=0&&y>=0&&x<W&&y<H;
 function say(s){message=s;messageUntil=performance.now()+1800}
+function configureCanvas(){
+ const width=Math.max(1,Math.round(W*T)),height=Math.max(1,Math.round(H*T));
+ if(canvas.width!==width)canvas.width=width;
+ if(canvas.height!==height)canvas.height=height;
+ const stage=document.getElementById("stage");
+ stage.style.aspectRatio=W+"/"+H;
+ stage.style.width="min(100%, "+Math.max(1,Math.floor((window.innerHeight-180)*W/H))+"px)";
+}
 function makeMap(){
  const selected=window.PPT_ORIGINAL_MAP_CATALOG?.maps?.find(m=>m.name===selectedMapName);
- if(selected&&selected.width===W&&selected.height===H&&selected.spawns?.length>=4){
+ if(selected&&Number.isInteger(selected.width)&&Number.isInteger(selected.height)&&selected.width>0&&selected.height>0&&selected.spawns?.length>=4){
+  W=selected.width;H=selected.height;configureCanvas();
   originalMapRuntime=window.PPTOriginalMapRuntime.prepare(selectedMapName);
   map=Array.from({length:H},()=>Array(W).fill(0));
   mapGroundKeys=Array.from({length:H},()=>Array(W).fill(null));
@@ -212,7 +221,7 @@ function ai(p,dt){
 }
 function draw(){
  ctx.clearRect(0,0,canvas.width,canvas.height);
- const bg=ctx.createLinearGradient(0,0,0,520);bg.addColorStop(0,"#294d48");bg.addColorStop(1,"#193a39");ctx.fillStyle=bg;ctx.fillRect(0,0,600,520);
+ const bg=ctx.createLinearGradient(0,0,0,canvas.height);bg.addColorStop(0,"#294d48");bg.addColorStop(1,"#193a39");ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.width,canvas.height);
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
   const px=x*T,py=y*T,groundKey=mapGroundKeys[y]?.[x]||"grass",ground=originalTileSet[groundKey]?.canvases?.[0]||originalTileSet.grass?.canvases?.[0];
   ctx.imageSmoothingEnabled=false;
@@ -303,7 +312,7 @@ function draw(){
   }
   ctx.restore();
  });
- if(message&&performance.now()<messageUntil){ctx.fillStyle="#081522bb";ctx.fillRect(190,12,400,38);ctx.fillStyle="#fff";ctx.font="bold 18px sans-serif";ctx.textAlign="center";ctx.fillText(message,390,38);}
+ if(message&&performance.now()<messageUntil){ctx.fillStyle="#081522bb";const boxWidth=Math.min(canvas.width-20,400),boxX=(canvas.width-boxWidth)/2;ctx.fillRect(boxX,12,boxWidth,38);ctx.fillStyle="#fff";ctx.font="bold 18px sans-serif";ctx.textAlign="center";ctx.fillText(message,canvas.width/2,38);}
 }
 function loop(now){let dt=Math.min(40,now-last||16);last=now;if(running&&!paused)update(dt);draw();requestAnimationFrame(loop);}
 function showEnd(){overlay.style.display="flex";overlay.querySelector("h1").textContent=winner;overlay.querySelector("p").innerHTML="本局结束。可以重新开始，再来一局。";document.getElementById("startBtn").textContent="再玩一局";}
@@ -315,9 +324,10 @@ document.getElementById("bombBtn").addEventListener("pointerdown",e=>{e.preventD
 document.querySelectorAll("[data-dir]").forEach(btn=>{let d=btn.dataset.dir;btn.addEventListener("pointerdown",e=>{e.preventDefault();touchDirs.add(d);btn.setPointerCapture?.(e.pointerId);});["pointerup","pointercancel","lostpointercapture"].forEach(ev=>btn.addEventListener(ev,()=>touchDirs.delete(d)));});
 window.addEventListener("keydown",e=>{let k=e.key.length===1?e.key.toLowerCase():e.key;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," ","w","a","s","d"].includes(k))e.preventDefault();keys[k]=true;if(k===" ")placeBomb(players.find(p=>p.human));if(k==="Escape")togglePause();});
 window.addEventListener("keyup",e=>{let k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false;});
-document.getElementById("menuNote").textContent="已加载 "+(window.PPT_ORIGINAL_MAP_CATALOG?.mapCount||0)+" 张地图模板；可选 "+document.getElementById("mapSelect").options.length+" 张 15×13 地图。原版图块资源 "+(window.PPT_ORIGINAL_MAP_THEME_ASSETS?.spriteCount||0)+" 个。";
+document.getElementById("menuNote").textContent="已加载 "+(window.PPT_ORIGINAL_MAP_CATALOG?.mapCount||0)+" 张地图模板；可选 "+document.getElementById("mapSelect").options.length+" 张原版地图（含不同尺寸）。原版图块资源 "+(window.PPT_ORIGINAL_MAP_THEME_ASSETS?.spriteCount||0)+" 个。";
 document.getElementById("helpBtn").addEventListener("click",()=>{overlay.querySelector("h1").textContent="操作说明";overlay.querySelector("p").innerHTML="电脑：WASD / 方向键移动，空格放泡泡，Esc暂停。<br>手机：左侧方向键移动，右侧按钮放泡泡。<br>蓝队是你和蓝色队友，红队是敌方人机。";document.getElementById("startBtn").textContent="开始游戏";});
-makeMap();draw();requestAnimationFrame(loop);
+makeMap();configureCanvas();draw();requestAnimationFrame(loop);
+window.addEventListener("resize",configureCanvas);
 if("serviceWorker" in navigator && location.protocol!=="file:") navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(err=>console.warn("Offline cache registration failed:",err));
 })();
 </script></body></html>
