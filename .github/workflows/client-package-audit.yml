@@ -87,7 +87,7 @@ jobs:
           $source = Get-Content -LiteralPath $launcher -Raw
           $required = @(
             'runtime\bin\java.exe',
-            'server\classes\bnbemu\MainKt.class',
+            '%SERVER%\classes\bnbemu\MainKt.class',
             'client\CA.exe',
             ':CHECK_SERVER_PORTS',
             ':PORTS_NOT_READY',
