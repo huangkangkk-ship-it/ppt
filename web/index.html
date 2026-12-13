@@ -13,7 +13,7 @@
 body{display:flex;flex-direction:column}.top{height:54px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:#172337;border-bottom:1px solid #31435d;gap:8px}
 .brand{font-weight:800;letter-spacing:.5px}.status{font-size:12px;color:#c5d2e5}.asset-status{font-size:10px;color:#8fd9bd;white-space:nowrap}.asset-status.failed{color:#ffd27a}.top button,.panel button{border:1px solid #536783;border-radius:10px;background:#263b58;color:white;padding:8px 12px;font-weight:700}
 main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px}
-#stage{position:relative;width:min(100%,calc((100dvh - 180px)*1.45));max-height:100%;aspect-ratio:13/9;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:min(100%,calc((100dvh - 180px)*1.154));max-height:100%;aspect-ratio:15/13;display:flex;align-items:center;justify-content:center}
 canvas{width:100%;height:100%;object-fit:contain;border:2px solid #435875;border-radius:12px;background:#172337;box-shadow:0 12px 40px #0008}
 #overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#07111dcc;border-radius:12px;padding:18px}
 .panel{width:min(440px,100%);background:#1b2b42;border:1px solid #58708f;border-radius:18px;padding:20px;text-align:center;box-shadow:0 20px 60px #0009}
@@ -23,13 +23,13 @@ canvas{width:100%;height:100%;object-fit:contain;border:2px solid #435875;border
 .bomb{width:76px;height:76px;border-radius:50%;background:#a93645;border:3px solid #f08b85;font-size:15px;box-shadow:0 4px 0 #68202b}
 .hint{font-size:11px;color:#aebdd1;text-align:center;max-width:100px}
 @media(min-width:800px){#controls{height:78px}.pad{grid-template-columns:42px 42px 42px;grid-template-rows:28px 28px}.bomb{width:58px;height:58px}}
-@media(orientation:portrait){#stage{width:min(100%,calc((100dvh - 200px)*1.444))}main{padding:4px}}
+@media(orientation:portrait){#stage{width:min(100%,calc((100dvh - 200px)*1.154))}main{padding:4px}}
 button:active{filter:brightness(1.25);transform:translateY(1px)}
 </style>
 </head>
 <body>
 <header class="top"><div class="brand">🫧 泡泡对战 <span style="color:#8fd9bd">单机版</span></div><div class="status" id="hud">蓝队 1 · 红队 3</div><div class="asset-status" id="assetStatus">原版角色素材检测中</div><button id="pauseBtn">暂停</button></header>
-<main><div id="stage"><canvas id="game" width="780" height="540" aria-label="泡泡对战游戏画面"></canvas>
+<main><div id="stage"><canvas id="game" width="600" height="520" aria-label="泡泡对战游戏画面"></canvas>
 <div id="overlay"><div class="panel"><h1>泡泡对战</h1><p>单机激战 · 你带领蓝队，对抗红队人机。<br>方向键 / WASD 移动，空格放泡泡。手机可用屏幕按钮。</p><div class="actions"><button class="primary" id="startBtn">开始游戏</button><button id="helpBtn">操作说明</button></div><p id="menuNote">当前版本：基础地图、泡泡爆炸、道具、人机对战。</p></div></div>
 </div></main>
 <section id="controls"><div><div class="pad"><button data-dir="up">▲</button><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div></div><div class="hint">移动<br>方向键 / WASD</div><button class="bomb" id="bombBtn">放泡泡</button><div class="hint">空格键<br>放置泡泡</div></section>
@@ -37,14 +37,15 @@ button:active{filter:brightness(1.25);transform:translateY(1px)}
 <script src="original-sprites.js"></script>
 <script src="original-characters.js"></script>
 <script src="original-map-tiles.js"></script>
+<script src="original-map-layout.js"></script>
 <script src="original-items.js"></script>
 <script>
 "use strict";
 (()=>{
 const canvas=document.getElementById("game"),ctx=canvas.getContext("2d"),overlay=document.getElementById("overlay"),hud=document.getElementById("hud");
-const W=13,H=9,T=60,OX=0,OY=0;
+const W=15,H=13,T=40,OX=0,OY=0;
 const COLORS={blue:"#4ca9ff",red:"#ff626d"};
-let map=[],players=[],bombs=[],flames=[],items=[],boxBreaks=[],decorations=[],running=false,paused=false,last=0,round=1,frame=0,winner="",keys={},touchDirs=new Set(),message="",messageUntil=0;
+let map=[],mapGroundKeys=[],mapBlockKeys=[],mapDurability=[],players=[],bombs=[],flames=[],items=[],boxBreaks=[],decorations=[],running=false,paused=false,last=0,round=1,frame=0,winner="",keys={},touchDirs=new Set(),message="",messageUntil=0;
 let originalSpriteSets=null,originalCharacterSets={},originalSpriteError="",originalFxSprite=null,originalTileSet={},originalItemSet={};
 try{if(window.PPTSpriteV2&&window.PPT_ORIGINAL_SPRITES){const baseCharacterAnimations=window.PPTSpriteV2.buildAnimations(window.PPT_ORIGINAL_SPRITES,"red",1);originalSpriteSets={blue:baseCharacterAnimations,red:baseCharacterAnimations};}}catch(e){originalSpriteError=String(e&&e.message||e);console.warn("Original sprite decode failed:",e);}try{if(window.PPTSpriteV2&&window.PPT_ORIGINAL_CHARACTERS){for(const [id,bundle] of Object.entries(window.PPT_ORIGINAL_CHARACTERS)){const characterAnimations=window.PPTSpriteV2.buildAnimations(bundle,"red",1);originalCharacterSets[id]={blue:characterAnimations,red:characterAnimations};}}}catch(e){originalSpriteError=originalSpriteError||String(e&&e.message||e);console.warn("Additional original character decode failed:",e);}try{if(window.PPTSpriteV2&&window.PPT_ORIGINAL_SPRITES?.effects?.bubble){originalFxSprite=window.PPTSpriteV2.buildAnimations({sprites:{bubble:window.PPT_ORIGINAL_SPRITES.effects.bubble}},"red",1).bubble;}}catch(e){originalSpriteError=originalSpriteError||String(e&&e.message||e);console.warn("Original effect decode failed:",e);}try{if(window.PPTSpriteV2&&window.PPT_ORIGINAL_MAP_TILES){for(const [key,entry] of Object.entries(window.PPT_ORIGINAL_MAP_TILES.tiles)){originalTileSet[key]=window.PPTSpriteV2.buildAnimations({sprites:{tile:entry}},"red",1).tile;}}}catch(e){originalSpriteError=originalSpriteError||String(e&&e.message||e);console.warn("Original Tile00 map tile decode failed:",e);}try{if(window.PPTSpriteV2&&window.PPT_ORIGINAL_ITEMS){for(const [key,entry] of Object.entries(window.PPT_ORIGINAL_ITEMS.sprites)){originalItemSet[key]=window.PPTSpriteV2.buildAnimations({sprites:{item:entry}},"red",1).item;}}}catch(e){originalSpriteError=originalSpriteError||String(e&&e.message||e);console.warn("Original pickup sprite decode failed:",e);}
 const assetStatus=document.getElementById("assetStatus");if(originalSpriteSets&&originalSpriteSets.blue&&originalSpriteSets.blue.walkDown){const loadedCharacterIds=["C00",...Object.keys(originalCharacterSets)].sort();assetStatus.textContent="原版角色素材："+loadedCharacterIds.join(" / ")+" 已加载"+(originalTileSet.grass?"；Tile00 原版地图已加载":"")+(originalItemSet.power?"；原版道具图像已加载":"");assetStatus.title=loadedCharacterIds.map(id=>id+" 原始角色图层已解码").join("；")+(originalTileSet.grass?"；Tile00 原版地面、道路、树木、房屋、箱子、喷泉、风车和草丛图层已解码":"")+(originalItemSet.power?"；MaxPower、Skate、Bomb 原版道具图层已解码":"");}else{assetStatus.textContent="原版角色素材：未加载";assetStatus.classList.add("failed");assetStatus.title=originalSpriteError||"未找到原始角色资源";}
@@ -54,25 +55,41 @@ const center=(x,y)=>({x:x*T+T/2,y:y*T+T/2});
 const inside=(x,y)=>x>=0&&y>=0&&x<W&&y<H;
 function say(s){message=s;messageUntil=performance.now()+1800}
 function makeMap(){
+ const layout=window.PPT_ORIGINAL_MAP_LAYOUT;
+ if(layout&&layout.width===W&&layout.height===H&&layout.cells.length===W*H){
+  map=Array.from({length:H},()=>Array(W).fill(0));
+  mapGroundKeys=Array.from({length:H},()=>Array(W).fill(null));
+  mapBlockKeys=Array.from({length:H},()=>Array(W).fill(null));
+  mapDurability=Array.from({length:H},()=>Array(W).fill(0));
+  for(const cell of layout.cells){
+   mapGroundKeys[cell.row][cell.col]=cell.groundKey;
+   mapBlockKeys[cell.row][cell.col]=cell.blockKey;
+   mapDurability[cell.row][cell.col]=cell.durability||0;
+   map[cell.row][cell.col]=cell.kind==="WALL"||cell.kind==="BARBED_WIRE"?1:(cell.kind==="BOX"||cell.kind==="MOVABLE_BOX"?2:0);
+  }
+  decorations=[];
+  return;
+ }
  map=Array.from({length:H},(_,y)=>Array.from({length:W},(_,x)=>{
   if(x===0||y===0||x===W-1||y===H-1||(x%2===0&&y%2===0))return 1;
   return Math.random()<.48?2:0;
  }));
  [[1,1],[2,1],[1,2],[W-2,1],[W-3,1],[W-2,2],[1,H-2],[2,H-2],[1,H-3],[W-2,H-2],[W-3,H-2],[W-2,H-3]].forEach(([x,y])=>map[y][x]=0);
- map[4][6]=1;map[2][6]=1;
- const now=performance.now();decorations=[
-  {x:3,y:1,type:"windmill",state:"windmill",startedAt:now},
-  {x:W-4,y:H-2,type:"fountain",state:"fountain",startedAt:now},
-  {x:3,y:3,type:"herb",state:"herb",startedAt:now,stateStartedAt:now},
-  {x:W-4,y:H-4,type:"herb",state:"herb",startedAt:now,stateStartedAt:now}
- ];decorations.forEach(d=>{map[d.y][d.x]=d.type==="herb"?0:1;});
+ map[6][7]=1;map[4][7]=1;
+ mapGroundKeys=Array.from({length:H},()=>Array(W).fill("grass"));
+ mapBlockKeys=Array.from({length:H},(_,y)=>Array.from({length:W},(_,x)=>map[y][x]===1?"tree":map[y][x]===2?"box":null));
+ mapDurability=Array.from({length:H},()=>Array(W).fill(1));
+ decorations=[];
 }
 function spawn(){
- players=[
-  player(1,1,"blue",true,"C00"),player(W-2,1,"red",false,"C01"),
-  player(1,H-2,"blue",false,"C02"),player(W-2,H-2,"red",false,"C03")
+ const points=window.PPT_ORIGINAL_MAP_LAYOUT?.spawns||[
+  {col:1,row:1},{col:W-2,row:1},{col:1,row:H-2},{col:W-2,row:H-2}
  ];
- bombs=[];flames=[];items=[];boxBreaks=[];round++;winner="";say("开战！保护队友，击败红队。");
+ players=[
+  player(points[0].col,points[0].row,"blue",true,"C00"),player(points[1].col,points[1].row,"red",false,"C01"),
+  player(points[2].col,points[2].row,"blue",false,"C02"),player(points[3].col,points[3].row,"red",false,"C03")
+ ];
+ bombs=[];flames=[];items=[];boxBreaks=[];round++;winner="";say("Village00 原版地图开战！保护队友，击败红队。");
 }
 function player(x,y,team,human=false,character="C00"){let p=center(x,y);return {x:p.x,y:p.y,team,human,character:originalCharacterSets[character]?character:"C00",alive:true,speed:human?2.8:2.1,bombMax:1,bombCount:0,power:2,shield:0,moveTimer:0,aiTimer:0,target:null,face:"down",moving:false,spriteStartedAt:performance.now(),blinkAt:performance.now()+2200+Math.random()*2600,blinkStartedAt:0,deadAt:0,celebrate:false,invuln:1000};}
 function walkable(x,y,who){
@@ -97,8 +114,8 @@ function placeBomb(p){
 }
 function explode(b){
  const dirs4=[[1,0],[-1,0],[0,1],[0,-1]],tiles=[[b.x,b.y]];
- for(const [dx,dy] of dirs4)for(let i=1;i<=b.power;i++){let x=b.x+dx*i,y=b.y+dy*i;if(!inside(x,y)||map[y][x]===1)break;tiles.push([x,y]);if(map[y][x]===2){map[y][x]=0;boxBreaks.push({x,y,age:0});if(Math.random()<.28)items.push({x,y,type:["power","speed","extra"][Math.floor(Math.random()*3)]});break;}}
- const now=performance.now();decorations.forEach(d=>{if(d.type==="herb"&&tiles.some(([x,y])=>x===d.x&&y===d.y)){d.state="herbShakenHorz";d.stateStartedAt=now;}});tiles.forEach(([x,y])=>flames.push({x,y,life:650,max:650}));
+ for(const [dx,dy] of dirs4)for(let i=1;i<=b.power;i++){let x=b.x+dx*i,y=b.y+dy*i;if(!inside(x,y)||map[y][x]===1)break;tiles.push([x,y]);if(map[y][x]===2){const tileKey=mapBlockKeys[y]?.[x]||"boxRed",stateKey=tileKey+"Broken";if((mapDurability[y]?.[x]||1)>1){mapDurability[y][x]--;break;}map[y][x]=0;mapBlockKeys[y][x]=null;mapDurability[y][x]=0;boxBreaks.push({x,y,age:0,tileKey,stateKey});if(Math.random()<.28)items.push({x,y,type:["power","speed","extra"][Math.floor(Math.random()*3)]});break;}}
+ const now=performance.now();tiles.forEach(([x,y])=>flames.push({x,y,life:650,max:650}));
  bombs.forEach(other=>{if(other!==b&&tiles.some(([x,y])=>x===other.x&&y===other.y))other.fuse=0;});
  players.forEach(p=>{if(!p.alive||p.shield>0)return;let c=cell(p.x,p.y);if(tiles.some(([x,y])=>x===c.x&&y===c.y)&&p.invuln<=0){p.alive=false;p.deadAt=now;p.spriteStartedAt=now;p.moving=false;}});
 }
@@ -111,7 +128,7 @@ function update(dt){
  });
  bombs.forEach(b=>{b.age+=dt;b.fuse-=dt;});for(let i=bombs.length-1;i>=0;i--)if(bombs[i].fuse<=0){let b=bombs.splice(i,1)[0];b.owner.bombCount=Math.max(0,b.owner.bombCount-1);explode(b);}
  flames.forEach(f=>f.life-=dt);flames=flames.filter(f=>f.life>0);
- boxBreaks.forEach(b=>b.age+=dt);const boxBreakState=window.PPT_ORIGINAL_MAP_TILES?.states?.boxBroken;const boxBreakDuration=boxBreakState?boxBreakState.steps.reduce((n,x)=>n+Math.max(1,x.delayTicks)*(window.PPT_ORIGINAL_MAP_TILES.tickMs||30),0):210;boxBreaks=boxBreaks.filter(b=>b.age<boxBreakDuration);
+ boxBreaks.forEach(b=>b.age+=dt);boxBreaks=boxBreaks.filter(b=>{const state=window.PPT_ORIGINAL_MAP_TILES?.states?.[b.stateKey];const duration=state?state.steps.reduce((n,x)=>n+Math.max(1,x.delayTicks)*(window.PPT_ORIGINAL_MAP_TILES.tickMs||30),0):210;return b.age<duration;});
  const aliveBlue=players.filter(p=>p.team==="blue"&&p.alive).length,aliveRed=players.filter(p=>p.team==="red"&&p.alive).length;
  if(aliveBlue===0||aliveRed===0){running=false;winner=aliveBlue?"蓝队胜利！":"红队胜利！";const winningTeam=aliveBlue?"blue":"red";players.filter(p=>p.alive&&p.team===winningTeam).forEach(p=>{p.celebrate=true;p.moving=false;p.spriteStartedAt=performance.now();});showEnd();}
 }
@@ -129,14 +146,25 @@ function ai(p,dt){
 }
 function draw(){
  ctx.clearRect(0,0,canvas.width,canvas.height);
- const bg=ctx.createLinearGradient(0,0,0,540);bg.addColorStop(0,"#294d48");bg.addColorStop(1,"#193a39");ctx.fillStyle=bg;ctx.fillRect(0,0,780,540);
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){let px=x*T,py=y*T;const road=(x===Math.floor(W/2)||y===Math.floor(H/2))?originalTileSet.road?.canvases?.[0]:null;const grass=originalTileSet.grass?.canvases?.[0];ctx.imageSmoothingEnabled=false;if(road)ctx.drawImage(road,px,py,T,T);else if(grass)ctx.drawImage(grass,px,py,T,T);else{ctx.fillStyle=(x+y)%2?"#477d65":"#51876b";ctx.fillRect(px,py,T,T);}
- const herbImage=originalTileSet.herb?.canvases?.[0];if(herbImage&&map[y][x]===0&&((x*7+y*11)%23===0)){const hw=Math.min(30,herbImage.width),hh=Math.min(30,herbImage.height);ctx.imageSmoothingEnabled=false;ctx.drawImage(herbImage,px+(T-hw)/2,py+T-hh-4,hw,hh);}
- if(map[y][x]===1){const landmark=x===6&&y===4?"fountain":x===6&&y===2?"windmill":null;const state=landmark?window.PPT_ORIGINAL_MAP_TILES?.states?.[landmark]:null;const sprite=landmark?originalTileSet[landmark]:((x+y)%2?originalTileSet.tree:originalTileSet.house);let fi=0;if(state&&state.steps.length){let t=frame;const tick=window.PPT_ORIGINAL_MAP_TILES.tickMs||30;for(const step of state.steps){const d=Math.max(1,step.delayTicks)*tick;if(t<d){fi=step.frameIndex;break;}t-=d;fi=step.frameIndex;}}const image=sprite?.canvases?.[fi]||sprite?.canvases?.[0];if(image){const scale=Math.min(T/image.width,T/image.height);const iw=image.width*scale,ih=image.height*scale;ctx.imageSmoothingEnabled=false;ctx.drawImage(image,px+(T-iw)/2,py+(T-ih)/2,iw,ih);}else{ctx.fillStyle="#33475d";ctx.fillRect(px+3,py+3,T-6,T-6);ctx.fillStyle="#526b83";ctx.fillRect(px+7,py+7,T-14,8);}}
- if(map[y][x]===2){const image=originalTileSet.box?.canvases?.[0];if(image)ctx.drawImage(image,px+(T-image.width)/2,py+(T-image.height)/2);else{ctx.fillStyle="#a66b3d";ctx.fillRect(px+5,py+5,T-10,T-10);ctx.fillStyle="#d99a57";ctx.fillRect(px+9,py+9,T-18,8);ctx.strokeStyle="#704326";ctx.strokeRect(px+5,py+5,T-10,T-10);}}
+ const bg=ctx.createLinearGradient(0,0,0,520);bg.addColorStop(0,"#294d48");bg.addColorStop(1,"#193a39");ctx.fillStyle=bg;ctx.fillRect(0,0,600,520);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  const px=x*T,py=y*T,groundKey=mapGroundKeys[y]?.[x]||"grass",ground=originalTileSet[groundKey]?.canvases?.[0]||originalTileSet.grass?.canvases?.[0];
+  ctx.imageSmoothingEnabled=false;
+  if(ground)ctx.drawImage(ground,px,py,T,T);else{ctx.fillStyle=(x+y)%2?"#477d65":"#51876b";ctx.fillRect(px,py,T,T);}
+  const blockKey=mapBlockKeys[y]?.[x];
+  if(blockKey){
+   const sprite=originalTileSet[blockKey],state=blockKey==="fountain"?window.PPT_ORIGINAL_MAP_TILES?.states?.fountain:null;
+   let fi=0;
+   if(state&&state.steps.length){const total=state.steps.reduce((n,x)=>n+Math.max(1,x.delayTicks)*(window.PPT_ORIGINAL_MAP_TILES.tickMs||30),0);let t=performance.now()%Math.max(1,total);for(const step of state.steps){const delay=Math.max(1,step.delayTicks)*(window.PPT_ORIGINAL_MAP_TILES.tickMs||30);if(t<delay){fi=step.frameIndex;break;}t-=delay;fi=step.frameIndex;}}
+   const image=sprite?.canvases?.[fi]||sprite?.canvases?.[0];
+   if(image)ctx.drawImage(image,px+(T-image.width)/2,py+T-image.height);
+  }
  }
- boxBreaks.forEach(b=>{const state=window.PPT_ORIGINAL_MAP_TILES?.states?.boxBroken,anim=originalTileSet.box;let fi=1,t=b.age;if(state){for(const step of state.steps){const d=Math.max(1,step.delayTicks)*(window.PPT_ORIGINAL_MAP_TILES.tickMs||30);if(t<d){fi=step.frameIndex;break;}t-=d;fi=step.frameIndex;}}const image=anim?.canvases?.[fi];if(image){const px=b.x*T,py=b.y*T;ctx.imageSmoothingEnabled=false;ctx.drawImage(image,px+(T-image.width)/2,py+(T-image.height)/2);}});
- decorations.forEach(d=>{const states=window.PPT_ORIGINAL_MAP_TILES?.states,anim=originalTileSet[d.type];let stateKey=d.state||d.type,state=states?.[stateKey],start=d.stateStartedAt||d.startedAt;if(!state||!anim?.canvases?.length)return;let total=state.steps.reduce((n,x)=>n+Math.max(1,x.delayTicks)*(window.PPT_ORIGINAL_MAP_TILES.tickMs||30),0),elapsed=performance.now()-start;if(d.type==="herb"&&stateKey!=="herb"&&elapsed>=total){d.state="herb";d.stateStartedAt=d.startedAt;stateKey="herb";state=states.herb;start=d.startedAt;total=state.steps.reduce((n,x)=>n+Math.max(1,x.delayTicks)*(window.PPT_ORIGINAL_MAP_TILES.tickMs||30),0);elapsed=performance.now()-start;}let t=total?elapsed%total:0,fi=state.steps[0]?.frameIndex||0;for(const step of state.steps){const delay=Math.max(1,step.delayTicks)*(window.PPT_ORIGINAL_MAP_TILES.tickMs||30);if(t<delay){fi=step.frameIndex;break;}t-=delay;fi=step.frameIndex;}const image=anim.canvases[fi]||anim.canvases[0];if(image){const px=d.x*T,py=d.y*T;ctx.imageSmoothingEnabled=false;ctx.drawImage(image,px+(T-image.width)/2,py+T-image.height);}});
+ boxBreaks.forEach(b=>{
+  const state=window.PPT_ORIGINAL_MAP_TILES?.states?.[b.stateKey],anim=originalTileSet[b.tileKey];let fi=state?.steps?.[0]?.frameIndex??1,t=b.age;
+  if(state){for(const step of state.steps){const delay=Math.max(1,step.delayTicks)*(window.PPT_ORIGINAL_MAP_TILES.tickMs||30);if(t<delay){fi=step.frameIndex;break;}t-=delay;fi=step.frameIndex;}}
+  const image=anim?.canvases?.[fi];if(image){const px=b.x*T,py=b.y*T;ctx.imageSmoothingEnabled=false;ctx.drawImage(image,px+(T-image.width)/2,py+T-image.height);}
+ });
  items.forEach(it=>{const p=center(it.x,it.y),sprite=originalItemSet[it.type],image=sprite?.canvases?.[0];if(image){ctx.imageSmoothingEnabled=false;ctx.drawImage(image,p.x-image.width/2,p.y-image.height/2);}else{ctx.fillStyle=it.type==="power"?"#ffe16a":it.type==="speed"?"#8de6ff":"#e7a4ff";ctx.beginPath();ctx.arc(p.x,p.y,12,0,Math.PI*2);ctx.fill();ctx.fillStyle="#203044";ctx.font="bold 15px sans-serif";ctx.textAlign="center";ctx.fillText(it.type==="power"?"火":it.type==="speed"?"速":"+",p.x,p.y+5);}});
  bombs.forEach(b=>{let p=center(b.x,b.y),state=window.PPT_ORIGINAL_SPRITES.states.bubbleLock,anim=originalFxSprite,fi=0;if(anim&&state){let t=b.age,steps=state.steps;for(let i=0;i<steps.length;i++){let d=steps[i].delayTicks*window.PPT_ORIGINAL_SPRITES.tickMs;if(i===steps.length-1&&steps[i].delayTicks>1000000){fi=steps[i].frameIndex;break;}if(t<d){fi=steps[i].frameIndex;break;}t-=d;if(i===steps.length-1)fi=steps[i].frameIndex;}}if(anim&&anim.canvases[fi]){ctx.imageSmoothingEnabled=false;ctx.drawImage(anim.canvases[fi],p.x-anim.anchorX,p.y-anim.anchorY);}else{let pulse=1+Math.sin(frame/65)*.09;ctx.fillStyle="#17202c";ctx.beginPath();ctx.arc(p.x,p.y,19*pulse,0,Math.PI*2);ctx.fill();}ctx.fillStyle="#fff";ctx.font="bold 12px sans-serif";ctx.textAlign="center";ctx.fillText(Math.max(0,Math.ceil(b.fuse/1000)),p.x,p.y-25);});
  flames.forEach(f=>{let p=center(f.x,f.y),a=f.life/f.max,state=window.PPT_ORIGINAL_SPRITES.states.bubbleExp,anim=originalFxSprite,fi=5;if(anim&&state){let t=f.max-f.life;for(const step of state.steps){let d=step.delayTicks*window.PPT_ORIGINAL_SPRITES.tickMs;if(t<d){fi=step.frameIndex;break;}t-=d;fi=step.frameIndex;}}ctx.save();ctx.globalAlpha=a;if(anim&&anim.canvases[fi]){ctx.imageSmoothingEnabled=false;ctx.drawImage(anim.canvases[fi],p.x-anim.anchorX,p.y-anim.anchorY);}else{ctx.fillStyle="#ffcf57";ctx.fillRect(p.x-27,p.y-27,54,54);ctx.fillStyle="#ff633d";ctx.fillRect(p.x-17,p.y-17,34,34);ctx.fillStyle="#fff2b0";ctx.fillRect(p.x-8,p.y-8,16,16);}ctx.restore();});
