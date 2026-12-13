@@ -11,7 +11,6 @@ on:
   pull_request:
     paths:
       - "web/**"
-      - "gateway/**"
       - "resource"
       - ".gitmodules"
       - ".github/workflows/web-game-check.yml"
@@ -175,7 +174,7 @@ jobs:
           python3 -m py_compile tools/build_original_character_bundles.py tools/build_original_map_tiles.py tools/build_original_map_layout.py tools/build_original_map_catalog.py tools/build_original_map_theme_assets.py tools/build_original_item_sprites.py
           node --check /tmp/game.js
           node --check web/portal.js
-          python3 -c 'from pathlib import Path; h=Path("web/index.html").read_text(); assert "id=\"portal\"" in h and "id=\"loginScreen\"" in h and "id=\"lobbyScreen\"" in h and "id=\"createScreen\"" in h and "id=\"roomScreen\"" in h and "id=\"backToRoom\"" in h and "id=\"portalNotice\"" in h and "id=\"lobbyNotice\"" in h; assert "portal.js" in h; print("Classic login/lobby/room flow markup verified")'
+          python3 -c 'from pathlib import Path; h=Path("web/index.html").read_text(); assert "id=\"portal\"" in h and "id=\"loginScreen\"" in h and "id=\"lobbyScreen\"" in h and "id=\"createScreen\"" in h and "id=\"roomScreen\"" in h and "id=\"backToRoom\"" in h and "id=\"portalNotice\"" in h and "id=\"lobbyNotice\"" in h; assert "portal.js" in h; p=Path("web/portal.js").read_text(); assert "new WebSocket" not in p and "PPT_GAME_CONFIG" in p and "botCount" in p; assert "gateway" not in p and "lobby-config" not in h; print("Offline login/lobby/AI room flow verified")'
           node --check web/sprite-v2.js
           node --check web/original-sprites.js
           node --check web/original-characters.js
@@ -225,7 +224,7 @@ jobs:
       - name: Package offline game
         run: |
           cd web
-          zip -r ../PPT-Web-Offline.zip index.html README.md sprite-v2.js original-sprites.js original-characters.js original-map-tiles.js original-map-layout.js original-map-catalog.js original-map-theme-assets.js original-map-runtime.js original-items.js item-rules.js manifest.webmanifest icon.svg sw.js
+          zip -r ../PPT-Web-Offline.zip index.html README.md sprite-v2.js original-sprites.js original-characters.js original-map-tiles.js original-map-layout.js original-map-catalog.js original-map-theme-assets.js original-map-runtime.js original-items.js item-rules.js manifest.webmanifest icon.svg sw.js portal.js
       - name: Upload playable offline game
         uses: actions/upload-artifact@v4
         with:
