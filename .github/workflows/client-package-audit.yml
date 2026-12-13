@@ -99,7 +99,7 @@ jobs:
             '/serveronly',
             'caller will verify listening ports.',
             'for /L %%I in (1,1,60) do (',
-            'cmd.exe /d /c'
+            'start "PopTag Server" /D "%SERVER%" "%JAVA%"'
           )
           foreach ($token in $required) {
             if (-not $source.Contains($token)) { throw "Launcher is missing required contract token: $token" }
