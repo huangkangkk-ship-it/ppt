@@ -43,7 +43,7 @@
  const screenIds={login:"loginScreen",lobby:"lobbyScreen",create:"createScreen",room:"roomScreen"};
  const buttonAssets={
   login:{"loginForm":["LoginStage__LO_BtLogOk"]},
-  lobby:{createRoomBtn:["Lobby__LB_Bt_T_CreateRenew"],changeNameBtn:["GlobalUI__BtMenu"]},
+  lobby:{createRoomBtn:["Lobby__LB_Bt_T_CreateRenew"],quickJoinBtn:["Lobby__LB_Bt_T_QuickJoinRenew"],enterRoomBtn:["Lobby__LB_Bt_T_WaitRoomRenew"],changeNameBtn:["GlobalUI__BtMenu"]},
   create:{"createForm":["Lobby__LB_Bt_T_CreateRenew"],cancelCreateBtn:["GlobalUI__BtBack"]},
   room:{readyBtn:["Prepare__PRE_Bt_Ready"],launchBtn:["Prepare__PRE_Bt_Start"],leaveRoomBtn:["GlobalUI__BtBack"]}
  };
