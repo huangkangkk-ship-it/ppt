@@ -41,11 +41,11 @@ jobs:
           {
             echo
             echo "## Important files"
-            grep -Ei '^Path = .*(Start|Stop)[.]cmd$|^Path = .*CA[.]exe$|^Path = .*改服务器地址[.]cmd$|^Path = .*Config[.]ya?ml$|^Path = .*[.]dll$|^Path = .*javaw?[.]exe$|^Path = .*Start[.]ps1$|^Path = .*Stop[.]ps1$' /tmp/archive-listing.txt || true
+            grep -Ei '^Path = .*(Start|Stop)[.]cmd$|^Path = .*CA[.]exe$|^Path = .*改服务器地址[.]cmd$|^Path = .*Config[.]ya?ml$|^Path = .*[.]dll$|^Path = .*javaw?[.]exe$|^Path = .*Start[.]ps1$|^Path = .*Stop[.]ps1$|^Path = .*patch_client_ip[.]ps1$' /tmp/archive-listing.txt || true
           } >> /tmp/client-audit-report.txt
 
           mkdir -p /tmp/poptag-script-extract
-          7z x -y -o/tmp/poptag-script-extract /tmp/poptag-client.7z '*Start.cmd' '*Stop.cmd' '*Start.ps1' '*Stop.ps1' '*改服务器地址.cmd' 'client/改服务器地址.cmd' 'tools/client-tools/改服务器地址.cmd' 'client/CA.exe' 'client/*.dll' 'runtime/bin/java.exe' >/tmp/7z-extract.log || true
+          7z x -y -o/tmp/poptag-script-extract /tmp/poptag-client.7z '*Start.cmd' '*Stop.cmd' '*Start.ps1' '*Stop.ps1' '*改服务器地址.cmd' 'client/改服务器地址.cmd' 'tools/client-tools/改服务器地址.cmd' 'client/patch_client_ip.ps1' 'tools/client-tools/patch_client_ip.ps1' 'client/CA.exe' 'client/*.dll' 'runtime/bin/java.exe' >/tmp/7z-extract.log || true
           {
             echo
             echo "## Startup script contents"
