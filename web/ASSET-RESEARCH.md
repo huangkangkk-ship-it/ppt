@@ -117,3 +117,21 @@ A second read-only tool, `tools/probe_original_frame_records.py`, now extracts a
 It also reads the linked `LayerStatic` and `LayerAdjust` files, reports their first 64 bytes and first 16 little-endian DWORDs, and verifies their SHA-256 against the original manifest. The DWORDs are deliberately unnamed: interpreting them as frame index, duration, rectangle, pivot, or flags without matching client code would be speculation. The CI workflow now runs this probe and uploads `PPT-Original-Frame-Record-Probe`.
 
 This step narrows the reverse-engineering target to concrete, integrity-checked action/frame/layer examples. It still does not claim the original pixels have been decoded or rendered.
+
+## Layer pair and icon payload probe
+
+The read-only structural probe now compares actual linked `LayerStatic` / `LayerAdjust` pairs and expands the two zlib blocks in `CharTE/IDDX/IconA06_10_0001icon.bin` without modifying the source files.
+
+Observed sample sizes and common-prefix lengths:
+
+| Resource group | LayerStatic | LayerAdjust | Common prefix |
+|---|---:|---:|---:|
+| CharTE | 30,458 bytes | 10,027 bytes | 2,480 bytes |
+| EmoTE | 50,131 bytes | 63,778 bytes | 72 bytes |
+| fx | 6,995 bytes | 11,941 bytes | 16 bytes |
+
+The first three little-endian DWORDs are respectively `(44, 2, 44)`, `(32, 2, 6)`, and `(10, 2, 10)` for these selected samples. These are observations only; their field meanings are not yet established. The static/adjust files are not interchangeable: their lengths and divergence points differ substantially.
+
+The selected IDDX icon file contains two zlib blocks whose expanded sizes are 52 and 1,412 bytes. The expanded prefixes are binary structures, not PNG, BMP, DDS, GIF, or RIFF file headers. Thus PACK0001 decompression is only the outer container step; the inner icon/image representation still needs decoding.
+
+The CI artifact `PPT-Original-Layer-Layout-Probe` preserves the full sample headers, common-prefix/difference offsets, and decompressed block prefixes for continued analysis. No source resource bytes are changed.
