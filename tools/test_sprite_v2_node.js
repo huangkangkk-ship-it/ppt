@@ -19,8 +19,11 @@ for (const name of mapTileNames) {
   for (const frame of decoded.frames) for (let p=3;p<frame.rgba.length;p+=4) if (frame.rgba[p]) visible++;
   if (!visible) throw new Error(`Tile00/${name}: no visible original pixels`);
 }
-if (PPTSpriteV2.parseSpriteV2(PPTSpriteV2.fromBase64(mapBundle.tiles.box.static)).frameCount < 7)
-  throw new Error("Tile00 original box break frames missing");
+const boxFrameCount = PPTSpriteV2.parseSpriteV2(PPTSpriteV2.fromBase64(mapBundle.tiles.box.static)).frameCount;
+const boxBroken = mapBundle.states && mapBundle.states.boxBroken;
+if (!boxBroken || boxBroken.steps.length !== 7 || boxBroken.spriteKey !== "box")
+  throw new Error("Tile00 original BoxGray Broken ObjectTable state missing");
+for (const step of boxBroken.steps) if (step.frameIndex >= boxFrameCount) throw new Error("Tile00 BoxGray break frame index outside Sprite v2");
 const extraCharacters = global.PPT_ORIGINAL_CHARACTERS || {};
 for (const id of ["C01", "C02", "C03"]) {
   const extra = extraCharacters[id];
