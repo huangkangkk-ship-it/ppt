@@ -3,6 +3,30 @@
 global.window = global;
 require("../web/sprite-v2.js");
 require("../web/original-sprites.js");
+require("../web/original-characters.js");
+const extraCharacters = global.PPT_ORIGINAL_CHARACTERS || {};
+for (const id of ["C01", "C02", "C03"]) {
+  const extra = extraCharacters[id];
+  if (!extra || Object.keys(extra.sprites).length !== 8) throw new Error(`original ${id} sprite bundle missing or incomplete`);
+  if (Object.keys(extra.states).length !== 8) throw new Error(`original ${id} ObjectTable states incomplete`);
+  let decodedPixels = 0;
+  for (const [name, entry] of Object.entries(extra.sprites)) {
+    const staticBytes = PPTSpriteV2.fromBase64(entry.static);
+    const adjustBytes = entry.adjust ? PPTSpriteV2.fromBase64(entry.adjust) : null;
+    const decoded = PPTSpriteV2.compositeLayers(staticBytes, adjustBytes, "red");
+    if (!decoded.frameCount || decoded.frameCount !== PPTSpriteV2.parseSpriteV2(staticBytes).frameCount && !adjustBytes)
+      throw new Error(`${id}/${name}: invalid original Sprite v2 frame count`);
+    for (const frame of decoded.frames) for (let p=3;p<frame.rgba.length;p+=4) if (frame.rgba[p]) decodedPixels++;
+  }
+  for (const [key, state] of Object.entries(extra.states)) {
+    const sprite = extra.sprites[state.spriteKey];
+    if (!sprite || !state.steps.length) throw new Error(`${id}/${key}: missing original ObjectTable state`);
+    const staticFrames = PPTSpriteV2.parseSpriteV2(PPTSpriteV2.fromBase64(sprite.static)).frameCount;
+    const adjustFrames = sprite.adjust ? PPTSpriteV2.parseSpriteV2(PPTSpriteV2.fromBase64(sprite.adjust)).frameCount : 0;
+    for (const step of state.steps) if (step.frameIndex >= Math.max(staticFrames, adjustFrames)) throw new Error(`${id}/${key}: frame index outside original Sprite v2 layers`);
+  }
+  if (!decodedPixels) throw new Error(`${id}: no visible decoded original pixels`);
+}
 const bundle = global.PPT_ORIGINAL_SPRITES;
 if (!bundle || bundle.schema !== "ppt/original-sprite-bundle@1") throw new Error("original sprite bundle missing");
 const names = Object.keys(bundle.sprites);
