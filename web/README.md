@@ -70,4 +70,4 @@ The resource-aware build now extracts C01, C02, and C03 directly from the origin
 
 ### Original Tile00 map assets
 
-The arena now uses the original `Tile00/Grass00`, `Road00`, `BoxGray`, `Tree00`, and `HouseBlue` Sprite v2 files. These are losslessly embedded in `original-map-tiles.js`; the ground, solid obstacles, and breakable crates are drawn from the original pixels. The board layout and placement remain procedural for now.
+The arena now uses the original `Tile00/Grass00`, `Road00`, `BoxGray`, `Tree00`, and `HouseBlue` Sprite v2 files. These are losslessly embedded in `original-map-tiles.js`; the ground, solid obstacles, and breakable crates are drawn from the original pixels. When a crate explodes, the original `Tile00_Box/BoxGray` Broken action plays its seven ObjectTable frame/timing steps. The board layout and placement remain procedural for now.
