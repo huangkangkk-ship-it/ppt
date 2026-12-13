@@ -49,7 +49,7 @@ GitHub Actions 在 Windows Server 2025 上下载并校验原版整合包，执�
 
 ## Linux 服务端构建验证
 
-独立的云端构建工作流运行上游回归测试并生成便携服务端目录包。GitHub Actions 随后直接启动该构建包，确认 TCP 3838、4848、4849、47611，以及 UDP 3839、4849、4151–4160 均已成功监听。最近一次完整测试通过：[GitHub Actions #49086605566](https://github.com/huangkangkk-ship-it/ppt/actions/runs/49086605566)。
+独立的云端构建工作流运行上游回归测试并生成便携服务端目录包。GitHub Actions 随后直接启动该构建包，确认 TCP 3838、4848、4849、47611，以及 UDP 3839、4849、4151–4160 均已成功监听。最近一次完整测试通过：[GitHub Actions #49086962263](https://github.com/huangkangkk-ship-it/ppt/actions/runs/49086962263)。
 
 这项测试验证 Linux 服务端构建包可启动及其监听端口，不代表 Android 设备已运行该 Linux 包，也不替代 Winlator Windows 客户端测试。
 
