@@ -36,9 +36,9 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           from zipfile import ZipFile, ZIP_DEFLATED
-          root = Path('resource')
+          root = Path('.')
           selected = ['CharTE/CharDeco', 'CharTE/AvatarDeco', 'EmoTE/Character', 'fx/Character', 'fx/Bomb', 'fx/Map', 'fx/Item', 'CharTE/_idd_manifest.json', 'EmoTE/_idd_manifest.json', 'fx/_idd_manifest.json']
-          out = Path('build/original-resources/PPT-Original-Character-Effects.zip')
+          out = Path('../build/original-resources/PPT-Original-Character-Effects.zip')
           with ZipFile(out, 'w', ZIP_DEFLATED, compresslevel=6) as z:
               for item in selected:
                   p = root / item
