@@ -71,6 +71,10 @@ for (const name of names) {
   const entry = bundle.sprites[name];
   const st = PPTSpriteV2.fromBase64(entry.static);
   const ad = PPTSpriteV2.fromBase64(entry.adjust);
+  if (crypto.createHash("sha256").update(st).digest("hex") !== entry.staticSha256)
+    throw new Error(`${name}: original C00 static layer SHA-256 mismatch`);
+  if (crypto.createHash("sha256").update(ad).digest("hex") !== entry.adjustSha256)
+    throw new Error(`${name}: original C00 adjust layer SHA-256 mismatch`);
   const red = PPTSpriteV2.compositeLayers(st, ad, "red");
   const blue = PPTSpriteV2.compositeLayers(st, ad, "red");
   if (red.frameCount <= 0 || red.frameCount !== blue.frameCount) throw new Error(`${name}: frame count mismatch`);
