@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import struct
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -93,17 +94,40 @@ def main() -> int:
     root = args.resource.resolve()
 
     report = {
-        "schema": "ppt/original-object-table-index@1",
+        "schema": "ppt/original-object-table-index@2",
         "original_assets_untouched": True,
         "frame_record_size": 8,
         "frame_record_semantics": "preserved raw; not decoded or renamed",
         "tables": {},
     }
 
+    layer_pattern = re.compile(r"^(.*?)(?:_[A-Za-z0-9]*Layer(?:Static|Adjust))$", re.IGNORECASE)
     for archive, rel in TABLES.items():
         path = root / rel
         data = path.read_bytes()
         objects = parse_object_table(data)
+        manifest_path = root / archive / "_idd_manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        resource_layers = {}
+        for entry in manifest["entries"]:
+            file_rel = entry["file"].replace("\\", "/")
+            stem = file_rel[:-4] if file_rel.lower().endswith(".bin") else file_rel
+            match = layer_pattern.match(stem)
+            if not match:
+                continue
+            resource_name = match.group(1).casefold()
+            asset_path = root / archive / file_rel
+            asset_data = asset_path.read_bytes()
+            words = [u32(asset_data, i) for i in range(0, min(len(asset_data), 32) - 3, 4)]
+            resource_layers.setdefault(resource_name, []).append({
+                "path": f"{archive}/{file_rel}",
+                "size": len(asset_data),
+                "sha256": entry.get("sha256"),
+                "header_u32_le": words,
+            })
+        for obj in objects:
+            for action in obj["actions"]:
+                action["layer_files"] = resource_layers.get(action["resource"].casefold(), [])
         action_count = sum(len(o["actions"]) for o in objects)
         frame_count = sum(a["frame_count"] for o in objects for a in o["actions"])
         resource_refs = Counter(
@@ -114,6 +138,13 @@ def main() -> int:
             o for o in objects
             if not o["category"] and o["actions"]
         ][:24]
+        named_examples = [
+            o for o in objects
+            if o["name"] in ("Character/C00_A", "Bomb/Bubble", "Character/C00_EmotionA001")
+        ]
+        examples_by_name = {o["name"]: o for o in examples}
+        for obj in named_examples:
+            examples_by_name[obj["name"]] = obj
         report["tables"][archive] = {
             "path": rel,
             "file_size": len(data),
@@ -127,7 +158,10 @@ def main() -> int:
                 for name, uses in resource_refs.most_common(40)
             ],
             "category_names": categories[:200],
-            "sample_objects": examples,
+            "sample_objects": list(examples_by_name.values()),
+            "resource_layer_reference_count": sum(
+                1 for o in objects for a in o["actions"] if a["layer_files"]
+            ),
         }
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -141,6 +175,7 @@ def main() -> int:
             "actions": item["action_count"],
             "frames": item["frame_count"],
             "unique_resources": item["unique_resource_references"],
+            "actions_with_layer_files": item["resource_layer_reference_count"],
         }
         for archive, item in report["tables"].items()
     }, ensure_ascii=False, indent=2))
