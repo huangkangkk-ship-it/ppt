@@ -29,26 +29,6 @@ jobs:
           test -f resource/EmoTE/_idd_manifest.json
           test -f resource/fx/_idd_manifest.json
           echo "Original BnB resource archives and manifests are available"
-      - name: Package original BnB visual resources
-        run: |
-          mkdir -p build/original-resources
-          cd resource
-          python3 - <<'PY'
-          from pathlib import Path
-          from zipfile import ZipFile, ZIP_DEFLATED
-          root = Path('.')
-          selected = ['CharTE/CharDeco', 'CharTE/AvatarDeco', 'EmoTE/Character', 'fx/Character', 'fx/Bomb', 'fx/Map', 'fx/Item', 'fx/Monster', 'fx/Wave', 'fx/StaticChar', 'fx/Level', 'CharTE/_idd_manifest.json', 'EmoTE/_idd_manifest.json', 'fx/_idd_manifest.json'] + [p.relative_to(root).as_posix() for p in sorted(root.glob('fx/Tile*')) if p.is_dir()]
-          out = Path('../build/original-resources/PPT-Original-Character-Effects.zip')
-          with ZipFile(out, 'w', ZIP_DEFLATED, compresslevel=6) as z:
-              for item in selected:
-                  p = root / item
-                  files = sorted(p.rglob('*') if p.is_dir() else [p])
-                  for f in files:
-                      if f.is_file(): z.write(f, f.relative_to(root))
-          print(f'Packaged {out.stat().st_size} bytes of original resources')
-          PY
-          cd ..
-          ls -lh build/original-resources/PPT-Original-Character-Effects.zip
       - name: Probe original resource formats without modifying assets
         run: |
           python3 tools/probe_original_assets.py --resource resource --output build/original-assets/asset-probe.json
@@ -85,13 +65,6 @@ jobs:
         run: |
           cd web
           zip -r ../PPT-Web-Offline.zip index.html README.md
-      - name: Upload original visual resources
-        uses: actions/upload-artifact@v4
-        with:
-          name: PPT-Original-Resources
-          path: build/original-resources/PPT-Original-Character-Effects.zip
-          if-no-files-found: error
-          retention-days: 30
       - name: Upload playable offline game
         uses: actions/upload-artifact@v4
         with:
