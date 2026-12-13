@@ -57,14 +57,8 @@ echo.
 echo [3/4] Waiting up to 60 seconds for BOTH server TCP ports 3838 and 47611...
 set "READY=0"
 for /L %%I in (1,1,60) do (
-  netstat -ano -p tcp 2>nul | findstr /R /C:":3838 .*LISTENING" >nul
-  if errorlevel 1 goto WAIT_NEXT
-  netstat -ano -p tcp 2>nul | findstr /R /C:":47611 .*LISTENING" >nul
-  if errorlevel 1 goto WAIT_NEXT
-  set "READY=1"
-  goto SERVER_READY
-  :WAIT_NEXT
-  ping -n 2 127.0.0.1 >nul
+  call :CHECK_SERVER_PORTS
+  if not errorlevel 1 goto SERVER_READY
 )
 :SERVER_READY
 if "%READY%"=="1" (
@@ -93,6 +87,18 @@ echo.
 pause
 endlocal
 exit /b 0
+
+:CHECK_SERVER_PORTS
+netstat -ano -p tcp 2>nul | findstr /R /C:":3838 .*LISTENING" >nul
+if errorlevel 1 goto PORTS_NOT_READY
+netstat -ano -p tcp 2>nul | findstr /R /C:":47611 .*LISTENING" >nul
+if errorlevel 1 goto PORTS_NOT_READY
+set "READY=1"
+exit /b 0
+
+:PORTS_NOT_READY
+ping -n 2 127.0.0.1 >nul
+exit /b 1
 
 :FAIL
 echo.
