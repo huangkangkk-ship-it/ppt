@@ -39,7 +39,8 @@ def main() -> int:
                 "width": decoded["width"], "height": decoded["height"],
                 "maxPlayer": decoded["maxPlayer"], "maxTeam": decoded["maxTeam"],
                 "spawns": decoded["spawns"], "cellKindCounts": decoded["cellKindCounts"],
-                "cells": [[c["groundObjectId"], c["blockObjectId"], c["kind"], c["durability"], c["widthCells"], c["heightCells"], c["isMovable"], c["isPinTile"]] for c in decoded["cells"]],\n                "itemTable": decoded["itemTable"], "sourceSha256": digest,
+                "cells": [[c["groundObjectId"], c["blockObjectId"], c["kind"], c["durability"], c["widthCells"], c["heightCells"], c["isMovable"], c["isPinTile"]] for c in decoded["cells"]],
+                "itemTable": decoded["itemTable"], "sourceSha256": digest,
             })
         except Exception as exc:
             failures.append({"map": path.stem, "error": str(exc)})
