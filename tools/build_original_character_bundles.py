@@ -90,7 +90,7 @@ def main() -> int:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     files = {}
     for entry in manifest["entries"]:
-        relative = entry["file"].replace("\\\\", "/")
+        relative = entry["file"].replace("\\", "/")
         files[relative.casefold()] = fx_root / relative
 
     output = {
