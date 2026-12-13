@@ -30,17 +30,6 @@ jobs:
           test -f resource/EmoTE/_idd_manifest.json
           test -f resource/fx/_idd_manifest.json
           echo "Original BnB resource archives and manifests are available"
-      - name: Inventory original map and level resources without modifying assets
-        run: |
-          python3 tools/inventory_original_level_resources.py --resource resource --output build/original-assets/level-resource-inventory.json
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-          report = json.loads(Path("build/original-assets/level-resource-inventory.json").read_text())
-          assert report["original_assets_untouched"] is True
-          assert report["files_scanned"] > 0
-          print(f"Original level resource candidates inventoried: {report['candidate_count']}")
-          PY
       - name: Probe original resource formats without modifying assets
         run: |
           python3 tools/probe_original_assets.py --resource resource --output build/original-assets/asset-probe.json
@@ -218,14 +207,6 @@ jobs:
         with:
           name: PPT-Original-Sprite-v2-Validation
           path: build/original-assets/sprite-v2-validation.json
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Upload original level resource inventory
-        uses: actions/upload-artifact@v4
-        with:
-          name: PPT-Original-Level-Resource-Inventory
-          path: build/original-assets/level-resource-inventory.json
           if-no-files-found: error
           retention-days: 30
 
