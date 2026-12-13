@@ -67,7 +67,7 @@ function makeMap(){
   mapGroundKeys=Array.from({length:H},()=>Array(W).fill(null));
   mapBlockKeys=Array.from({length:H},()=>Array(W).fill(null));
   mapDurability=Array.from({length:H},()=>Array(W).fill(0));
-  for(const c of originalMapRuntime.cells){const hard=c.kind==="WALL"||c.kind==="BARBED_WIRE";const destructible=c.kind==="BOX"||c.kind==="MOVABLE_BOX";map[c.row][c.col]=hard?1:(destructible?2:0);mapDurability[c.row][c.col]=c.durability||1;if(c.isMovable&&destructible)movableBoxes.push({x:c.col,y:c.row,cell:c});}
+  for(const c of originalMapRuntime.cells){const hard=c.kind==="WALL";const barbed=c.kind==="BARBED_WIRE";const destructible=c.kind==="BOX"||c.kind==="MOVABLE_BOX";map[c.row][c.col]=hard?1:(barbed?3:(destructible?2:0));mapDurability[c.row][c.col]=c.durability||1;if(c.isMovable&&destructible)movableBoxes.push({x:c.col,y:c.row,cell:c});}
   hiddenItems=new Array(W*H).fill(null);initialGroundItems=[];decorations=[];
   const itemLayout={
    mapName:selectedMapName,width:W,height:H,itemTable:selected.itemTable,
@@ -133,7 +133,7 @@ function walkable(x,y,who){
  if(!inside(x,y)||map[y][x]!==0)return false;
  return !bombs.some(b=>b.x===x&&b.y===y&&!(b.owner===who&&b.ownerCanPass));
 }
-function tryPushMovableBox(p,dx,dy){
+function tryPushMovableBox(p,dx,dy,dt){
   if(!originalMapRuntime||Math.abs(dx)+Math.abs(dy)<0.001)return false;
   const horizontal=Math.abs(dx)>=Math.abs(dy),sx=horizontal?Math.sign(dx):0,sy=horizontal?0:Math.sign(dy);
   if(!sx&&!sy)return false;
@@ -144,25 +144,30 @@ function tryPushMovableBox(p,dx,dy){
   const tx=bx+sx,ty=by+sy;
   const targetHasBomb=bombs.some(b=>b.x===tx&&b.y===ty);
   if(!inside(tx,ty)||!originalMapRuntime.canPush(box.cell,map[ty]?.[tx],targetHasBomb))return false;
+  const now=performance.now();if(box.slideUntil>now){p.pushTarget=null;p.pushHoldMs=0;return false;}
+  const pushKey=bx+":"+by+":"+sx+":"+sy;
+  if(p.pushTarget===pushKey)p.pushHoldMs+=dt;else{p.pushTarget=pushKey;p.pushHoldMs=dt;}
+  if(p.pushHoldMs<180)return false;
   if(items.some(it=>it.x===tx&&it.y===ty)||players.some(q=>q!==p&&q.alive&&cell(q.x,q.y).x===tx&&cell(q.x,q.y).y===ty))return false;
   map[by][bx]=0;map[ty][tx]=2;
   mapDurability[ty][tx]=mapDurability[by][bx];mapDurability[by][bx]=0;
   mapBlockKeys[ty][tx]=mapBlockKeys[by][bx];mapBlockKeys[by][bx]=null;
   const oldIndex=by*W+bx,newIndex=ty*W+tx;
   hiddenItems[newIndex]=hiddenItems[oldIndex];hiddenItems[oldIndex]=null;
-  box.x=tx;box.y=ty;
+  box.fromX=bx;box.fromY=by;box.x=tx;box.y=ty;box.slideStartedAt=now;box.slideUntil=now+300;
+  p.pushTarget=null;p.pushHoldMs=0;
   return true;
 }
 function tryMove(p,dx,dy,dt){
  if(!p.alive)return;
- let len=Math.hypot(dx,dy);if(!len){p.moving=false;return;}
+ let len=Math.hypot(dx,dy);if(!len){p.moving=false;p.pushTarget=null;p.pushHoldMs=0;return;}
  dx/=len;dy/=len;const nextFace=Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up");
  if(!p.moving||p.face!==nextFace)p.spriteStartedAt=performance.now();p.face=nextFace;p.moving=true;
  let nx=p.x+dx*p.speed*dt/16.67,ny=p.y+dy*p.speed*dt/16.67;
  const r=17;
  const can=(x,y)=>{let pts=[[x-r,y-r],[x+r,y-r],[x-r,y+r],[x+r,y+r]];return pts.every(([a,b])=>walkable(Math.floor(a/T),Math.floor(b/T),p))&&players.every(q=>q===p||!q.alive||Math.hypot(x-q.x,y-q.y)>=25);};
- if(!can(nx,p.y))tryPushMovableBox(p,dx,0);if(can(nx,p.y))p.x=nx;
- if(!can(p.x,ny))tryPushMovableBox(p,0,dy);if(can(p.x,ny))p.y=ny;
+ if(!can(nx,p.y))tryPushMovableBox(p,dx,0,dt);if(can(nx,p.y))p.x=nx;
+ if(!can(p.x,ny))tryPushMovableBox(p,0,dy,dt);if(can(p.x,ny))p.y=ny;
  const occupied=cell(p.x,p.y);bombs.forEach(b=>{if(b.owner===p&&b.ownerCanPass&&(occupied.x!==b.x||occupied.y!==b.y))b.ownerCanPass=false;});
 }
 function placeBomb(p){
@@ -226,7 +231,7 @@ function draw(){
    if(image)ctx.drawImage(image,px+(T-image.width)/2,py+T-image.height);
   }
  }
- movableBoxes.forEach(b=>{const image=originalMapRuntime?.frame(b.cell.blockName,"Default",performance.now());if(image){const px=b.x*T,py=b.y*T;ctx.drawImage(image,px+(T-image.width)/2,py+T-image.height);}});
+ movableBoxes.forEach(b=>{const image=originalMapRuntime?.frame(b.cell.blockName,"Default",performance.now());if(image){const now=performance.now(),progress=b.slideUntil>now?Math.max(0,Math.min(1,(now-b.slideStartedAt)/300)):1,drawX=(b.fromX??b.x)+(b.x-(b.fromX??b.x))*progress,drawY=(b.fromY??b.y)+(b.y-(b.fromY??b.y))*progress,px=drawX*T,py=drawY*T;ctx.drawImage(image,px+(T-image.width)/2,py+T-image.height);}});
   boxBreaks.forEach(b=>{
   const state=window.PPT_ORIGINAL_MAP_TILES?.states?.[b.stateKey],anim=originalTileSet[b.tileKey];let fi=state?.steps?.[0]?.frameIndex??1,t=b.age;
   if(state){for(const step of state.steps){const delay=Math.max(1,step.delayTicks)*(window.PPT_ORIGINAL_MAP_TILES.tickMs||30);if(t<delay){fi=step.frameIndex;break;}t-=delay;fi=step.frameIndex;}}
