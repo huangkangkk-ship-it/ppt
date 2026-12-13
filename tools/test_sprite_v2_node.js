@@ -46,7 +46,7 @@ for (const spawn of mapLayout.spawns) {
   const cell = mapLayout.cells.find(c => c.col === spawn.col && c.row === spawn.row);
   if (!cell || cell.kind !== "EMPTY") throw new Error("Village00 spawn point is blocked");
 }
-const mapTileNames = ["grass", "road", "box", "tree", "house", "fountain", "windmill", "herb"];
+const mapTileNames = ["grass", "grass1", "road", "road1", "road2", "box", "boxRed", "boxOrange", "tree", "house", "houseRed", "houseYellow", "fountain", "windmill", "herb"];
 for (const name of mapTileNames) {
   const entry = mapBundle.tiles[name];
   if (!entry || !entry.static) throw new Error(`original Tile00 tile missing: ${name}`);
