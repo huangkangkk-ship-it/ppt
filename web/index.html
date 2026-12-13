@@ -66,7 +66,7 @@ function makeMap(){
   map=Array.from({length:H},()=>Array(W).fill(0));
   mapGroundKeys=Array.from({length:H},()=>Array(W).fill(null));
   mapBlockKeys=Array.from({length:H},()=>Array(W).fill(null));
-  mapDurability=Array.from({length:H},()=>Array(W).fill(0));
+  mapDurability=Array.from({length:H},()=>Array(W).fill(0));movableBoxes=[];
   for(const c of originalMapRuntime.cells){const hard=c.kind==="WALL";const barbed=c.kind==="BARBED_WIRE";const destructible=c.kind==="BOX"||c.kind==="MOVABLE_BOX";map[c.row][c.col]=hard?1:(barbed?3:(destructible?2:0));mapDurability[c.row][c.col]=c.durability||1;if(c.isMovable&&destructible)movableBoxes.push({x:c.col,y:c.row,cell:c});}
   hiddenItems=new Array(W*H).fill(null);initialGroundItems=[];decorations=[];
   const itemLayout={
