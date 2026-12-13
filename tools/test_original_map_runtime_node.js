@@ -8,7 +8,7 @@ global.window = {
       itemTable: { itemSpawnProb: 0, weightOverrides: [], fixedItems: [{ itemName: "Item/ItemBomb", col: 1, row: 0, probability: 100 }, { itemName: "Item/ItemBomb", col: 0, row: 0, probability: 100 }] },
       sourceSha256: "fixture-sha",
       cells: [
-        [-1, -1, "EMPTY", 0, 1, 1, false, false],
+        [0, -1, "EMPTY", 0, 1, 1, false, false],
         [0, 1, "MOVABLE_BOX", 1, 1, 1, true, false]
       ]
     }]
@@ -20,7 +20,7 @@ global.window = {
     },
     objects: {
       "Tile00_Ground/Grass00": {
-        Default: { resource: "Tile00/Grass00.bin", steps: [{ frameIndex: 0, delayTicks: 10 }] }
+        Idle: { resource: "Tile00/Grass00.bin", steps: [{ frameIndex: 0, delayTicks: 10 }] }
       },
       "Tile00_Box/BoxGray": {
         Default: { resource: "Tile00/BoxGray.bin", steps: [{ frameIndex: 0, delayTicks: 10 }] }
@@ -43,6 +43,8 @@ require("../web/original-map-runtime.js");
 const prepared = window.PPTOriginalMapRuntime.prepare("RuntimeFixture");
 assert.equal(prepared.width, 2);
 assert.equal(prepared.height, 1);
+assert.equal(prepared.cells[0].groundName, "Tile00_Ground/Grass00");
+assert.equal(prepared.frame("Tile00_Ground/Grass00", "Default", 100).source, "original-bytes", "ground objects without a Default action must use their idle action");
 assert.equal(prepared.cells[1].blockName, "Tile00_Box/BoxGray");
 assert.equal(prepared.shouldDrawBlock(prepared.cells[1], 2), true);
 assert.equal(prepared.shouldDrawBlock(prepared.cells[1], 0), false, "destroyed original boxes must disappear");
