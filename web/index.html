@@ -62,7 +62,7 @@ function spawn(){
  ];
  bombs=[];flames=[];items=[];round++;winner="";say("开战！保护队友，击败红队。");
 }
-function player(x,y,team,human=false){let p=center(x,y);return {x:p.x,y:p.y,team,human,alive:true,speed:human?2.8:2.1,bombMax:1,bombCount:0,power:2,shield:0,moveTimer:0,aiTimer:0,target:null,face:"down",moving:false,spriteStartedAt:performance.now(),deadAt:0,celebrate:false,invuln:1000};}
+function player(x,y,team,human=false){let p=center(x,y);return {x:p.x,y:p.y,team,human,alive:true,speed:human?2.8:2.1,bombMax:1,bombCount:0,power:2,shield:0,moveTimer:0,aiTimer:0,target:null,face:"down",moving:false,spriteStartedAt:performance.now(),blinkAt:performance.now()+2200+Math.random()*2600,blinkStartedAt:0,deadAt:0,celebrate:false,invuln:1000};}
 function walkable(x,y,who){
  if(!inside(x,y)||map[y][x]!==0)return false;
  return !bombs.some(b=>b.x===x&&b.y===y&&!(b.owner===who&&b.age<180));
@@ -129,7 +129,21 @@ function draw(){
   ctx.save();
   if(p.alive&&p.invuln>0&&Math.floor(frame/80)%2)ctx.globalAlpha=.45;
   const walkKey="walk"+p.face[0].toUpperCase()+p.face.slice(1);
-  const key=!p.alive?"die":p.celebrate?"hurrah":walkKey;
+  const now=performance.now();
+  let key=!p.alive?"die":p.celebrate?"hurrah":walkKey;
+  if(p.alive&&!p.moving&&!p.celebrate){
+   const blinkState=window.PPT_ORIGINAL_SPRITES.states.blink;
+   const blinkDuration=blinkState.steps.reduce((n,x)=>n+Math.max(1,x.delayTicks)*window.PPT_ORIGINAL_SPRITES.tickMs,0);
+   if(p.blinkStartedAt&&now-p.blinkStartedAt>=blinkDuration){
+    p.blinkStartedAt=0;
+    p.blinkAt=now+2600+Math.random()*3000;
+   }
+   if(!p.blinkStartedAt&&now>=p.blinkAt)p.blinkStartedAt=now;
+   if(p.blinkStartedAt)key="blink";
+  }else if(p.alive&&p.moving){
+   p.blinkStartedAt=0;
+   p.blinkAt=now+2200+Math.random()*2600;
+  }
   const set=originalSpriteSets&&originalSpriteSets[p.team];
   const state=window.PPT_ORIGINAL_SPRITES.states[key];
   const spriteKey=state?state.spriteKey:key;
@@ -140,9 +154,9 @@ function draw(){
    if(state&&state.steps.length){
     const tick=window.PPT_ORIGINAL_SPRITES.tickMs;
     const total=state.steps.reduce((n,x)=>n+Math.max(1,x.delayTicks)*tick,0);
-    let t=performance.now()-p.spriteStartedAt;
+    let t=key==="blink"&&p.blinkStartedAt?now-p.blinkStartedAt:now-p.spriteStartedAt;
     if(key==="die")t=Math.min(Math.max(0,t),Math.max(0,total-1));
-    else if(key==="hurrah"||p.moving)t=t%Math.max(1,total);
+    else if(key==="hurrah"||p.moving||key==="blink")t=t%Math.max(1,total);
     else t=0;
     for(const step of state.steps){
      const d=Math.max(1,step.delayTicks)*tick;
