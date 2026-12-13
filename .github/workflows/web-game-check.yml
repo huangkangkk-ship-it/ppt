@@ -133,6 +133,7 @@ jobs:
           node --check web/sprite-v2.js
           node --check web/original-sprites.js
           node --check web/original-characters.js
+          node --check web/original-map-tiles.js
           node tools/test_sprite_v2_node.js
       - name: Verify self-contained offline build
         run: |
@@ -152,14 +153,14 @@ jobs:
           html = (web / "index.html").read_text()
           assert 'rel="manifest"' in html and 'navigator.serviceWorker.register' in html
           sw = (web / "sw.js").read_text()
-          for name in ("index.html", "sprite-v2.js", "original-sprites.js", "original-characters.js", "manifest.webmanifest", "icon.svg"):
+          for name in ("index.html", "sprite-v2.js", "original-sprites.js", "original-characters.js", "original-map-tiles.js", "manifest.webmanifest", "icon.svg"):
               assert name in sw, f"Service worker does not precache {name}"
           print("Installable PWA manifest, icon, and offline cache references verified")
           PY
       - name: Package offline game
         run: |
           cd web
-          zip -r ../PPT-Web-Offline.zip index.html README.md sprite-v2.js original-sprites.js original-characters.js manifest.webmanifest icon.svg sw.js
+          zip -r ../PPT-Web-Offline.zip index.html README.md sprite-v2.js original-sprites.js original-characters.js original-map-tiles.js manifest.webmanifest icon.svg sw.js
       - name: Upload playable offline game
         uses: actions/upload-artifact@v4
         with:
