@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""Build a read-only index of original PopTag ObjectTable animation references.
+
+The 8-byte frame records are preserved verbatim. Their internal field meanings
+are intentionally not guessed until checked against the original client.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import struct
+from collections import Counter
+from pathlib import Path
+
+TABLES = {
+    "CharTE": "CharTE/ObjectTable/CharTEObjectTable.bin",
+    "EmoTE": "EmoTE/ObjectTable/EmoTEObjectTable.bin",
+    "fx": "fx/ObjectTable/ObjectTable.bin",
+}
+
+
+def u32(buf: bytes, at: int) -> int:
+    if at < 0 or at + 4 > len(buf):
+        raise ValueError(f"u32 out of bounds at 0x{at:x}")
+    return struct.unpack_from("<I", buf, at)[0]
+
+
+def read_string(buf: bytes, at: int) -> tuple[str, int]:
+    n = u32(buf, at)
+    at += 4
+    if n > 4096 or at + n > len(buf):
+        raise ValueError(f"string length out of bounds: {n} at 0x{at:x}")
+    return buf[at:at+n].decode("latin1"), at+n
+
+
+def parse_object_table(buf: bytes) -> list[dict]:
+    count = u32(buf, 0)
+    if count > 200_000:
+        raise ValueError(f"unreasonable ObjectTable header count: {count}")
+    at = 4
+    headers = []
+    for _ in range(count):
+        name, at = read_string(buf, at)
+        offset = u32(buf, at)
+        at += 4
+        headers.append((name, offset))
+
+    header_end = at
+    objects = []
+    max_end = header_end
+    for name, offset in headers:
+        if offset == 0xFFFFFFFF:
+            objects.append({"name": name, "category": True, "actions": []})
+            continue
+        p = offset
+        action_count = u32(buf, p)
+        p += 4
+        if action_count > 100_000:
+            raise ValueError(f"unreasonable action count for {name}: {action_count}")
+        actions = []
+        for _ in range(action_count):
+            action, p = read_string(buf, p)
+            resource, p = read_string(buf, p)
+            frame_count = u32(buf, p)
+            p += 4
+            byte_count = frame_count * 8
+            if frame_count > 100_000 or p + byte_count > len(buf):
+                raise ValueError(
+                    f"frame records out of bounds for {name}/{action}: "
+                    f"{frame_count} frames at 0x{p:x}"
+                )
+            raw = buf[p:p+byte_count]
+            p += byte_count
+            actions.append({
+                "action": action,
+                "resource": resource,
+                "frame_count": frame_count,
+                "frame_records_hex": raw.hex(),
+            })
+        max_end = max(max_end, p)
+        objects.append({"name": name, "category": False, "actions": actions})
+
+    if max_end != len(buf):
+        raise ValueError(f"ObjectTable tail mismatch: parsed_end={max_end} file_size={len(buf)}")
+    return objects
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--resource", type=Path, default=Path("resource"))
+    ap.add_argument("--output", type=Path, default=Path("build/original-assets/object-table-index.json"))
+    args = ap.parse_args()
+    root = args.resource.resolve()
+
+    report = {
+        "schema": "ppt/original-object-table-index@1",
+        "original_assets_untouched": True,
+        "frame_record_size": 8,
+        "frame_record_semantics": "preserved raw; not decoded or renamed",
+        "tables": {},
+    }
+
+    for archive, rel in TABLES.items():
+        path = root / rel
+        data = path.read_bytes()
+        objects = parse_object_table(data)
+        action_count = sum(len(o["actions"]) for o in objects)
+        frame_count = sum(a["frame_count"] for o in objects for a in o["actions"])
+        resource_refs = Counter(
+            a["resource"] for o in objects for a in o["actions"]
+        )
+        categories = [o["name"] for o in objects if o["category"]]
+        examples = [
+            o for o in objects
+            if not o["category"] and o["actions"]
+        ][:24]
+        report["tables"][archive] = {
+            "path": rel,
+            "file_size": len(data),
+            "object_count": len(objects),
+            "category_count": len(categories),
+            "action_count": action_count,
+            "frame_count": frame_count,
+            "unique_resource_references": len(resource_refs),
+            "top_resource_references": [
+                {"resource": name, "uses": uses}
+                for name, uses in resource_refs.most_common(40)
+            ],
+            "category_names": categories[:200],
+            "sample_objects": examples,
+        }
+
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    print(json.dumps({
+        archive: {
+            "objects": item["object_count"],
+            "actions": item["action_count"],
+            "frames": item["frame_count"],
+            "unique_resources": item["unique_resource_references"],
+        }
+        for archive, item in report["tables"].items()
+    }, ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
