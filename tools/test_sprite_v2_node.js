@@ -5,13 +5,16 @@ require("../web/sprite-v2.js");
 require("../web/original-sprites.js");
 require("../web/original-characters.js");
 require("../web/original-map-tiles.js");
+const crypto = require("node:crypto");
 const mapBundle = global.PPT_ORIGINAL_MAP_TILES;
 if (!mapBundle || mapBundle.theme !== "Tile00") throw new Error("original Tile00 map bundle missing");
-const mapTileNames = ["grass", "road", "box", "tree", "house"];
+const mapTileNames = ["grass", "road", "box", "tree", "house", "fountain", "windmill", "herb"];
 for (const name of mapTileNames) {
   const entry = mapBundle.tiles[name];
   if (!entry || !entry.static) throw new Error(`original Tile00 tile missing: ${name}`);
   const raw = PPTSpriteV2.fromBase64(entry.static);
+  const digest = crypto.createHash("sha256").update(raw).digest("hex");
+  if (digest !== entry.sha256) throw new Error(`Tile00/${name}: upstream source SHA-256 mismatch`);
   const parsed = PPTSpriteV2.parseSpriteV2(raw);
   const decoded = PPTSpriteV2.compositeLayers(raw, null, "red");
   if (!parsed.frameCount || decoded.frameCount !== parsed.frameCount) throw new Error(`Tile00/${name}: Sprite v2 decode failed`);
@@ -24,6 +27,12 @@ const boxBroken = mapBundle.states && mapBundle.states.boxBroken;
 if (!boxBroken || boxBroken.steps.length !== 7 || boxBroken.spriteKey !== "box")
   throw new Error("Tile00 original BoxGray Broken ObjectTable state missing");
 for (const step of boxBroken.steps) if (step.frameIndex >= boxFrameCount) throw new Error("Tile00 BoxGray break frame index outside Sprite v2");
+for (const [key, state] of Object.entries(mapBundle.states)) {
+  const tile = mapBundle.tiles[state.spriteKey];
+  if (!tile || !state.steps.length) throw new Error(`Tile00 ObjectTable action missing: ${key}`);
+  const frameCount = PPTSpriteV2.parseSpriteV2(PPTSpriteV2.fromBase64(tile.static)).frameCount;
+  for (const step of state.steps) if (step.frameIndex >= frameCount) throw new Error(`Tile00/${key}: frame index outside original Sprite v2`);
+}
 const extraCharacters = global.PPT_ORIGINAL_CHARACTERS || {};
 for (const id of ["C01", "C02", "C03"]) {
   const extra = extraCharacters[id];
@@ -32,7 +41,11 @@ for (const id of ["C01", "C02", "C03"]) {
   let decodedPixels = 0;
   for (const [name, entry] of Object.entries(extra.sprites)) {
     const staticBytes = PPTSpriteV2.fromBase64(entry.static);
+    const staticHash = crypto.createHash("sha256").update(staticBytes).digest("hex");
+    if (staticHash !== entry.staticSha256) throw new Error(`${id}/${name}: original static layer SHA-256 mismatch`);
     const adjustBytes = entry.adjust ? PPTSpriteV2.fromBase64(entry.adjust) : null;
+    if (adjustBytes && crypto.createHash("sha256").update(adjustBytes).digest("hex") !== entry.adjustSha256)
+      throw new Error(`${id}/${name}: original adjust layer SHA-256 mismatch`);
     const staticCount = PPTSpriteV2.parseSpriteV2(staticBytes).frameCount;
     const adjustCount = adjustBytes ? PPTSpriteV2.parseSpriteV2(adjustBytes).frameCount : 0;
     const decoded = PPTSpriteV2.compositeLayers(staticBytes, adjustBytes, "red");
@@ -75,7 +88,6 @@ for (const key of ["walkDown","walkLeft","walkRight","walkUp","blink","die","fai
   for (const step of state.steps) if (step.frameIndex >= frames) throw new Error(`${key}: frame index outside Sprite v2`);
 }
 if (!visiblePixels || blueTintDiff) throw new Error("original source pixels were changed by team recoloring");
-const crypto = require("node:crypto");
 const bubbleEntry = bundle.effects && bundle.effects.bubble;
 if (!bubbleEntry || !bubbleEntry.static) throw new Error("original Bubble00 effect asset missing");
 const bubbleBytes = PPTSpriteV2.fromBase64(bubbleEntry.static);
