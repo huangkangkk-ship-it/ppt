@@ -52,7 +52,7 @@
       };
     });
 
-    function frame(objectName, actionName, elapsedMs) {
+    function selectAction(objectName, actionName) {
       const actions = objects[objectName]?.actions;
       if (!actions) return null;
       const requested = Object.keys(actions).find(name => name.toLowerCase() === String(actionName || "").toLowerCase());
@@ -60,12 +60,23 @@
       const fallbackName = preferred.map(key => Object.keys(actions).find(name => name.toLowerCase() === key)).find(Boolean) ||
         Object.keys(actions).find(name => !/broken|destroy|break|shaken|push|move/i.test(name)) ||
         Object.keys(actions)[0];
-      const action = actions[requested || fallbackName];
+      return actions[requested || fallbackName] || null;
+    }
+
+    function actionDuration(objectName, actionName) {
+      const action = selectAction(objectName, actionName);
+      return action?.steps?.length
+        ? action.steps.reduce((sum, step) => sum + Math.max(1, step.delayTicks) * TICK_MS, 0)
+        : 210;
+    }
+
+    function frame(objectName, actionName, elapsedMs) {
+      const action = selectAction(objectName, actionName);
       if (!action) return null;
       const canvases = action.sprite.canvases || [];
       if (!canvases.length) return null;
       if (!action.steps.length) return canvases[0];
-      const duration = action.steps.reduce((sum, step) => sum + Math.max(1, step.delayTicks) * TICK_MS, 0);
+      const duration = actionDuration(objectName, actionName);
       let time = ((elapsedMs % Math.max(1, duration)) + duration) % duration;
       for (const step of action.steps) {
         const delay = Math.max(1, step.delayTicks) * TICK_MS;
@@ -88,7 +99,7 @@
       maxPlayer: map.maxPlayer, maxTeam: map.maxTeam,
       spawns: map.spawns, itemTable: map.itemTable,
       cells, objects, missing,
-      frame, shouldDrawBlock, canPush,
+      frame, actionDuration, shouldDrawBlock, canPush,
       originalSourceSha256: map.sourceSha256,
     };
   }
