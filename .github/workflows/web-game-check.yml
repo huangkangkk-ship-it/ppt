@@ -110,6 +110,7 @@ jobs:
           mkdir -p build/original-assets
           python3 tools/build_original_map_tiles.py --resource resource --output build/original-assets/original-map-tiles.js
           python3 tools/build_original_map_layout.py --resource resource --map-name Village00 --output build/original-assets/original-map-layout.js
+          python3 tools/build_original_map_catalog.py --resource resource --output build/original-assets/original-map-catalog.js
           python3 tools/build_original_item_sprites.py --resource resource --output build/original-assets/original-items.js
           python3 - <<'PY'
           import json
@@ -137,7 +138,12 @@ jobs:
           ]
           for generated, committed, symbol in pairs:
               assert normalize(bundle(generated, symbol)) == normalize(bundle(committed, symbol)), f"{symbol} does not match original resource files"
-          print("Original map tiles, Village00 layout, and pickup bundles match source resources")
+          catalog_text = Path("build/original-assets/original-map-catalog.js").read_text(encoding="utf-8")
+          assert "window.PPT_ORIGINAL_MAP_CATALOG = " in catalog_text
+          catalog = json.loads(catalog_text.split("window.PPT_ORIGINAL_MAP_CATALOG = ", 1)[1].strip().rstrip(";"))
+          assert catalog["mapCount"] > 1 and catalog["failureCount"] == 0
+          assert all(m["cells"] and len(m["cells"]) == m["width"] * m["height"] for m in catalog["maps"])
+          print("All original map templates decoded and validated")
           PY
       - name: Check embedded JavaScript syntax
         run: |
@@ -164,7 +170,7 @@ jobs:
           assert max(step["frameIndex"] for step in blink["steps"]) < blink_frame_count
           print("HTML structure and original idle-blink animation references passed")
           PY
-          python3 -m py_compile tools/build_original_character_bundles.py tools/build_original_map_tiles.py tools/build_original_map_layout.py tools/build_original_item_sprites.py
+          python3 -m py_compile tools/build_original_character_bundles.py tools/build_original_map_tiles.py tools/build_original_map_layout.py tools/build_original_map_catalog.py tools/build_original_item_sprites.py
           node --check /tmp/game.js
           node --check web/sprite-v2.js
           node --check web/original-sprites.js
@@ -205,6 +211,14 @@ jobs:
         with:
           name: PPT-Web-Offline
           path: PPT-Web-Offline.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload all original map templates
+        uses: actions/upload-artifact@v4
+        with:
+          name: PPT-Original-Map-Catalog
+          path: build/original-assets/original-map-catalog.js
           if-no-files-found: error
           retention-days: 30
 
