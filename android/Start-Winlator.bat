@@ -62,7 +62,7 @@ if /I "%~1"=="/serveronly" (
 echo.
 echo [3/4] Waiting up to 60 seconds for BOTH server TCP ports 3838 and 47611...
 set "READY=0"
-for /L %%I in (1,1,%MAXWAIT%) do (
+for /L %%I in (1,1,60) do (
   call :CHECK_SERVER_PORTS
   if not errorlevel 1 goto SERVER_READY
 )
