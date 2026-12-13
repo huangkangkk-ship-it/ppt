@@ -165,6 +165,41 @@ def decode_map(raw: bytes, object_names: list[str], tile_info: dict[str, dict]) 
         if cell["kind"] != "EMPTY":
             raise ValueError(f"Spawn point is blocked: {spawn}")
 
+    def read_c_string() -> str:
+        nonlocal pos
+        size = i32(raw, pos)
+        pos += 4
+        if size <= 0 or size >= 256 or pos + size > len(raw):
+            raise ValueError(f"Invalid map item name length: {size}")
+        value = raw[pos:pos + size].decode("latin1")
+        pos += size
+        return value
+
+    override_count = i32(raw, pos)
+    pos += 4
+    if override_count < 0 or override_count > 1000:
+        raise ValueError(f"Invalid item override count: {override_count}")
+    weight_overrides = []
+    for _ in range(override_count):
+        item_name = read_c_string()
+        count = i32(raw, pos)
+        pos += 4
+        weight_overrides.append({"itemName": item_name, "count": count})
+    item_spawn_prob = i32(raw, pos)
+    pos += 4
+    fixed_count = i32(raw, pos)
+    pos += 4
+    if fixed_count < 0 or fixed_count > 1000:
+        raise ValueError(f"Invalid fixed item count: {fixed_count}")
+    fixed_items = []
+    for _ in range(fixed_count):
+        item_name = read_c_string()
+        if pos + 3 > len(raw):
+            raise ValueError("Truncated fixed item record")
+        col, row, probability = raw[pos], raw[pos + 1], raw[pos + 2]
+        pos += 3
+        fixed_items.append({"itemName": item_name, "col": col, "row": row, "probability": probability})
+
     return {
         "version": version,
         "maxTeam": max_team,
@@ -179,6 +214,11 @@ def decode_map(raw: bytes, object_names: list[str], tile_info: dict[str, dict]) 
         "linkData": base64.b64encode(links_raw).decode("ascii"),
         "cells": cells,
         "cellKindCounts": counts,
+        "itemTable": {
+            "itemSpawnProb": item_spawn_prob,
+            "weightOverrides": weight_overrides,
+            "fixedItems": fixed_items,
+        },
         "tailData": base64.b64encode(raw[pos:]).decode("ascii"),
     }
 
