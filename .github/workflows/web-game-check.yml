@@ -180,6 +180,7 @@ jobs:
           node --check web/original-map-layout.js
           node --check web/original-map-catalog.js
           node --check web/original-map-theme-assets.js
+          node --check web/original-map-runtime.js
           python3 -c 'import json; p=open("web/original-map-theme-assets.js",encoding="utf-8").read(); d=json.loads(p.split("window.PPT_ORIGINAL_MAP_THEME_ASSETS = ",1)[1].strip().rstrip(";")); assert d["spriteCount"] > 0 and len(d["objects"]) == d["referencedObjectCount"]; print("Original theme sprites:", d["spriteCount"], "missing:", d["missingCount"])'
           node --check web/original-items.js
           node --check web/item-rules.js
@@ -202,14 +203,14 @@ jobs:
           html = (web / "index.html").read_text()
           assert 'rel="manifest"' in html and 'navigator.serviceWorker.register' in html
           sw = (web / "sw.js").read_text()
-          for name in ("index.html", "sprite-v2.js", "original-sprites.js", "original-characters.js", "original-map-tiles.js", "original-map-layout.js", "original-map-catalog.js", "original-map-theme-assets.js", "original-items.js", "item-rules.js", "manifest.webmanifest", "icon.svg"):
+          for name in ("index.html", "sprite-v2.js", "original-sprites.js", "original-characters.js", "original-map-tiles.js", "original-map-layout.js", "original-map-catalog.js", "original-map-theme-assets.js", "original-map-runtime.js", "original-items.js", "item-rules.js", "manifest.webmanifest", "icon.svg"):
               assert name in sw, f"Service worker does not precache {name}"
           print("Installable PWA manifest, icon, and offline cache references verified")
           PY
       - name: Package offline game
         run: |
           cd web
-          zip -r ../PPT-Web-Offline.zip index.html README.md sprite-v2.js original-sprites.js original-characters.js original-map-tiles.js original-map-layout.js original-map-catalog.js original-map-theme-assets.js original-items.js item-rules.js manifest.webmanifest icon.svg sw.js
+          zip -r ../PPT-Web-Offline.zip index.html README.md sprite-v2.js original-sprites.js original-characters.js original-map-tiles.js original-map-layout.js original-map-catalog.js original-map-theme-assets.js original-map-runtime.js original-items.js item-rules.js manifest.webmanifest icon.svg sw.js
       - name: Upload playable offline game
         uses: actions/upload-artifact@v4
         with:
