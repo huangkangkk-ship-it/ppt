@@ -46,6 +46,7 @@ assert.equal(prepared.height, 1);
 assert.equal(prepared.cells[1].blockName, "Tile00_Box/BoxGray");
 assert.equal(prepared.shouldDrawBlock(prepared.cells[1], 2), true);
 assert.equal(prepared.shouldDrawBlock(prepared.cells[1], 0), false, "destroyed original boxes must disappear");
+assert.equal(prepared.shouldDrawBlock({ blockName: "Tile00_Box/BoxGray", kind: "PASSABLE_HIDE" }, 0), true, "passable-hide original objects must remain visible");
 assert.equal(prepared.cells[1].isMovable, true, "original movable flag must be retained");
 assert.equal(prepared.canPush(prepared.cells[1], 0, false), true, "movable box can enter an empty cell");
 assert.equal(prepared.canPush(prepared.cells[1], 1, false), false, "movable box cannot enter a wall");
