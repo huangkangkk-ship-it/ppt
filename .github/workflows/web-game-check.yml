@@ -110,7 +110,7 @@ jobs:
           mkdir -p build/original-assets
           python3 tools/build_original_map_tiles.py --resource resource --output build/original-assets/original-map-tiles.js
           python3 tools/build_original_map_layout.py --resource resource --map-name Village00 --output build/original-assets/original-map-layout.js
-          python3 tools/build_original_map_catalog.py --resource resource --output build/original-assets/original-map-catalog.js
+          python3 tools/build_original_map_catalog.py --resource resource --output web/original-map-catalog.js
           python3 tools/build_original_item_sprites.py --resource resource --output build/original-assets/original-items.js
           python3 - <<'PY'
           import json
@@ -138,7 +138,7 @@ jobs:
           ]
           for generated, committed, symbol in pairs:
               assert normalize(bundle(generated, symbol)) == normalize(bundle(committed, symbol)), f"{symbol} does not match original resource files"
-          catalog_text = Path("build/original-assets/original-map-catalog.js").read_text(encoding="utf-8")
+          catalog_text = Path("web/original-map-catalog.js").read_text(encoding="utf-8")
           assert "window.PPT_ORIGINAL_MAP_CATALOG = " in catalog_text
           catalog = json.loads(catalog_text.split("window.PPT_ORIGINAL_MAP_CATALOG = ", 1)[1].strip().rstrip(";"))
           assert catalog["mapCount"] > 1 and catalog["failureCount"] == 0
@@ -177,6 +177,7 @@ jobs:
           node --check web/original-characters.js
           node --check web/original-map-tiles.js
           node --check web/original-map-layout.js
+          node --check web/original-map-catalog.js
           node --check web/original-items.js
           node --check web/item-rules.js
           node tools/test_sprite_v2_node.js
@@ -198,14 +199,14 @@ jobs:
           html = (web / "index.html").read_text()
           assert 'rel="manifest"' in html and 'navigator.serviceWorker.register' in html
           sw = (web / "sw.js").read_text()
-          for name in ("index.html", "sprite-v2.js", "original-sprites.js", "original-characters.js", "original-map-tiles.js", "original-map-layout.js", "original-items.js", "item-rules.js", "manifest.webmanifest", "icon.svg"):
+          for name in ("index.html", "sprite-v2.js", "original-sprites.js", "original-characters.js", "original-map-tiles.js", "original-map-layout.js", "original-map-catalog.js", "original-items.js", "item-rules.js", "manifest.webmanifest", "icon.svg"):
               assert name in sw, f"Service worker does not precache {name}"
           print("Installable PWA manifest, icon, and offline cache references verified")
           PY
       - name: Package offline game
         run: |
           cd web
-          zip -r ../PPT-Web-Offline.zip index.html README.md sprite-v2.js original-sprites.js original-characters.js original-map-tiles.js original-map-layout.js original-items.js item-rules.js manifest.webmanifest icon.svg sw.js
+          zip -r ../PPT-Web-Offline.zip index.html README.md sprite-v2.js original-sprites.js original-characters.js original-map-tiles.js original-map-layout.js original-map-catalog.js original-items.js item-rules.js manifest.webmanifest icon.svg sw.js
       - name: Upload playable offline game
         uses: actions/upload-artifact@v4
         with:
@@ -218,7 +219,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: PPT-Original-Map-Catalog
-          path: build/original-assets/original-map-catalog.js
+          path: web/original-map-catalog.js
           if-no-files-found: error
           retention-days: 30
 
