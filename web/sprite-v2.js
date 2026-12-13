@@ -199,7 +199,7 @@
     const width = any ? Math.max(1, maxX - minX) : 1, height = any ? Math.max(1, maxY - minY) : 1;
     const anchorX = any ? -minX : 0, anchorY = any ? -minY : 0;
     const caches = [new Map(), new Map()];
-    const tint = COLORS[colorName] || COLORS.red, frames = [];
+    const tint = colorName === "original" ? null : (COLORS[colorName] || COLORS.red), frames = [];
     for (let i = 0; i < count; i++) {
       const canvas = new Uint8ClampedArray(width * height * 4);
       if (s && i < s.frameCount) {
