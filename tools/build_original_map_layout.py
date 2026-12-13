@@ -171,7 +171,7 @@ def decode_map(raw: bytes, object_names: list[str], tile_info: dict[str, dict]) 
         pos += 4
         if size <= 0 or size >= 256 or pos + size > len(raw):
             raise ValueError(f"Invalid map item name length: {size}")
-        value = raw[pos:pos + size].decode("latin1")
+        value = raw[pos:pos + size].decode("latin1").split(chr(0), 1)[0]
         pos += size
         return value
 
