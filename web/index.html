@@ -148,7 +148,6 @@ function draw(){
    p.blinkStartedAt=0;
    p.blinkAt=now+2200+Math.random()*2600;
   }
-  const set=originalSpriteSets&&originalSpriteSets[p.team];
   const characterBundle=window.PPT_ORIGINAL_CHARACTERS?.[p.character];
   const characterStates=characterBundle?.states||window.PPT_ORIGINAL_SPRITES.states;
   const state=characterStates[key];
