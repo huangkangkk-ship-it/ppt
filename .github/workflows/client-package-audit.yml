@@ -98,7 +98,8 @@ jobs:
             'bnbemu.MainKt',
             '/serveronly',
             'Server-only smoke test cannot continue without both ports.',
-            'MAXWAIT=20'
+            'MAXWAIT=20',
+            'cmd.exe /d /c'
           )
           foreach ($token in $required) {
             if (-not $source.Contains($token)) { throw "Launcher is missing required contract token: $token" }
