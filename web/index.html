@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#101827">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
-<title>泡泡对战 · 单机版</title>
+<title>泡泡堂 · 网页大厅体验版</title>
 <style>
 :root{color-scheme:dark;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#101827;color:#f5f7fb}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101827;touch-action:none}
@@ -42,7 +42,7 @@ button:active{filter:brightness(1.25);transform:translateY(1px)}
 <section class="portal-screen" id="roomScreen" hidden><div class="portal-card"><div class="portal-toolbar"><div><h1 id="roomTitle">等待房间</h1><div class="portal-muted" id="roomSubtitle">房主正在等待玩家加入</div></div><div class="portal-actions"><button class="portal-btn ghost" id="leaveRoomBtn">离开房间</button></div></div><div class="portal-room-meta"><span id="roomMapLabel">地图：Village00</span><span id="roomModeLabel">蓝红队伍</span><span id="roomCapacityLabel">人数：1/4</span></div><div class="portal-room-grid" id="roomSeats"></div><div class="portal-toolbar"><div class="portal-muted" id="readyStatus">等待其他玩家加入……</div><div class="portal-actions"><button class="portal-btn secondary" id="readyBtn">准备</button><button class="portal-btn" id="launchBtn">开始练习局（AI）</button></div></div><div class="portal-note">房间界面已搭建。当前开始按钮启动本地 AI 练习对局；真实玩家加入、准备状态广播和房主开局同步需要连接游戏服务端。</div></div></section>
 <div class="portal-footer">经典泡泡堂风格网页客户端 · 非官方项目 · 原版素材按项目资源授权范围使用</div></div></div>
 <div id="gameClient" hidden>
-<header class="top"><div class="brand">🫧 泡泡对战 <span style="color:#8fd9bd">单机版</span></div><div class="status" id="hud">蓝队 2 · 红队 2</div><div class="asset-status" id="assetStatus">原版角色素材检测中</div><button id="backToRoom">返回房间</button><button id="pauseBtn">暂停</button></header>
+<header class="top"><div class="brand">🫧 泡泡堂 <span style="color:#8fd9bd">练习对局</span></div><div class="status" id="hud">蓝队 2 · 红队 2</div><div class="asset-status" id="assetStatus">原版角色素材检测中</div><button id="backToRoom">返回房间</button><button id="pauseBtn">暂停</button></header>
 <main><div id="stage"><canvas id="game" width="600" height="520" aria-label="泡泡对战游戏画面"></canvas>
 <div id="overlay"><div class="panel"><h1>泡泡对战</h1><p>单机激战 · 你带领蓝队，对抗红队人机。<br>方向键 / WASD 移动，空格放泡泡。手机可用屏幕按钮。</p><label for="mapSelect" style="display:block;text-align:left;font-size:12px;color:#aebdd1;margin-top:12px">选择原版地图（按原始尺寸加载）</label><select id="mapSelect"><option value="Village00">Village00</option></select><div class="actions"><button class="primary" id="startBtn">开始游戏</button><button id="helpBtn">操作说明</button></div><p id="menuNote">正在加载原版资源目录……</p></div></div>
 </div></main>
