@@ -36,7 +36,7 @@
  const groups={
   login:{background:["LoginStage__CAStage"],panel:["LoginStage__LO_LogTable00","LoginStage__LO_LogTable01"]},
   lobby:{background:["Lobby__CAStageRenew","Lobby__CAStage"],panel:["Lobby__LB_Img"]},
-  create:{background:["Lobby__CAStageRenew","Lobby__CAStage"],panel:["Lobby__Dlg_Creat","Lobby__Dlg_LB-NMCreate"]},
+  create:{background:["Lobby__Dlg_Creat","Lobby__Dlg_LB-NMCreate"],panel:["Lobby__Dlg_Creat","Lobby__Dlg_LB-NMCreate"]},
   room:{background:["Prepare__CAStage"],panel:["Prepare__Dlg_PRE-RoominfoRenew","Prepare__Dlg_PRE-NMRoominfo"]}
  };
  const screenIds={login:"loginScreen",lobby:"lobbyScreen",create:"createScreen",room:"roomScreen"};
