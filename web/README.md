@@ -102,6 +102,6 @@ python3 tools/build_original_item_sprites.py --resource resource --output web/or
 
 ### 原版登录、大厅与房间界面素材
 
-- 登录、游戏大厅、创建房间和准备房间的背景、面板、按钮、输入框底图、房间格子和提示面板，均从原始资源仓库 `krrr/BnbEmuResource/fx` 提取 Sprite v2 文件。
-- `tools/build_original_ui_assets.py` 按资源清单校验 SHA-256 后，将原始文件字节无损打包到部署时生成的 `web/original-ui-assets.js`；不重绘、不改色、不裁切源文件。
+- 登录、游戏大厅、创建房间和准备房间的背景采用原始 `CAStage.bin` JPEG，面板、按钮、输入框底图、房间格子和提示面板采用原始 Sprite v2 文件，均来自 `krrr/BnbEmuResource/fx`。
+- `tools/build_original_ui_assets.py` 按资源清单校验 SHA-256 后，将原始 JPEG 与 Sprite v2 文件字节无损打包到部署时生成的 `web/original-ui-assets.js`；不重绘、不改色、不裁切、不重新编码源文件。
 - 浏览器通过现有 Sprite v2 解码器显示原始图像；房间座位使用 C00/C01/C02/C03 原版角色动画。动态昵称、房间名和表单文字仍由网页文本绘制。
