@@ -30,7 +30,7 @@ button:active{filter:brightness(1.25);transform:translateY(1px)}
 <body>
 <header class="top"><div class="brand">🫧 泡泡对战 <span style="color:#8fd9bd">单机版</span></div><div class="status" id="hud">蓝队 2 · 红队 2</div><div class="asset-status" id="assetStatus">原版角色素材检测中</div><button id="pauseBtn">暂停</button></header>
 <main><div id="stage"><canvas id="game" width="600" height="520" aria-label="泡泡对战游戏画面"></canvas>
-<div id="overlay"><div class="panel"><h1>泡泡对战</h1><p>单机激战 · 你带领蓝队，对抗红队人机。<br>方向键 / WASD 移动，空格放泡泡。手机可用屏幕按钮。</p><div class="actions"><button class="primary" id="startBtn">开始游戏</button><button id="helpBtn">操作说明</button></div><p id="menuNote">当前版本：原版 Village00 地图、原版角色与道具、泡泡爆炸、人机对战。</p></div></div>
+<div id="overlay"><div class="panel"><h1>泡泡对战</h1><p>单机激战 · 你带领蓝队，对抗红队人机。<br>方向键 / WASD 移动，空格放泡泡。手机可用屏幕按钮。</p><div class="actions"><button class="primary" id="startBtn">开始游戏</button><button id="helpBtn">操作说明</button></div><p id="menuNote">正在加载原版资源目录……</p></div></div>
 </div></main>
 <section id="controls"><div><div class="pad"><button data-dir="up">▲</button><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div></div><div class="hint">移动<br>方向键 / WASD</div><button class="bomb" id="bombBtn">放泡泡</button><div class="hint">空格键<br>放置泡泡</div></section>
 <script src="sprite-v2.js"></script>
@@ -38,6 +38,7 @@ button:active{filter:brightness(1.25);transform:translateY(1px)}
 <script src="original-characters.js"></script>
 <script src="original-map-tiles.js"></script>
 <script src="original-map-layout.js"></script>
+<script src="original-map-catalog.js"></script>
 <script src="original-items.js"></script>
 <script src="item-rules.js"></script>
 <script>
@@ -244,12 +245,13 @@ function loop(now){let dt=Math.min(40,now-last||16);last=now;if(running&&!paused
 function showEnd(){overlay.style.display="flex";overlay.querySelector("h1").textContent=winner;overlay.querySelector("p").innerHTML="本局结束。可以重新开始，再来一局。";document.getElementById("startBtn").textContent="再玩一局";}
 function start(){makeMap();spawn();running=true;paused=false;overlay.style.display="none";document.getElementById("pauseBtn").textContent="暂停";}
 function togglePause(){if(!running)return;paused=!paused;document.getElementById("pauseBtn").textContent=paused?"继续":"暂停";if(paused){overlay.style.display="flex";overlay.querySelector("h1").textContent="游戏暂停";overlay.querySelector("p").textContent="休息一下，准备好后继续。";document.getElementById("startBtn").textContent="继续游戏";}else overlay.style.display="none";}
-document.getElementById("startBtn").addEventListener("click",()=>{if(paused&&running){paused=false;overlay.style.display="none";document.getElementById("pauseBtn").textContent="暂停";}else start();});
+document.getElementById("startBtn").addEventListener("click",()=>{if(!window.PPT_ORIGINAL_MAP_CATALOG||window.PPT_ORIGINAL_MAP_CATALOG.mapCount!==746){document.getElementById("menuNote").textContent="原版地图资源未完整加载，请刷新页面后重试。";return;}if(paused&&running){paused=false;overlay.style.display="none";document.getElementById("pauseBtn").textContent="暂停";}else start();});
 document.getElementById("pauseBtn").addEventListener("click",togglePause);
 document.getElementById("bombBtn").addEventListener("pointerdown",e=>{e.preventDefault();placeBomb(players.find(p=>p.human));});
 document.querySelectorAll("[data-dir]").forEach(btn=>{let d=btn.dataset.dir;btn.addEventListener("pointerdown",e=>{e.preventDefault();touchDirs.add(d);btn.setPointerCapture?.(e.pointerId);});["pointerup","pointercancel","lostpointercapture"].forEach(ev=>btn.addEventListener(ev,()=>touchDirs.delete(d)));});
 window.addEventListener("keydown",e=>{let k=e.key.length===1?e.key.toLowerCase():e.key;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," ","w","a","s","d"].includes(k))e.preventDefault();keys[k]=true;if(k===" ")placeBomb(players.find(p=>p.human));if(k==="Escape")togglePause();});
 window.addEventListener("keyup",e=>{let k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false;});
+document.getElementById("menuNote").textContent="已加载 "+(window.PPT_ORIGINAL_MAP_CATALOG?.mapCount||0)+" 张原版地图模板；当前可玩的地图仍为 Village00。";
 document.getElementById("helpBtn").addEventListener("click",()=>{overlay.querySelector("h1").textContent="操作说明";overlay.querySelector("p").innerHTML="电脑：WASD / 方向键移动，空格放泡泡，Esc暂停。<br>手机：左侧方向键移动，右侧按钮放泡泡。<br>蓝队是你和蓝色队友，红队是敌方人机。";document.getElementById("startBtn").textContent="开始游戏";});
 makeMap();draw();requestAnimationFrame(loop);
 if("serviceWorker" in navigator && location.protocol!=="file:") navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(err=>console.warn("Offline cache registration failed:",err));
