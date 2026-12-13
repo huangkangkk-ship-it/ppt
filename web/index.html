@@ -31,13 +31,15 @@ button:active{filter:brightness(1.25);transform:translateY(1px)}
 <div id="overlay"><div class="panel"><h1>泡泡对战</h1><p>单机激战 · 你带领蓝队，对抗红队人机。<br>方向键 / WASD 移动，空格放泡泡。手机可用屏幕按钮。</p><div class="actions"><button class="primary" id="startBtn">开始游戏</button><button id="helpBtn">操作说明</button></div><p id="menuNote">当前版本：基础地图、泡泡爆炸、道具、人机对战。</p></div></div>
 </div></main>
 <section id="controls"><div><div class="pad"><button data-dir="up">▲</button><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div></div><div class="hint">移动<br>方向键 / WASD</div><button class="bomb" id="bombBtn">放泡泡</button><div class="hint">空格键<br>放置泡泡</div></section>
+<script src="sprite-v2.js"></script>
+<script src="original-sprites.js"></script>
 <script>
 "use strict";
 (()=>{
 const canvas=document.getElementById("game"),ctx=canvas.getContext("2d"),overlay=document.getElementById("overlay"),hud=document.getElementById("hud");
 const W=13,H=9,T=60,OX=0,OY=0;
 const COLORS={blue:"#4ca9ff",red:"#ff626d"};
-let map=[],players=[],bombs=[],flames=[],items=[],running=false,paused=false,last=0,round=1,frame=0,winner="",keys={},touchDirs=new Set(),message="",messageUntil=0;
+let map=[],players=[],bombs=[],flames=[],items=[],running=false,paused=false,last=0,round=1,frame=0,winner="",keys={},touchDirs=new Set(),message="",messageUntil=0;\nlet originalSpriteSets=null,originalSpriteError="";\ntry{if(window.PPTSpriteV2&&window.PPT_ORIGINAL_SPRITES){originalSpriteSets={blue:window.PPTSpriteV2.buildAnimations(window.PPT_ORIGINAL_SPRITES,"blue",1),red:window.PPTSpriteV2.buildAnimations(window.PPT_ORIGINAL_SPRITES,"red",1)};}}catch(e){originalSpriteError=String(e&&e.message||e);console.warn("Original sprite decode failed:",e);}
 const dirs={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 const cell=(x,y)=>({x:Math.floor(x/T),y:Math.floor(y/T)});
 const center=(x,y)=>({x:x*T+T/2,y:y*T+T/2});
@@ -56,7 +58,7 @@ function spawn(){
  ];
  bombs=[];flames=[];items=[];round++;winner="";say("开战！保护队友，击败红队。");
 }
-function player(x,y,team,human=false){let p=center(x,y);return {x:p.x,y:p.y,team,human,alive:true,speed:human?2.8:2.1,bombMax:1,bombCount:0,power:2,shield:0,moveTimer:0,aiTimer:0,target:null,face:"down",invuln:1000};}
+function player(x,y,team,human=false){let p=center(x,y);return {x:p.x,y:p.y,team,human,alive:true,speed:human?2.8:2.1,bombMax:1,bombCount:0,power:2,shield:0,moveTimer:0,aiTimer:0,target:null,face:"down",moving:false,spriteStartedAt:performance.now(),invuln:1000};}
 function walkable(x,y,who){
  if(!inside(x,y)||map[y][x]!==0)return false;
  return !bombs.some(b=>b.x===x&&b.y===y&&!(b.owner===who&&b.age<180));
@@ -117,7 +119,7 @@ function draw(){
  items.forEach(it=>{let p=center(it.x,it.y);ctx.fillStyle=it.type==="power"?"#ffe16a":it.type==="speed"?"#8de6ff":"#e7a4ff";ctx.beginPath();ctx.arc(p.x,p.y,12,0,Math.PI*2);ctx.fill();ctx.fillStyle="#203044";ctx.font="bold 15px sans-serif";ctx.textAlign="center";ctx.fillText(it.type==="power"?"火":it.type==="speed"?"速":"+",p.x,p.y+5);});
  bombs.forEach(b=>{let p=center(b.x,b.y),pulse=1+Math.sin(frame/65)*.09;ctx.fillStyle="#17202c";ctx.beginPath();ctx.arc(p.x,p.y,19*pulse,0,Math.PI*2);ctx.fill();ctx.fillStyle="#ffbd57";ctx.fillRect(p.x+4,p.y-22,7,7);ctx.fillStyle="#fff";ctx.font="bold 12px sans-serif";ctx.textAlign="center";ctx.fillText(Math.max(0,Math.ceil(b.fuse/1000)),p.x,p.y+5);});
  flames.forEach(f=>{let p=center(f.x,f.y),a=f.life/f.max;ctx.globalAlpha=a;ctx.fillStyle="#ffcf57";ctx.fillRect(p.x-27,p.y-27,54,54);ctx.fillStyle="#ff633d";ctx.fillRect(p.x-17,p.y-17,34,34);ctx.fillStyle="#fff2b0";ctx.fillRect(p.x-8,p.y-8,16,16);ctx.globalAlpha=1;});
- players.forEach(p=>{if(!p.alive)return;ctx.save();ctx.translate(p.x,p.y);if(p.invuln>0&&Math.floor(frame/80)%2)ctx.globalAlpha=.45;ctx.fillStyle="#0005";ctx.beginPath();ctx.ellipse(0,18,17,7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=COLORS[p.team];ctx.beginPath();ctx.arc(0,0,17,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(-6,-4,4,0,Math.PI*2);ctx.arc(6,-4,4,0,Math.PI*2);ctx.fill();ctx.fillStyle="#172337";ctx.beginPath();ctx.arc(-6,-4,1.8,0,Math.PI*2);ctx.arc(6,-4,1.8,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.font="bold 10px sans-serif";ctx.textAlign="center";ctx.fillText(p.human?"你":p.team==="blue"?"蓝AI":"红AI",0,-24);if(p.shield>0){ctx.strokeStyle="#a7f3ff";ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,23,0,Math.PI*2);ctx.stroke();}ctx.restore();});
+ players.forEach(p=>{if(!p.alive)return;ctx.save();if(p.invuln>0&&Math.floor(frame/80)%2)ctx.globalAlpha=.45;\n  const key="walk"+p.face[0].toUpperCase()+p.face.slice(1);const set=originalSpriteSets&&originalSpriteSets[p.team];const anim=set&&set[key];let sprite=null;\n  if(anim&&anim.canvases.length){let fi=0;const state=window.PPT_ORIGINAL_SPRITES.states[key];if(p.moving&&state&&state.steps.length){const total=state.steps.reduce((n,x)=>n+Math.max(1,x.delayTicks)*window.PPT_ORIGINAL_SPRITES.tickMs,0);let t=(performance.now()-p.spriteStartedAt)%Math.max(1,total);for(const step of state.steps){const d=Math.max(1,step.delayTicks)*window.PPT_ORIGINAL_SPRITES.tickMs;if(t<d){fi=step.frameIndex;break;}t-=d;}}sprite=anim.canvases[fi]||anim.canvases[0];}\n  if(sprite){ctx.fillStyle="#0005";ctx.beginPath();ctx.ellipse(p.x,p.y+16,15,6,0,0,Math.PI*2);ctx.fill();ctx.imageSmoothingEnabled=false;ctx.drawImage(sprite,p.x-anim.anchorX,p.y-anim.anchorY);ctx.fillStyle="#fff";ctx.font="bold 10px sans-serif";ctx.textAlign="center";ctx.fillText(p.human?"你":p.team==="blue"?"蓝AI":"红AI",p.x,p.y-anim.anchorY-5);if(p.shield>0){ctx.strokeStyle="#a7f3ff";ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,29,0,Math.PI*2);ctx.stroke();}}else{ctx.translate(p.x,p.y);ctx.fillStyle="#0005";ctx.beginPath();ctx.ellipse(0,18,17,7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=COLORS[p.team];ctx.beginPath();ctx.arc(0,0,17,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(-6,-4,4,0,Math.PI*2);ctx.arc(6,-4,4,0,Math.PI*2);ctx.fill();ctx.fillStyle="#172337";ctx.beginPath();ctx.arc(-6,-4,1.8,0,Math.PI*2);ctx.arc(6,-4,1.8,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.font="bold 10px sans-serif";ctx.textAlign="center";ctx.fillText(p.human?"你":p.team==="blue"?"蓝AI":"红AI",0,-24);if(p.shield>0){ctx.strokeStyle="#a7f3ff";ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,23,0,Math.PI*2);ctx.stroke();}}ctx.restore();});
  if(message&&performance.now()<messageUntil){ctx.fillStyle="#081522bb";ctx.fillRect(190,12,400,38);ctx.fillStyle="#fff";ctx.font="bold 18px sans-serif";ctx.textAlign="center";ctx.fillText(message,390,38);}
 }
 function loop(now){let dt=Math.min(40,now-last||16);last=now;if(running&&!paused)update(dt);draw();requestAnimationFrame(loop);}
