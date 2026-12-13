@@ -57,6 +57,20 @@ jobs:
           assert report["tables"]["fx"]["resource_layer_reference_count"] > 0
           print("Original ObjectTable actions linked to original layer resources")
           PY
+      - name: Probe original animation frame records and linked layers
+        run: |
+          python3 tools/probe_original_frame_records.py --resource resource --output build/original-assets/frame-record-probe.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("build/original-assets/frame-record-probe.json").read_text())
+          assert report["original_assets_untouched"] is True
+          assert set(report["samples"]) == {"CharTE", "EmoTE", "fx"}
+          assert all(x["frame_count"] > 0 for x in report["samples"].values())
+          assert all(x["linked_layers"] for x in report["samples"].values())
+          assert all(layer["matches_manifest"] for x in report["samples"].values() for layer in x["linked_layers"])
+          print("Original frame records and linked layer files verified")
+          PY
       - name: Check embedded JavaScript syntax
         run: |
           python3 - <<'PY'
@@ -93,6 +107,14 @@ jobs:
         with:
           name: PPT-Original-Animation-Index
           path: build/original-assets/object-table-index.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload original frame-record probe
+        uses: actions/upload-artifact@v4
+        with:
+          name: PPT-Original-Frame-Record-Probe
+          path: build/original-assets/frame-record-probe.json
           if-no-files-found: error
           retention-days: 30
 
