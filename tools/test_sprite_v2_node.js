@@ -4,6 +4,23 @@ global.window = global;
 require("../web/sprite-v2.js");
 require("../web/original-sprites.js");
 require("../web/original-characters.js");
+require("../web/original-map-tiles.js");
+const mapBundle = global.PPT_ORIGINAL_MAP_TILES;
+if (!mapBundle || mapBundle.theme !== "Tile00") throw new Error("original Tile00 map bundle missing");
+const mapTileNames = ["grass", "road", "box", "tree", "house"];
+for (const name of mapTileNames) {
+  const entry = mapBundle.tiles[name];
+  if (!entry || !entry.static) throw new Error(`original Tile00 tile missing: ${name}`);
+  const raw = PPTSpriteV2.fromBase64(entry.static);
+  const parsed = PPTSpriteV2.parseSpriteV2(raw);
+  const decoded = PPTSpriteV2.compositeLayers(raw, null, "red");
+  if (!parsed.frameCount || decoded.frameCount !== parsed.frameCount) throw new Error(`Tile00/${name}: Sprite v2 decode failed`);
+  let visible = 0;
+  for (const frame of decoded.frames) for (let p=3;p<frame.rgba.length;p+=4) if (frame.rgba[p]) visible++;
+  if (!visible) throw new Error(`Tile00/${name}: no visible original pixels`);
+}
+if (PPTSpriteV2.parseSpriteV2(PPTSpriteV2.fromBase64(mapBundle.tiles.box.static)).frameCount < 7)
+  throw new Error("Tile00 original box break frames missing");
 const extraCharacters = global.PPT_ORIGINAL_CHARACTERS || {};
 for (const id of ["C01", "C02", "C03"]) {
   const extra = extraCharacters[id];
