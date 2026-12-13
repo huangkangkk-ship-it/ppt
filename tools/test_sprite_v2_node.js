@@ -5,6 +5,7 @@ require("../web/sprite-v2.js");
 require("../web/original-sprites.js");
 require("../web/original-characters.js");
 require("../web/original-map-tiles.js");
+require("../web/original-map-layout.js");
 require("../web/original-items.js");
 const crypto = require("node:crypto");
 const itemBundle = global.PPT_ORIGINAL_ITEMS;
@@ -24,6 +25,25 @@ for (const key of ["power", "speed", "extra"]) {
 }
 const mapBundle = global.PPT_ORIGINAL_MAP_TILES;
 if (!mapBundle || mapBundle.theme !== "Tile00") throw new Error("original Tile00 map bundle missing");
+const mapLayout = global.PPT_ORIGINAL_MAP_LAYOUT;
+if (!mapLayout || mapLayout.mapName !== "Village00" || mapLayout.width !== 15 || mapLayout.height !== 13 || mapLayout.cells.length !== 195 || mapLayout.spawns.length !== 4)
+  throw new Error("original Village00 map layout or spawn points missing");
+const mapSourceBytes = PPTSpriteV2.fromBase64(mapLayout.sourceData);
+if (crypto.createHash("sha256").update(mapSourceBytes).digest("hex") !== mapLayout.sourceSha256)
+  throw new Error("Village00 original map source SHA-256 mismatch");
+const mapHeader = new DataView(mapSourceBytes.buffer, mapSourceBytes.byteOffset, mapSourceBytes.byteLength);
+if (mapHeader.getInt32(12, true) !== mapLayout.width || mapHeader.getInt32(16, true) !== mapLayout.height || mapHeader.getInt32(20, true) !== mapLayout.maxPlayer)
+  throw new Error("Village00 source header and decoded map dimensions disagree");
+const mapKinds = mapLayout.cells.reduce((acc, cell) => (acc[cell.kind] = (acc[cell.kind] || 0) + 1, acc), {});
+if (mapKinds.WALL !== 93 || mapKinds.BOX !== 70 || mapKinds.EMPTY !== 32) throw new Error("Village00 original cell layout count mismatch");
+for (const cell of mapLayout.cells) {
+  if (cell.groundKey && !mapBundle.tiles[cell.groundKey]) throw new Error(`Village00 ground sprite missing: ${cell.groundKey}`);
+  if (cell.blockKey && !mapBundle.tiles[cell.blockKey]) throw new Error(`Village00 block sprite missing: ${cell.blockKey}`);
+}
+for (const spawn of mapLayout.spawns) {
+  const cell = mapLayout.cells.find(c => c.col === spawn.col && c.row === spawn.row);
+  if (!cell || cell.kind !== "EMPTY") throw new Error("Village00 spawn point is blocked");
+}
 const mapTileNames = ["grass", "road", "box", "tree", "house", "fountain", "windmill", "herb"];
 for (const name of mapTileNames) {
   const entry = mapBundle.tiles[name];
