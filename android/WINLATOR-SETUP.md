@@ -4,6 +4,11 @@
 
 先复用上游 Windows 完整整合包，在 Winlator 中运行原版客户端；这比从零重写图形、音频、动画、协议和触控系统现实得多。此方案不是 APK，也尚未通过用户手机实测。
 
+## Winlator 版本
+
+建议使用官方仓库当前稳定版 **Winlator 11.3.0**，不要从第三方整合站下载：  
+https://github.com/brunodev85/winlator/releases
+
 ## 文件准备
 
 1. 从上游官方 Release 下载完整整合包：  
