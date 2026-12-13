@@ -17,7 +17,7 @@ jobs:
       - name: Install 7-Zip
         run: |
           sudo apt-get update
-          sudo apt-get install -y p7zip-full
+          sudo apt-get install -y p7zip-full binutils
 
       - name: Download and verify upstream release archive
         shell: bash
@@ -55,8 +55,18 @@ jobs:
           echo "## Extracted file sizes" >> /tmp/client-audit-report.txt
           find /tmp/poptag-script-extract -type f -printf '%p %s bytes\n' >> /tmp/client-audit-report.txt
           grep -A7 '^Path = Start.ps1$' /tmp/archive-listing.txt >> /tmp/client-audit-report.txt || true
-          if [[ -f /tmp/poptag-script-extract/client/CA.exe ]]; then file /tmp/poptag-script-extract/client/CA.exe >> /tmp/client-audit-report.txt; fi
-          if [[ -f /tmp/poptag-script-extract/runtime/bin/java.exe ]]; then file /tmp/poptag-script-extract/runtime/bin/java.exe >> /tmp/client-audit-report.txt; fi
+          if [[ -f /tmp/poptag-script-extract/client/CA.exe ]]; then
+            echo >> /tmp/client-audit-report.txt
+            echo "## Game client PE architecture and imported Windows DLLs" >> /tmp/client-audit-report.txt
+            file /tmp/poptag-script-extract/client/CA.exe >> /tmp/client-audit-report.txt
+            objdump -p /tmp/poptag-script-extract/client/CA.exe | grep -E 'file format|architecture:|Subsystem|Magic|DLL Name:' >> /tmp/client-audit-report.txt || true
+          fi
+          if [[ -f /tmp/poptag-script-extract/runtime/bin/java.exe ]]; then
+            echo >> /tmp/client-audit-report.txt
+            echo "## Bundled Java PE architecture and imported Windows DLLs" >> /tmp/client-audit-report.txt
+            file /tmp/poptag-script-extract/runtime/bin/java.exe >> /tmp/client-audit-report.txt
+            objdump -p /tmp/poptag-script-extract/runtime/bin/java.exe | grep -E 'file format|architecture:|Subsystem|Magic|DLL Name:' >> /tmp/client-audit-report.txt || true
+          fi
 
           echo
           echo "Audit report only; proprietary client binaries and game resources are not uploaded." >> /tmp/client-audit-report.txt
