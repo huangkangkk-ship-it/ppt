@@ -1,5 +1,5 @@
 "use strict";
-const CACHE_NAME = "ppt-web-offline-v16";
+const CACHE_NAME = "ppt-web-offline-v17";
 const APP_FILES = [
   "./",
   "./index.html",
