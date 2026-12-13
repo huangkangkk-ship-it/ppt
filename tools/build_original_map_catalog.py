@@ -17,7 +17,7 @@ def main() -> int:
     object_names = read_object_names(object_raw)
     tile_info = read_tile_info(tile_raw)
     manifest = json.loads((fx / "_idd_manifest.json").read_text(encoding="utf-8"))
-    entries = {e["file"].replace("\\\\", "/").casefold(): e for e in manifest["entries"]}
+    entries = {e["file"].replace("\\", "/").casefold(): e for e in manifest["entries"]}
     maps = []
     failures = []
     for path in sorted(map_dir.glob("*.bin"), key=lambda p: p.stem.casefold()):
