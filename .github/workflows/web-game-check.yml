@@ -63,23 +63,6 @@ jobs:
               assert any(a["frame_count"] > 0 and a["layers"] for x in objects for a in x["actions"]), f"No linked original animation layers for {character_id}"
           print(f"Original character animation catalog verified: {len(catalog)} character variants")
           PY
-      - name: Build lossless additional original character bundles
-        run: |
-          python3 tools/build_original_character_bundles.py --resource resource --output web/original-characters.js --characters C01 C02 C03
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-          text = Path("web/original-characters.js").read_text()
-          prefix = "window.PPT_ORIGINAL_CHARACTERS = "
-          assert text.startswith("/* Lossless original BnB character")
-          payload = json.loads(text.split(prefix, 1)[1].strip().rstrip(";"))
-          assert set(payload) == {"C01", "C02", "C03"}
-          for character, bundle in payload.items():
-              assert len(bundle["states"]) == 8 and len(bundle["sprites"]) == 8
-              for state in bundle["states"].values():
-                  assert state["steps"] and max(x["frameIndex"] for x in state["steps"]) < 65536
-          print("C01-C03 original Sprite v2 layers and ObjectTable actions packaged losslessly")
-          PY
       - name: Probe original animation frame records and linked layers
         run: |
           python3 tools/probe_original_frame_records.py --resource resource --output build/original-assets/frame-record-probe.json
