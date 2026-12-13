@@ -20,6 +20,16 @@
 - 启动器先检查文件，再启动本地服务端；只有 TCP 3838 和 47611 都监听后才启动游戏客户端。服务端日志位于游戏根目录的 `logs/winlator-server.log`。
 - 端口监听成功不等于游戏窗口一定能显示。图形 API、DirectX 转译、分辨率、音频和输入映射仍需实机调试。
 
+## 本机服务器地址已核实
+
+CI 检查了原版 Release 包中的客户端地址数据：
+
+- `client/multisvr.ssd` 的 IPv4 字段（偏移 `0x2E`）已经是 `127.0.0.1`。
+- `client/CA.exe` 和 `client/nmconew.dll` 也包含 `127.0.0.1` 的本机地址项。
+- 服务端默认绑定 `0.0.0.0`，并会根据客户端 TCP 连接的本地地址确定回传地址。
+
+所以，**本地单机启动时不需要运行“修改服务器地址”工具，也不要把客户端地址改成手机 Wi-Fi 的局域网 IP**。只要服务端和客户端都在同一个 Winlator 容器内，先保持原版地址即可。原版修改地址工具依赖 PowerShell，本地启动流程不需要它。
+
 ## 根据客户端真实依赖确定的容器设置
 
 CI 已读取原版 `client/CA.exe` 的 PE 导入表（只检查，不上传客户端程序）。它是 **32 位 Windows GUI 程序**，直接导入的系统 DLL 包含 `DDRAW.dll`、`DINPUT8.dll`、`WINMM.dll`、`USER32.dll`、`GDI32.dll`、`WS2_32.dll`；另外还依赖包内的 `binkw32.dll`、`nmco3.dll`、`DWK.dll`、`mss32.dll`、`ijl15.dll` 等组件。
