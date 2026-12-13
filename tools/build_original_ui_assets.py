@@ -5,7 +5,7 @@ import argparse,base64,hashlib,json,struct
 from pathlib import Path
 
 PREFIXES=("LoginStage/","SelectServerStage/","Lobby/","Prepare/","GlobalUI/")
-EXTRA_FILES={"Etc/Room_Num.bin","Etc/SpecialRoomChar.bin","Etc/Dlg_SelectUser.bin","Etc/Dlg_SelectUserBt_Select.bin"}
+EXTRA_FILES={"Etc/Room_Num.bin","Etc/SpecialRoomChar.bin","Etc/Dlg_SelectUser.bin","Etc/Dlg_SelectUserBt_Select.bin","Etc/TextBox.bin","Etc/BtOk.bin","Etc/BtCancel.bin","Etc/BtYes.bin","Etc/BtNo.bin"}
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--resource",type=Path,default=Path("resource"))
@@ -29,11 +29,11 @@ def main():
         key=rel[:-4].replace("/","__")
         assets[key]={"name":rel[:-4],"static":base64.b64encode(raw).decode("ascii"),"adjust":None,
           "frameCount":frame_count,"source":{"path":"fx/"+rel,"sha256":digest,"bytes":len(raw)}}
-    payload={"schema":"ppt/original-ui-assets@1","source":"krrr/BnbEmuResource/fx","originalAssetsUntouched":True,
+    required=("LoginStage/CAStage","LoginStage/LO_LogTable00","LoginStage/LO_BtLogOk","Lobby/CAStageRenew","Lobby/LB_Img","Lobby/LB_Bt_T_CreateRenew","Lobby/TextBox","Prepare/CAStage","Prepare/Dlg_PRE-RoominfoRenew","Prepare/PRE_Bt_Ready","Prepare/PRE_Bt_Start","GlobalUI/BtBack","Etc/TextBox")\n    missing=[name for name in required if name.replace("/","__") not in assets]\n    if missing: raise SystemExit("Required original UI sprites missing or unsupported: "+", ".join(missing))\n    payload={"schema":"ppt/original-ui-assets@1","source":"krrr/BnbEmuResource/fx","originalAssetsUntouched":True,
       "assets":assets,"skippedNonSpriteFiles":skipped}
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text("/* Generated from original Sprite v2 UI files; original bytes are preserved losslessly. */\nwindow.PPT_ORIGINAL_UI_ASSETS = "+json.dumps(payload,separators=(",",":"),ensure_ascii=False)+";\n",encoding="utf-8")
     print(json.dumps({"assets":len(assets),"skipped":len(skipped),"originalAssetsUntouched":True,
-      "groups":{prefix:sum(1 for a in assets.values() if a["name"].startswith(prefix)) for prefix in PREFIXES}},ensure_ascii=False))
+      "groups":{prefix:sum(1 for a in assets.values() if a["name"].startswith(prefix)) for prefix in PREFIXES},"requiredSpritesVerified":len(required)},ensure_ascii=False))
     if not assets: raise SystemExit("No original UI Sprite v2 assets found")
 if __name__=="__main__": main()
