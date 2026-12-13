@@ -36,18 +36,18 @@
 - `sprite-v2.js`：浏览器端 Sprite v2 解码器，处理 BGR24 RLE、RGB565 RLE、C1 分离 Alpha、帧裁剪、hotX/hotY 对齐、双层合成及队伍 HLS 颜色。
 - `ASSET-RESEARCH.md`：资源格式、索引统计、解析验证和未完成事项。
 
-原始素材的图像内容没有被重新绘制或风格化；Base64 封装保留了所选二进制资源的原始字节。队伍颜色只作用于原版 `LayerAdjust` 层，按原版 HLS 调色逻辑处理。
+原始素材的图像内容没有被重新绘制或风格化；Base64 封装保留了所选二进制资源的原始字节。当前游戏渲染使用 identity 调色，不对原版像素做队伍染色。
 
 ## 当前限制
 
-这仍是第一版玩法原型，不是完整原版泡泡堂复刻。当前只内置 C00 的选定动画子集；其他角色、全部地图、道具、特效、音效、菜单、联网对战和完整 AI 战术尚未移植。地图仍为程序生成，玩法逻辑也仍是简化实现。
+这仍是第一版玩法原型，不是完整原版泡泡堂复刻。当前内置 C00-C03 四套原版角色的选定动作、Tile00 原版地面/房屋/树木/箱子图层，以及 Bubble00 原版泡泡与爆炸动画。地图布局仍由程序生成，并非从原版关卡文件逐关还原；其他主题地图、更多道具、音效、菜单、联网对战和完整 AI 战术尚未移植。
 
 ## 自动验证
 
 GitHub Actions 会：
 - 检查三组原始资源及 ObjectTable 索引；
 - 验证原始 Sprite v2 帧表、图集边界和 RLE 像素流；
-- 用 Node 实际解码已内置的 C00 原始图层，并检查蓝队着色与 ObjectTable 帧索引；
+- 用 Node 实际解码 C00-C03 原始角色图层与 Tile00 地图图层，并检查原始帧索引和未染色像素；
 - 检查 HTML / JavaScript 语法并打包离线游戏。
 
 在 Android 手机或投影仪浏览器上仍需实际启动验证帧率、触控和显示比例。
@@ -67,3 +67,7 @@ The game now plays the original C00 idle blink action while characters stand sti
 ### Original character set
 
 The resource-aware build now extracts C01, C02, and C03 directly from the original `fx` ObjectTable and Sprite v2 layer files. Together with C00, the four in-game players use distinct original character models and the original Blink, Die, Faint, Hurrah, and four directional Walk actions. The committed `original-characters.js` file contains lossless base64 copies of the original layer bytes and the original frame/timing records. To rebuild it from the read-only resource submodule, run `python3 tools/build_original_character_bundles.py --resource resource --output web/original-characters.js --characters C01 C02 C03`. CI checks the committed bundle's JavaScript syntax and decodes every included original character sprite.
+
+### Original Tile00 map assets
+
+The arena now uses the original `Tile00/Grass00`, `Road00`, `BoxGray`, `Tree00`, and `HouseBlue` Sprite v2 files. These are losslessly embedded in `original-map-tiles.js`; the ground, solid obstacles, and breakable crates are drawn from the original pixels. The board layout and placement remain procedural for now.
