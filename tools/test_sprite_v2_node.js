@@ -7,6 +7,7 @@ require("../web/original-characters.js");
 require("../web/original-map-tiles.js");
 require("../web/original-map-layout.js");
 require("../web/original-items.js");
+require("../web/item-rules.js");
 const crypto = require("node:crypto");
 const itemBundle = global.PPT_ORIGINAL_ITEMS;
 if (!itemBundle || itemBundle.schema !== "ppt/original-item-sprites@1") throw new Error("original pickup sprite bundle missing");
@@ -20,6 +21,21 @@ const firstDropItems = itemRules.items.slice(0, 3);
 if (firstDropItems.map(x => x.name).join(",") !== "Item/ItemBomb,Item/ItemFire,Item/ItemRoller" || firstDropItems.map(x => x.weight).join(",") !== "3650,2800,2000")
   throw new Error("original Bomb/Fire/Roller item weights mismatch");
 if (itemRules.items.filter(x => x.weight > 0).length !== 23) throw new Error("original positive item weight count mismatch");
+const originalPool = PPTOriginalItemRules.buildPool(itemRules, mapLayout.itemTable);
+if (originalPool.cursor !== 11233) throw new Error("Village00 original item pool weight cursor mismatch");
+for (const [itemType, expected] of [[0, 3650], [1, 2800], [2, 2000]]) {
+  let count = 0; for (const value of originalPool.pool) if (value === itemType) count++;
+  if (count !== expected) throw new Error(`original item type ${itemType} weight mismatch`);
+}
+const itemPlan = PPTOriginalItemRules.precompute(mapLayout, itemRules, 123456789);
+const itemPlanRepeat = PPTOriginalItemRules.precompute(mapLayout, itemRules, 123456789);
+if (JSON.stringify(itemPlan.cellHiddenItems) !== JSON.stringify(itemPlanRepeat.cellHiddenItems))
+  throw new Error("original deterministic item placement is not repeatable");
+const hiddenDrops = itemPlan.cellHiddenItems.filter(Boolean);
+if (hiddenDrops.length !== 27) throw new Error("Village00 original hidden item count mismatch");
+const hiddenTypeCounts = hiddenDrops.reduce((acc, item) => (acc[item.itemType] = (acc[item.itemType] || 0) + 1, acc), {});
+if (hiddenTypeCounts[0] !== 7 || hiddenTypeCounts[1] !== 6 || hiddenTypeCounts[2] !== 8)
+  throw new Error("Village00 original Bomb/Fire/Roller drop distribution mismatch");
 for (const key of ["power", "speed", "extra"]) {
   const entry = itemBundle.sprites[key];
   if (!entry || !entry.static) throw new Error(`original pickup sprite missing: ${key}`);
