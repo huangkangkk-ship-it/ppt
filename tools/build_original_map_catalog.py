@@ -32,7 +32,7 @@ def main() -> int:
             failures.append({"map": path.stem, "error": "SHA-256 mismatch"})
             continue
         try:
-            decoded = decode_map(raw, object_names, tile_info, require_sprite_mapping=False)
+            decoded = decode_map(raw, object_names, tile_info, require_sprite_mapping=False, include_object_names=True)
             maps.append({
                 "name": path.stem,
                 "theme": path.stem[:path.stem.find("00")+2] if "00" in path.stem else path.stem.rstrip("0123456789"),
