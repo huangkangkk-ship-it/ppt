@@ -49,6 +49,7 @@ jobs:
           node --check web/original-map-layout.js
           node --check web/original-map-catalog.js
           node --check web/original-map-theme-assets.js
+          python3 -c 'import json; p=open("web/original-map-theme-assets.js",encoding="utf-8").read(); d=json.loads(p.split("window.PPT_ORIGINAL_MAP_THEME_ASSETS = ",1)[1].strip().rstrip(";")); assert d["spriteCount"] > 0; print("Original theme sprites:", d["spriteCount"], "missing:", d["missingCount"])'
           python3 -c 'import json; p=open("web/original-map-catalog.js",encoding="utf-8").read(); d=json.loads(p.split("window.PPT_ORIGINAL_MAP_CATALOG = ",1)[1].strip().rstrip(";")); assert d["mapCount"] == 746 and d["failureCount"] == 0; print("Loaded all", d["mapCount"], "original map templates")'
           du -h web/original-map-catalog.js
           node --check web/original-items.js
