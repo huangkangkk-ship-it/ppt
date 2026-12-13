@@ -111,6 +111,7 @@ jobs:
           python3 tools/build_original_map_tiles.py --resource resource --output build/original-assets/original-map-tiles.js
           python3 tools/build_original_map_layout.py --resource resource --map-name Village00 --output build/original-assets/original-map-layout.js
           python3 tools/build_original_ui_assets.py --resource resource --output web/original-ui-assets.js
+          python3 tools/test_original_portal_assets.py --web web
           python3 tools/build_original_map_catalog.py --resource resource --output web/original-map-catalog.js
           python3 tools/build_original_map_theme_assets.py --resource resource --output web/original-map-theme-assets.js
           python3 tools/build_original_item_sprites.py --resource resource --output build/original-assets/original-items.js
