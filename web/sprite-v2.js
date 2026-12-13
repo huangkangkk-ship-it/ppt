@@ -222,7 +222,9 @@
   function makeCanvasFrames(sprite, scale) {
     const canvases = [];
     for (const f of sprite.frames) {
-      const c = document.createElement("canvas"); c.width = f.width * scale; c.height = f.height * scale;
+      const c = document.createElement("canvas");
+      if (!f.width || !f.height) { c.width = 1; c.height = 1; canvases.push(c); continue; }
+      c.width = f.width * scale; c.height = f.height * scale;
       const cx = c.getContext("2d"), img = new ImageData(f.rgba, f.width, f.height);
       const temp = document.createElement("canvas"); temp.width = f.width; temp.height = f.height;
       temp.getContext("2d").putImageData(img, 0, 0);
