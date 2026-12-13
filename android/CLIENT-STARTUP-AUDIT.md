@@ -21,6 +21,16 @@
 
 由此确认，Winlator 容器必须同时满足 x64 Java 与 x86 客户端/DLL 的兼容要求。启动器现在会在启动前检查关键客户端 DLL 是否齐全，避免因漏解压依赖而直接闪退。
 
+## 本机服务器地址审查
+
+CI 对原版 Release 包中的地址字段做了只读检查：
+
+- `client/multisvr.ssd` 偏移 `0x2E` 的 IPv4 字段为 `127.0.0.1`。
+- `CA.exe` 与 `nmconew.dll` 中也能找到本机回环地址项。
+- 上游 `NetConfig` 默认绑定 `0.0.0.0`，并在默认自动模式下根据每条客户端连接的本地 IPv4 地址生成回传地址。
+
+因此，同一 Winlator 容器中的本地服务端和原版客户端可以先直接使用默认回环地址；本地启动不需要执行依赖 PowerShell 的“修改服务器地址”脚本。地址数据审查报告由 CI 生成：[GitHub Actions #49084840928](https://github.com/huangkangkk-ship-it/ppt/actions/runs/49084840928)。
+
 ## 原版启动过程
 
 1. `Start.cmd` 只负责调用 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0Start.ps1"`。
