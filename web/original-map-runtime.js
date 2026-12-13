@@ -70,7 +70,7 @@
     }
 
     function shouldDrawBlock(cell, gameCellValue) {
-      return !!(cell && cell.blockName && (gameCellValue !== 0 || cell.kind === "PASSABLE"));
+      return !!(cell && cell.blockName && (gameCellValue !== 0 || (cell.kind === "PASSABLE" || cell.kind === "PASSABLE_HIDE")));
     }
 
     function canPush(cell, targetCellValue, targetHasBomb) {
