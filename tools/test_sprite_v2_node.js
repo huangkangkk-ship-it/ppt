@@ -9,6 +9,7 @@ require("../web/original-map-layout.js");
 require("../web/original-items.js");
 require("../web/item-rules.js");
 const crypto = require("node:crypto");
+const mapLayout = global.PPT_ORIGINAL_MAP_LAYOUT;
 const itemBundle = global.PPT_ORIGINAL_ITEMS;
 if (!itemBundle || itemBundle.schema !== "ppt/original-item-sprites@1") throw new Error("original pickup sprite bundle missing");
 const itemRules = itemBundle.itemRules;
@@ -51,7 +52,6 @@ for (const key of ["power", "speed", "extra"]) {
 }
 const mapBundle = global.PPT_ORIGINAL_MAP_TILES;
 if (!mapBundle || mapBundle.theme !== "Tile00") throw new Error("original Tile00 map bundle missing");
-const mapLayout = global.PPT_ORIGINAL_MAP_LAYOUT;
 if (!mapLayout || mapLayout.mapName !== "Village00" || mapLayout.width !== 15 || mapLayout.height !== 13 || mapLayout.cells.length !== 195 || mapLayout.spawns.length !== 4)
   throw new Error("original Village00 map layout or spawn points missing");
 const mapSourceBytes = PPTSpriteV2.fromBase64(mapLayout.sourceData);
