@@ -64,31 +64,32 @@ jobs:
             echo "## Client-side DLL architecture inventory" >> /tmp/client-audit-report.txt
             find /tmp/poptag-script-extract/client -maxdepth 1 -type f -iname '*.dll' -print0 | sort -z | xargs -0 -r file >> /tmp/client-audit-report.txt
           fi
-          if [[ -f /tmp/poptag-script-extract/client/multisvr.ssd ]]; then
-            python3 - <<'PY' >> /tmp/client-audit-report.txt
+          python3 - <<'PY' >> /tmp/client-audit-report.txt
           from pathlib import Path
           import re
           root = Path("/tmp/poptag-script-extract/client")
           ssd = root / "multisvr.ssd"
-          data = ssd.read_bytes()
-          print("\\n## Embedded client server address inspection")
-          if len(data) >= 0x32:
-              ip = ".".join(str(b) for b in data[0x2E:0x32])
-              print(f"multisvr.ssd offset 0x2E IPv4: {ip}")
+          print("\n## Embedded client server address inspection")
+          if ssd.exists():
+              data = ssd.read_bytes()
+              if len(data) >= 0x32:
+                  ip = ".".join(str(b) for b in data[0x2E:0x32])
+                  print(f"multisvr.ssd offset 0x2E IPv4: {ip}")
+              else:
+                  print(f"multisvr.ssd too short: {len(data)} bytes")
           else:
-              print(f"multisvr.ssd too short: {len(data)} bytes")
+              print("multisvr.ssd not present")
           for name in ("CA.exe", "nmconew.dll", "nmcogame.dll"):
               path = root / name
               if not path.exists():
                   continue
               blob = path.read_bytes()
-              ascii_ips = sorted(set(m.decode() for m in re.findall(rb"(?:[0-9]{1,3}\\.){3}[0-9]{1,3}", blob)))
+              ascii_ips = sorted(set(m.decode() for m in re.findall(rb"(?:[0-9]{1,3}\.){3}[0-9]{1,3}", blob)))
               utf16 = blob.decode("utf-16le", errors="ignore")
-              wide_ips = sorted(set(re.findall(r"(?:[0-9]{1,3}\\.){3}[0-9]{1,3}", utf16)))
+              wide_ips = sorted(set(re.findall(r"(?:[0-9]{1,3}\.){3}[0-9]{1,3}", utf16)))
               print(f"{name} ASCII IPv4 strings: {ascii_ips[:20]}")
               print(f"{name} UTF-16LE IPv4 strings: {wide_ips[:20]}")
           PY
-          fi
 
           if [[ -f /tmp/poptag-script-extract/runtime/bin/java.exe ]]; then
             echo >> /tmp/client-audit-report.txt
