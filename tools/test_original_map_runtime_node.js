@@ -9,7 +9,7 @@ global.window = {
       sourceSha256: "fixture-sha",
       cells: [
         [-1, -1, "EMPTY", 0, 1, 1, false, false],
-        [0, 1, "BOX", 1, 1, 1, false, false]
+        [0, 1, "MOVABLE_BOX", 1, 1, 1, true, false]
       ]
     }]
   },
@@ -46,6 +46,10 @@ assert.equal(prepared.height, 1);
 assert.equal(prepared.cells[1].blockName, "Tile00_Box/BoxGray");
 assert.equal(prepared.shouldDrawBlock(prepared.cells[1], 2), true);
 assert.equal(prepared.shouldDrawBlock(prepared.cells[1], 0), false, "destroyed original boxes must disappear");
+assert.equal(prepared.cells[1].isMovable, true, "original movable flag must be retained");
+assert.equal(prepared.canPush(prepared.cells[1], 0, false), true, "movable box can enter an empty cell");
+assert.equal(prepared.canPush(prepared.cells[1], 1, false), false, "movable box cannot enter a wall");
+assert.equal(prepared.canPush(prepared.cells[1], 0, true), false, "movable box cannot enter a bomb cell");
 assert.equal(prepared.missing.length, 0);
 assert.equal(prepared.frame("Tile00_Box/BoxGray", "Default", 100).source, "original-bytes");
 assert.equal(window.PPTOriginalMapRuntime.cacheSize(), 2);
@@ -62,4 +66,4 @@ const itemPlan = window.PPTOriginalItemRules.precompute(
 );
 assert.equal(itemPlan.cellHiddenItems[1].itemType, 0, "map-specific fixed box item must be preserved");
 assert.equal(itemPlan.initialGroundItems[0].itemType, 0, "map-specific fixed ground item must be preserved");
-console.log("Original map runtime resolution, Sprite v2 cache, ObjectTable timing, and per-map fixed item generation passed");
+console.log("Original map runtime resolution, Sprite v2 cache, ObjectTable timing, and per-map fixed item generation and movable-box rules passed");
