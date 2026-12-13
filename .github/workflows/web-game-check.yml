@@ -203,6 +203,8 @@ jobs:
           assert (web / "icon.svg").is_file()
           html = (web / "index.html").read_text()
           assert 'rel="manifest"' in html and 'navigator.serviceWorker.register' in html
+          assert "movedBox?.cell?.blockName" in html, "Destroyed pushed boxes must keep their original ObjectTable identity"
+          assert "running=false;paused=false;players=[];bombs=[];flames=[];items=[];boxBreaks=[];makeMap();" in html, "Map changes must reset the previous round before loading the next map"
           sw = (web / "sw.js").read_text()
           for name in ("index.html", "sprite-v2.js", "original-sprites.js", "original-characters.js", "original-map-tiles.js", "original-map-layout.js", "original-map-catalog.js", "original-map-theme-assets.js", "original-map-runtime.js", "original-items.js", "item-rules.js", "manifest.webmanifest", "icon.svg"):
               assert name in sw, f"Service worker does not precache {name}"
