@@ -26,6 +26,8 @@ jobs:
     steps:
       - name: Checkout game
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - name: Verify playable offline web build
         run: |
           test -f web/index.html
