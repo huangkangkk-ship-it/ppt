@@ -27,7 +27,7 @@ The playable Canvas prototype now uses selected original assets rather than only
 
 - Four distinct original characters C00-C03, with original Blink, Die, Faint, Hurrah, and four directional Walk actions and their ObjectTable frame/timing records.
 - Original Bubble00 bomb and explosion animation.
-- Original Tile00 Grass00, Road00, BoxGray, Tree00, and HouseBlue map graphics, plus the original seven-frame BoxGray Broken action.
+- Original Tile00 Grass00, Road00, BoxGray, Tree00, HouseBlue, Fountain00, Windmill, and Herb00 map graphics, with BoxGray break, fountain, windmill, and herb timing sourced from ObjectTable.
 - Original source bytes are embedded losslessly in `original-sprites.js`, `original-characters.js`, and `original-map-tiles.js`. Gameplay rendering uses the identity palette so the original source pixels are not recolored.
 
 This is still a focused original-art port, not a complete PopTag recreation. The arena layout is procedural rather than reconstructed from original level files. Other map themes, all characters and effects, full item art, audio, menus, online services, and the original client rules remain incomplete.
@@ -119,9 +119,9 @@ A second read-only tool, `tools/probe_original_frame_records.py`, now extracts a
 - the first little-endian DWORD as an unsigned integer;
 - the second little-endian DWORD as an unsigned integer.
 
-It also reads the linked `LayerStatic` and `LayerAdjust` files, reports their first 64 bytes and first 16 little-endian DWORDs, and verifies their SHA-256 against the original manifest. The DWORDs are deliberately unnamed: interpreting them as frame index, duration, rectangle, pivot, or flags without matching client code would be speculation. The CI workflow now runs this probe and uploads `PPT-Original-Frame-Record-Probe`.
+It also reads the linked `LayerStatic` and `LayerAdjust` files, reports their first 64 bytes and first 16 little-endian DWORDs, and verifies their SHA-256 against the original manifest. The DWORDs are deliberately unnamed: interpreting them as frame index, duration, rectangle, pivot, or flags without matching client code would be speculation. The CI workflow runs this probe and uploads `PPT-Original-Frame-Record-Probe`.
 
-This step narrows the reverse-engineering target to concrete, integrity-checked action/frame/layer examples. It still does not claim the original pixels have been decoded or rendered.
+This step narrows the reverse-engineering target to concrete, integrity-checked action/frame/layer examples. The selected Sprite v2 pixels are now decoded and rendered by the browser decoder described below.
 
 ## Layer pair and icon payload probe
 
@@ -159,4 +159,4 @@ The standalone HTML game draws four distinct original character models: C00, C01
 
 The HTML renderer now schedules the original C00 `blink` ObjectTable action while a character is standing still. It uses the original action's seven frame/timing records and the separately decoded original `blink` Sprite v2 layer pair; movement interrupts the idle action and returns to the direction-specific walk cycle. The browser code does not alter the embedded source bytes. CI checks that every blink frame index is within the original blink sprite's frame table and runs the JavaScript syntax/offline package checks.
 
-The same idle blink scheduling is used for C01-C03 from each character's own ObjectTable state. The arena also embeds original Tile00 Sprite v2 resources for Grass00, Road00, BoxGray, Tree00, and HouseBlue; the generated board uses these original pixels for ground, breakable crates, and solid obstacles. The BoxGray crate's seven-frame Broken action is driven by its original ObjectTable timing records. Bubble00 already supplies the original bomb and explosion animation. The board layout is still procedurally generated rather than reconstructed from original per-level map data, and power-up art, other map themes, audio, menus, and the full game client remain outside this integration.
+The same idle blink scheduling is used for C01-C03 from each character's own ObjectTable state. The arena embeds original Tile00 Sprite v2 resources for Grass00, Road00, BoxGray, Tree00, HouseBlue, Fountain00, Windmill, and Herb00. The BoxGray Broken, Fountain00 Default, Windmill Default, and Herb00 actions use the original ObjectTable frame/timing records. Bubble00 supplies the original bomb and explosion animation. The board layout is still procedurally generated rather than reconstructed from original per-level map data; power-up art, other map themes, audio, menus, and the full game client remain outside this integration.
