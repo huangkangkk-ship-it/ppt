@@ -20,6 +20,20 @@
 - 启动器先检查文件，再启动本地服务端；只有 TCP 3838 和 47611 都监听后才启动游戏客户端。服务端日志位于游戏根目录的 `logs/winlator-server.log`。
 - 端口监听成功不等于游戏窗口一定能显示。图形 API、DirectX 转译、分辨率、音频和输入映射仍需实机调试。
 
+## 根据客户端真实依赖确定的容器设置
+
+CI 已读取原版 `client/CA.exe` 的 PE 导入表（只检查，不上传客户端程序）。它是 **32 位 Windows GUI 程序**，直接导入的系统 DLL 包含 `DDRAW.dll`、`DINPUT8.dll`、`WINMM.dll`、`USER32.dll`、`GDI32.dll`、`WS2_32.dll`；另外还依赖包内的 `binkw32.dll`、`nmco3.dll`、`DWK.dll`、`mss32.dll`、`ijl15.dll` 等组件。
+
+因此，第一次建容器建议按这个顺序：
+
+1. 使用 64 位 ARM 手机对应的 Winlator 官方版本，并新建 64 位容器。
+2. 若容器有 **WoW64** 选项，保持启用；客户端是 x86，随包 Java 是 x86-64，两个都要能运行。
+3. 图形驱动先选 Adreno 对应的 **Turnip**。
+4. 分辨率先用 **800×600**，先求能显示，再提高分辨率。
+5. 图形转译先保持容器默认值，不要一开始就叠加 DXVK、额外 DLL 或注册表补丁。当前 PE 导入表确认它使用 DirectDraw（`DDRAW.dll`），但导入表本身不能证明它实际选择的是 DirectDraw 软件渲染还是其他渲染路径。
+
+如果 Java 版本检查成功、服务端端口已监听，但游戏仍黑屏或闪退，再单独测试 DirectDraw 兼容方案。**CnC-DDraw 只适用于使用 DirectDraw 软件渲染的游戏，并不支持 Direct3D 游戏**；只有确认渲染路径适用时才尝试，不要直接覆盖原版文件。详见 [CnC-DDraw 官方说明](https://github.com/FunkyFr3sh/cnc-ddraw)。
+
 ## 故障反馈时只需收集
 
 - Winlator 版本和容器预设；
