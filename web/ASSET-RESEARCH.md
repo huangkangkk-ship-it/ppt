@@ -104,3 +104,16 @@ left, up, right, and blink actions. This is now machine-checked in CI.
 The index is still metadata, not decoded pixels. Next step is to reverse the
 layer binary payload layout and frame-record field meanings, then render this
 single six-frame walk cycle with the original bytes in the browser.
+
+
+## Raw animation frame-record probe
+
+A second read-only tool, `tools/probe_original_frame_records.py`, now extracts a concrete sample action from each of CharTE, EmoTE, and fx. It writes each 8-byte frame record as:
+
+- the exact original 8-byte hex string;
+- the first little-endian DWORD as an unsigned integer;
+- the second little-endian DWORD as an unsigned integer.
+
+It also reads the linked `LayerStatic` and `LayerAdjust` files, reports their first 64 bytes and first 16 little-endian DWORDs, and verifies their SHA-256 against the original manifest. The DWORDs are deliberately unnamed: interpreting them as frame index, duration, rectangle, pivot, or flags without matching client code would be speculation. The CI workflow now runs this probe and uploads `PPT-Original-Frame-Record-Probe`.
+
+This step narrows the reverse-engineering target to concrete, integrity-checked action/frame/layer examples. It still does not claim the original pixels have been decoded or rendered.
