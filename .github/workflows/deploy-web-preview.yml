@@ -46,6 +46,8 @@ jobs:
           python3 tools/build_original_map_catalog.py --resource resource --output web/original-map-catalog.js
           node --check web/original-map-layout.js
           node --check web/original-map-catalog.js
+          python3 -c 'import json; p=open("web/original-map-catalog.js",encoding="utf-8").read(); d=json.loads(p.split("window.PPT_ORIGINAL_MAP_CATALOG = ",1)[1].strip().rstrip(";")); assert d["mapCount"] == 746 and d["failureCount"] == 0; print("Loaded all", d["mapCount"], "original map templates")'
+          du -h web/original-map-catalog.js
           node --check web/original-items.js
           node --check web/item-rules.js
           node tools/test_sprite_v2_node.js
