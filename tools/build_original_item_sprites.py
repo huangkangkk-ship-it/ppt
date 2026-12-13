@@ -10,8 +10,8 @@ import struct
 from pathlib import Path
 
 ITEMS = {
-    "power": "Item/MaxPower.bin",
-    "speed": "Item/Skate.bin",
+    "power": "Item/Fire.bin",
+    "speed": "Item/Roller.bin",
     "extra": "Item/Bomb.bin",
 }
 
