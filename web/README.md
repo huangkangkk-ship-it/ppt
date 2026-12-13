@@ -34,7 +34,7 @@
 
 - `original-sprites.js`：选定 C00 原始 `LayerStatic` / `LayerAdjust` 二进制文件的无损 Base64 封装，并包含从原始 `fx/ObjectTable/ObjectTable.bin` 解析出的动作帧序列。
 - `original-characters.js`：C01、C02、C03 的原始 Sprite v2 图层和 ObjectTable 动作帧/时序；四名玩家分别使用 C00-C03。
-- `original-map-tiles.js`：Tile00 的 Grass00、Road00、BoxGray、Tree00、HouseBlue 原始图层，并包含 BoxGray 的七帧破坏动作。
+- `original-map-tiles.js`：Tile00 的 Grass00、Road00、BoxGray、Tree00、HouseBlue、Fountain00、Windmill、Herb00 原始图层；BoxGray 破坏、喷泉、风车和草丛动作时序来自原始 ObjectTable。
 - `sprite-v2.js`：浏览器端 Sprite v2 解码器，处理 BGR24 RLE、RGB565 RLE、C1 分离 Alpha、帧裁剪、hotX/hotY 对齐、双层合成及队伍 HLS 颜色。
 - `ASSET-RESEARCH.md`：资源格式、索引统计、解析验证和未完成事项。
 
@@ -42,7 +42,7 @@
 
 ## 当前限制
 
-这仍是第一版玩法原型，不是完整原版泡泡堂复刻。当前内置 C00-C03 四套原版角色的选定动作、Tile00 原版地面/房屋/树木/箱子图层，以及 Bubble00 原版泡泡与爆炸动画。地图布局仍由程序生成，并非从原版关卡文件逐关还原；其他主题地图、更多道具、音效、菜单、联网对战和完整 AI 战术尚未移植。
+这仍是第一版玩法原型，不是完整原版泡泡堂复刻。当前内置 C00-C03 四套原版角色的选定动作、Tile00 原版地面/道路/房屋/树木/箱子/喷泉/风车/草丛图层，以及 Bubble00 原版泡泡与爆炸动画。地图布局仍由程序生成，并非从原版关卡文件逐关还原；更多道具原图、其他主题地图、音效、菜单、联网对战和完整 AI 战术尚未移植。
 
 ## 自动验证
 
