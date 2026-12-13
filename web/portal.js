@@ -27,7 +27,7 @@
     const cell=document.createElement("td");cell.textContent=value;if(index===0)cell.className="room-name";row.append(cell);
    });
    const action=document.createElement("td"),button=document.createElement("button");
-   button.className="portal-btn ghost";button.style.padding="7px 10px";button.textContent="进入";
+   button.className="portal-btn ghost";button.id="enterRoomBtn";button.style.padding="7px 10px";button.textContent="进入";
    button.addEventListener("click",()=>{currentRoom=room;ready=true;renderRoom();show("roomScreen");});
    action.append(button);row.append(action);body.append(row);
   });
@@ -77,6 +77,7 @@
  });
  $("changeNameBtn").addEventListener("click",()=>{show("loginScreen");$("nickname").value=nickname;});
  $("createRoomBtn").addEventListener("click",()=>show("createScreen"));
+ $("quickJoinBtn").addEventListener("click",()=>{if(!localRooms.length){$("lobbyNotice").textContent="当前没有可加入的本地房间，请先创建房间。";return;}currentRoom=localRooms[0];ready=true;renderRoom();show("roomScreen");});
  $("cancelCreateBtn").addEventListener("click",()=>show("lobbyScreen"));
  $("createForm").addEventListener("submit",createRoom);
  $("leaveRoomBtn").addEventListener("click",()=>{currentRoom=null;ready=true;enterLobby();});
