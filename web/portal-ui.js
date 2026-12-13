@@ -37,7 +37,7 @@
   login:{background:["LoginStage__CAStage"],panel:["LoginStage__LO_LogTable00","LoginStage__LO_LogTable01"],buttons:["LoginStage__LO_BtLogOk","LoginStage__LO_Bt1P","LoginStage__LO_BtLogExit"]},
   lobby:{background:["Lobby__CAStageRenew","Lobby__CAStage","SelectServerStage__CAStage"],panel:["Lobby__LB_Img","Lobby__Dlg_Creat"],buttons:["Lobby__LB_Bt_T_CreateRenew","Lobby__LB_Bt_T_WaitRoomRenew","Lobby__LB_Bt_T_QuickJoinRenew"]},
   create:{background:["Lobby__CAStageRenew","Lobby__CAStage"],panel:["Lobby__Dlg_Creat","Lobby__Dlg_LB-NMCreate"],buttons:["Lobby__LB_Bt_T_CreateRenew"]},
-  room:{background:["Prepare__Dlg_PRE-RoominfoRenew","Prepare__Dlg_PRE-NMRoominfo","Lobby__CAStageRenew"],panel:["Prepare__Dlg_PRE-RoominfoRenew","Prepare__Dlg_PRE-NMRoominfo"],buttons:["Prepare__PRE_Bt_Roominfo","Prepare__PRE_Bt_Selectmap"]}
+  room:{background:["Lobby__CAStageRenew","Lobby__CAStage","SelectServerStage__CAStage"],panel:["Prepare__Dlg_PRE-RoominfoRenew","Prepare__Dlg_PRE-NMRoominfo"],buttons:["Prepare__PRE_Bt_Roominfo","Prepare__PRE_Bt_Selectmap"]}
  };
  const screenIds={login:"loginScreen",lobby:"lobbyScreen",create:"createScreen",room:"roomScreen"};
  function apply(screen){
