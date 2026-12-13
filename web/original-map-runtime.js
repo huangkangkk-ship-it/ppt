@@ -52,15 +52,24 @@
       };
     });
 
+    const selectedActionCache = new Map();
     function selectAction(objectName, actionName) {
+      const cacheKey = objectName + "\\u0000" + String(actionName || "").toLowerCase();
+      if (selectedActionCache.has(cacheKey)) return selectedActionCache.get(cacheKey);
       const actions = objects[objectName]?.actions;
-      if (!actions) return null;
-      const requested = Object.keys(actions).find(name => name.toLowerCase() === String(actionName || "").toLowerCase());
+      if (!actions) {
+        selectedActionCache.set(cacheKey, null);
+        return null;
+      }
+      const actionNames = Object.keys(actions);
+      const requested = actionNames.find(name => name.toLowerCase() === String(actionName || "").toLowerCase());
       const preferred = ["default", "idle", "stand", "normal", "wait"];
-      const fallbackName = preferred.map(key => Object.keys(actions).find(name => name.toLowerCase() === key)).find(Boolean) ||
-        Object.keys(actions).find(name => !/broken|destroy|break|shaken|push|move/i.test(name)) ||
-        Object.keys(actions)[0];
-      return actions[requested || fallbackName] || null;
+      const fallbackName = preferred.map(key => actionNames.find(name => name.toLowerCase() === key)).find(Boolean) ||
+        actionNames.find(name => !/broken|destroy|break|shaken|push|move/i.test(name)) ||
+        actionNames[0];
+      const selected = actions[requested || fallbackName] || null;
+      selectedActionCache.set(cacheKey, selected);
+      return selected;
     }
 
     function actionDuration(objectName, actionName) {
