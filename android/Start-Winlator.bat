@@ -37,13 +37,7 @@ if not exist "%CLIENT%" (
   goto FAIL
 )
 
-call :CHECK_CLIENT_DLL binkw32.dll || goto FAIL
-call :CHECK_CLIENT_DLL nmco3.dll || goto FAIL
-call :CHECK_CLIENT_DLL DWK.dll || goto FAIL
-call :CHECK_CLIENT_DLL Mss32.dll || goto FAIL
-call :CHECK_CLIENT_DLL ijl15.dll || goto FAIL
-call :CHECK_CLIENT_DLL D3D9.dll || goto FAIL
-call :CHECK_CLIENT_DLL d3dx9_30.dll || goto FAIL
+for %%F in (binkw32.dll dbghelp.dll D3D9.dll DTM.dll DWK.dll ijl15.dll Mss32.dll NDA.dll nmco3.dll nmcogame.dll nmconew.dll d3dx9_30.dll) do call :CHECK_CLIENT_DLL %%F || goto FAIL
 
 echo [1/4] Checking bundled Windows Java runtime...
 "%JAVA%" -version
