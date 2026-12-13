@@ -36,6 +36,8 @@ if (mapHeader.getInt32(12, true) !== mapLayout.width || mapHeader.getInt32(16, t
   throw new Error("Village00 source header and decoded map dimensions disagree");
 const mapKinds = mapLayout.cells.reduce((acc, cell) => (acc[cell.kind] = (acc[cell.kind] || 0) + 1, acc), {});
 if (mapKinds.WALL !== 93 || mapKinds.BOX !== 70 || mapKinds.EMPTY !== 32) throw new Error("Village00 original cell layout count mismatch");
+if (!mapLayout.itemTable || mapLayout.itemTable.itemSpawnProb !== 100 || mapLayout.itemTable.weightOverrides.length !== 6 || mapLayout.itemTable.fixedItems.length !== 0)
+  throw new Error("Village00 original item spawn table mismatch");
 for (const cell of mapLayout.cells) {
   if (cell.groundKey && !mapBundle.tiles[cell.groundKey]) throw new Error(`Village00 ground sprite missing: ${cell.groundKey}`);
   if (cell.blockKey && !mapBundle.tiles[cell.blockKey]) throw new Error(`Village00 block sprite missing: ${cell.blockKey}`);
