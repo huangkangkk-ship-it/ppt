@@ -45,7 +45,7 @@
 
 ## 当前限制
 
-这仍是第一版玩法原型，不是完整原版泡泡堂复刻。当前内置 C00-C03 四套原版角色的选定动作、Tile00 原版地面/道路/房屋/树木/箱子/喷泉/风车/草丛图层、Fire/Roller/Bomb 原版道具图标，以及 Bubble00 原版泡泡与爆炸动画。新增全量地图目录解析：已从原版资源子模块读取并解码 746 张 `.bin` 地图模板，保留每格原始 ObjectTable 名称、ID、TileInfo 地形类型、出生点与原文件 SHA-256，并在网页启动前加载目录；另按地图实际引用对象批量提取各主题原始 Sprite v2 图块文件，保留原始字节和 SHA-256。当前真正接入绘制与可玩流程的仍只有 Village00；地图主题素材构建器已通过原始 ObjectTable 的动作资源引用，提取出 1,754 个原始 Sprite v2 资源文件（原始字节合计约 49.2 MB）；目前仅剩 4 个 ObjectTable 动作资源引用未能对应到可用 Sprite v2 文件。所有已提取文件保留原始字节和 SHA-256，没有重绘、调色或修改。`original-map-runtime.js` 已建立按地图解析 ObjectTable 动作并按需解码对应 Sprite v2 图层、按原始 delayTicks 取动画帧的通用运行时接口；目前尚未把该接口全面接入游戏地图绘制与地图选择。完整地图渲染、其他地图的对象动作播放、地图选择和对应玩法规则尚未全部接入。其他加权道具类型（如鞋、拳击、载具和金币）的图像与效果、音效、菜单、联网对战和完整 AI 战术仍未移植。
+这仍是第一版玩法原型，不是完整原版泡泡堂复刻。当前内置 C00-C03 四套原版角色的选定动作、Tile00 原版地面/道路/房屋/树木/箱子/喷泉/风车/草丛图层、Fire/Roller/Bomb 原版道具图标，以及 Bubble00 原版泡泡与爆炸动画。新增全量地图目录解析：已从原版资源子模块读取并解码 746 张 `.bin` 地图模板，保留每格原始 ObjectTable 名称、ID、TileInfo 地形类型、出生点与原文件 SHA-256，并在网页启动前加载目录；另按地图实际引用对象批量提取各主题原始 Sprite v2 图块文件，保留原始字节和 SHA-256。当前真正接入绘制与可玩流程的仍只有 Village00；地图主题素材构建器已通过原始 ObjectTable 的动作资源引用，提取出 1,756 个原始 Sprite v2 资源文件（原始字节合计约 49.36 MB）；当前 1,763 个地图对象均已建立动作表关联，缺失资源引用为 0。所有已提取文件保留原始字节和 SHA-256，没有重绘、调色或修改。`original-map-runtime.js` 已建立按地图解析 ObjectTable 动作并按需解码对应 Sprite v2 图层、按原始 delayTicks 取动画帧的通用运行时接口；目前已接入 Village00 的地面和障碍物绘制，优先使用对应原始 ObjectTable 对象动作帧。其余地图模板和主题素材已完成目录与资源提取，但其他地图的尺寸适配、出生点、完整渲染、地图选择和对应玩法规则尚未全部接入。其他加权道具类型（如鞋、拳击、载具和金币）的图像与效果、音效、菜单、联网对战和完整 AI 战术仍未移植。
 
 ## 自动验证
 
@@ -85,5 +85,7 @@ The arena uses original Tile00 `Grass00/Grass01`, `Road00/Road01/Road02`, `BoxGr
 python3 tools/build_original_character_bundles.py --resource resource --output web/original-characters.js --characters C01 C02 C03
 python3 tools/build_original_map_tiles.py --resource resource --output web/original-map-tiles.js
 python3 tools/build_original_map_layout.py --resource resource --map-name Village00 --output web/original-map-layout.js
+python3 tools/build_original_map_catalog.py --resource resource --output web/original-map-catalog.js
+python3 tools/build_original_map_theme_assets.py --resource resource --output web/original-map-theme-assets.js
 python3 tools/build_original_item_sprites.py --resource resource --output web/original-items.js
 ```
