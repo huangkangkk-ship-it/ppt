@@ -27,6 +27,7 @@ def main() -> int:
                     if name.startswith("Tile") and "/" in name:
                         referenced.add(name)
     sprites, missing = {}, []
+    total_original_bytes = 0
     for name in sorted(referenced):
         object_group, leaf = name.split("/", 1)
         theme = object_group.split("_", 1)[0]
@@ -50,16 +51,17 @@ def main() -> int:
         if version != 2 or frame_count < 1 or atlas_count < 1:
             missing.append({"object": name, "resource": rel, "reason": "unsupported sprite header"})
             continue
+        total_original_bytes += len(raw)
         sprites[name] = {"static": base64.b64encode(raw).decode("ascii"), "adjust": None, "source": f"fx/{rel}", "sha256": digest, "frameCount": frame_count}
     bundle = {
         "schema": "ppt/original-map-theme-assets@1", "source": "krrr/BnbEmuResource",
         "referencedObjectCount": len(referenced), "spriteCount": len(sprites),
-        "missingCount": len(missing), "sprites": sprites, "missing": missing,
+        "missingCount": len(missing), "totalOriginalBytes": total_original_bytes, "sprites": sprites, "missing": missing,
         "original_assets_untouched": True,
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text("/* Lossless Sprite v2 layers referenced by original map templates. */\nwindow.PPT_ORIGINAL_MAP_THEME_ASSETS = " + json.dumps(bundle, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
-    print(json.dumps({"referenced_objects": len(referenced), "sprite_count": len(sprites), "missing_count": len(missing), "missing_sample": missing[:30], "original_assets_untouched": True}, ensure_ascii=False, indent=2))
+    print(json.dumps({"referenced_objects": len(referenced), "sprite_count": len(sprites), "missing_count": len(missing), "total_original_bytes": total_original_bytes, "missing_sample": missing[:30], "original_assets_untouched": True}, ensure_ascii=False, indent=2))
     return 0
 
 if __name__ == "__main__":
