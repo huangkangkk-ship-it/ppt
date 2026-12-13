@@ -17,7 +17,7 @@
 - 原版游戏客户端 `client/CA.exe` 是 32 位 Windows x86。
 - 整合包自带 `runtime/bin/java.exe` 是 64 位 Windows x64。
 - 因此 ARM64 安卓设备需要 Winlator 同时具备运行 x64 Java 与 32 位 x86 Windows 程序的兼容能力。若 Java 版本检查失败，优先检查容器的 Box64 与 x86/WoW64 兼容配置。
-- 启动器先检查文件，再启动本地服务端；只有 TCP 3838 和 47611 都监听后才启动游戏客户端。服务端日志位于游戏根目录的 `logs/winlator-server.log`。
+- 启动器先检查文件和客户端 DLL，再启动本地服务端；只有 TCP 3838、4848、4849、47611 全部监听后才启动游戏客户端。云端 Windows 测试还会核对 UDP 3839、4849、4151–4160。服务端日志位于游戏根目录的 `logs/winlator-server.log`。
 - 端口监听成功不等于游戏窗口一定能显示。图形 API、DirectX 转译、分辨率、音频和输入映射仍需实机调试。
 
 ## 本机服务器地址已核实
