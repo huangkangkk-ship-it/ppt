@@ -72,6 +72,12 @@ if "%READY%"=="1" (
   if errorlevel 2 exit /b 2
 )
 
+if /I "%~1"=="/serveronly" (
+  echo [OK] Server-only mode requested. Server is running; client launch skipped.
+  endlocal
+  exit /b 0
+)
+
 echo.
 echo [4/4] Starting original 32-bit Windows game client...
 start "PopTag Client" /D "%ROOT%client" "%CLIENT%"
