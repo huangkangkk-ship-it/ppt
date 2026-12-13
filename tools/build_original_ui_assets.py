@@ -20,7 +20,7 @@ def main():
         path=archive/rel
         raw=path.read_bytes()
         if len(raw)<16:
-            skipped.append(rel);continue
+            skipped.append({"path":rel,"prefixHex":raw[:24].hex()});continue
         frame_count,version,atlas_count=struct.unpack_from("<3I",raw,0)
         if version!=2 or frame_count<1 or atlas_count<1:
             skipped.append(rel);continue
