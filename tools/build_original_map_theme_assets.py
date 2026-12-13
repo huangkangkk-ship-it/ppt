@@ -28,7 +28,8 @@ def main() -> int:
                         referenced.add(name)
     sprites, missing = {}, []
     for name in sorted(referenced):
-        theme, leaf = name.split("/", 1)
+        object_group, leaf = name.split("/", 1)
+        theme = object_group.split("_", 1)[0]
         if "/" in leaf or not re.fullmatch(r"[A-Za-z0-9_ -]+", leaf):
             missing.append({"object": name, "reason": "unsupported resource path"})
             continue
