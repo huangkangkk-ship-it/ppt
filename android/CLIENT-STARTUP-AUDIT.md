@@ -18,9 +18,13 @@
 4. 服务端启动后才运行 `client/CA.exe`。
 5. `Stop.ps1` 同样依赖 `Get-CimInstance` 和 `Stop-Process`。
 
-## 原版启动链的 Windows 验证
+## Windows 启动链验证
 
-GitHub Actions 在 Windows Server 2025 上下载并校验原版整合包，执行原版 `Start.ps1 -ServerOnly`，成功监听本地端口 3838 和 47611，随后调用 `Stop.ps1` 关闭服务端。这证明整合包的服务端启动链在原生 Windows 环境可正常工作；它不代表客户端 GUI 已被自动测试，也不代表 Winlator 兼容。
+GitHub Actions 在 Windows Server 2025 上下载并校验原版整合包，执行原版 `Start.ps1 -ServerOnly`，成功监听本地端口 3838 和 47611，随后调用 `Stop.ps1` 关闭服务端。
+
+后续又把本仓库的 `Start-Winlator.bat` 复制到同一整合包根目录，以 `/serveronly` 模式启动。CI 成功执行了批处理入口，并确认服务端打开 TCP 3838 与 47611 两个端口。另有独立静态检查验证了文件路径、端口轮询和缺少 Java 时的失败提示。
+
+这证明 BAT 的服务端启动路径在原生 Windows 环境可以工作；它不代表 Winlator 的 Wine 兼容层已通过测试，也不代表客户端 GUI 已显示或能够登录。
 
 ## 对 Winlator 的意义
 
