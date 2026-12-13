@@ -40,7 +40,7 @@ def main():
         if entry.get("sha256") and digest!=entry["sha256"]:
             raise SystemExit("Original SHA-256 mismatch: "+rel)
         key=rel[:-4].replace("/","__")
-        if raw.startswith(b"\\xff\\xd8\\xff"):
+        if raw.startswith(b"\xff\xd8\xff"):
             assets[key]={
                 "name":rel[:-4],"format":"jpeg",
                 "imageData":"data:image/jpeg;base64,"+base64.b64encode(raw).decode("ascii"),
