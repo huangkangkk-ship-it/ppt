@@ -42,6 +42,19 @@ jobs:
           assert any(x.get("container", {}).get("signature") == "PACK0001" for x in report["samples"])
           print("Original asset integrity and PACK0001 block checks passed")
           PY
+      - name: Index original character and effect animation tables
+        run: |
+          python3 tools/index_original_sprite_tables.py --resource resource --output build/original-assets/object-table-index.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("build/original-assets/object-table-index.json").read_text())
+          assert report["original_assets_untouched"] is True
+          assert set(report["tables"]) == {"CharTE", "EmoTE", "fx"}
+          assert all(x["object_count"] > 0 and x["action_count"] > 0 for x in report["tables"].values())
+          assert all(x["frame_count"] > 0 for x in report["tables"].values())
+          print("Original ObjectTable animation references indexed")
+          PY
       - name: Check embedded JavaScript syntax
         run: |
           python3 - <<'PY'
@@ -70,6 +83,14 @@ jobs:
         with:
           name: PPT-Web-Offline
           path: PPT-Web-Offline.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload original object-table animation index
+        uses: actions/upload-artifact@v4
+        with:
+          name: PPT-Original-Animation-Index
+          path: build/original-assets/object-table-index.json
           if-no-files-found: error
           retention-days: 30
 
