@@ -72,6 +72,45 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  winlator-launcher-static-check:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout migration workspace
+        uses: actions/checkout@v4
+
+      - name: Validate Winlator batch launcher and its failure path
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $launcher = Join-Path $env:GITHUB_WORKSPACE "android/Start-Winlator.bat"
+          if (-not (Test-Path $launcher)) { throw "Winlator launcher missing: $launcher" }
+          $source = Get-Content -LiteralPath $launcher -Raw
+          $required = @(
+            'runtime\\bin\\java.exe',
+            'server\\classes\\bnbemu\\MainKt.class',
+            'client\\CA.exe',
+            ':CHECK_SERVER_PORTS',
+            ':PORTS_NOT_READY',
+            ':FAIL',
+            ':3838 .*LISTENING',
+            ':47611 .*LISTENING',
+            'java.exe',
+            'bnbemu.MainKt'
+          )
+          foreach ($token in $required) {
+            if (-not $source.Contains($token)) { throw "Launcher is missing required contract token: $token" }
+          }
+          if ($source -match '(?i)powershell(\.exe)?') { throw "Launcher must not depend on PowerShell inside Winlator." }
+
+          $output = & cmd.exe /d /c ('call "' + $launcher + '" < NUL') 2>&1
+          $exitCode = $LASTEXITCODE
+          $output | ForEach-Object { Write-Host $_ }
+          if ($exitCode -ne 1) { throw "Expected clean preflight exit code 1 when package files are absent, got $exitCode." }
+          if (($output -join "`n") -notmatch 'Bundled Java runtime not found') {
+            throw "Launcher did not reach the expected missing-runtime diagnostic."
+          }
+          Write-Host "Winlator launcher static contract and cmd.exe preflight failure path passed."
+
   windows-server-smoke-test:
     runs-on: windows-latest
     steps:
