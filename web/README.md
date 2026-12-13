@@ -44,3 +44,11 @@ GitHub Actions 会：
 - 检查 HTML / JavaScript 语法并打包离线游戏。
 
 在 Android 手机或投影仪浏览器上仍需实际启动验证帧率、触控和显示比例。
+
+
+### 原版泡泡与爆炸素材
+
+- `fx/Bomb/Bubble00.bin` 已按原始字节 Base64 封装，SHA-256 与上游资源仓库一致。
+- 通过 `fx/ObjectTable/ObjectTable.bin` 解析 `Bomb/Bubble` 的 `00 Lock` 与 `02 ExpKill` 动作，逐帧使用原始 frameIndex / delayTicks；`0xFFFFFFFF` 末帧延时按静止帧处理。
+- 游戏放置泡泡和爆炸时优先绘制原版 Sprite v2 图像；只有解码失败时才回退到程序绘制图形。
+- 泡泡素材作为独立 effects 资源解码，避免角色队伍调色管线重复解码。
