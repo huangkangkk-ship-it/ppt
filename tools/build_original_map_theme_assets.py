@@ -18,6 +18,7 @@ def main() -> int:
     tile_info = read_tile_info(tile_raw)
     manifest = json.loads((fx / "_idd_manifest.json").read_text(encoding="utf-8"))
     entries = {e["file"].replace("\\\\", "/").casefold(): e for e in manifest["entries"]}
+    by_original_name = {e["name"]: e for e in manifest["entries"] if e.get("name")}
     def norm(value: str) -> str:
         return re.sub(r"[^a-z0-9]", "", value.casefold())
     by_theme_and_stem = {}
@@ -40,10 +41,14 @@ def main() -> int:
     total_original_bytes = 0
     def load_resource(resource_name: str):
         nonlocal total_original_bytes
+        original_name = resource_name.replace("\\\\", "/")
+        named_entry = by_original_name.get(original_name)
         resource_name = resource_name.strip().replace("\\\\", "/")
         rel = resource_name if resource_name.casefold().endswith(".bin") else resource_name + ".bin"
         rel = rel.replace("\\\\", "/")
-        meta = entries.get(rel.casefold())
+        meta = named_entry or entries.get(rel.casefold())
+        if meta is not None:
+            rel = meta["file"].replace("\\\\", "/")
         if meta is None and "/" in rel:
             folder, filename = rel.rsplit("/", 1)
             rel = by_theme_and_stem.get((folder.casefold(), norm(Path(filename).stem)), rel)
