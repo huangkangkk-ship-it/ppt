@@ -39,13 +39,14 @@ button:active{filter:brightness(1.25);transform:translateY(1px)}
 <script src="original-map-tiles.js"></script>
 <script src="original-map-layout.js"></script>
 <script src="original-items.js"></script>
+<script src="item-rules.js"></script>
 <script>
 "use strict";
 (()=>{
 const canvas=document.getElementById("game"),ctx=canvas.getContext("2d"),overlay=document.getElementById("overlay"),hud=document.getElementById("hud");
 const W=15,H=13,T=40,OX=0,OY=0;
 const COLORS={blue:"#4ca9ff",red:"#ff626d"};
-let map=[],mapGroundKeys=[],mapBlockKeys=[],mapDurability=[],players=[],bombs=[],flames=[],items=[],boxBreaks=[],decorations=[],running=false,paused=false,last=0,round=1,frame=0,winner="",keys={},touchDirs=new Set(),message="",messageUntil=0;
+let map=[],mapGroundKeys=[],mapBlockKeys=[],mapDurability=[],hiddenItems=[],initialGroundItems=[],players=[],bombs=[],flames=[],items=[],boxBreaks=[],decorations=[],running=false,paused=false,last=0,round=1,frame=0,winner="",keys={},touchDirs=new Set(),message="",messageUntil=0;
 let originalSpriteSets=null,originalCharacterSets={},originalSpriteError="",originalFxSprite=null,originalTileSet={},originalItemSet={};
 try{if(window.PPTSpriteV2&&window.PPT_ORIGINAL_SPRITES){const baseCharacterAnimations=window.PPTSpriteV2.buildAnimations(window.PPT_ORIGINAL_SPRITES,"red",1);originalSpriteSets={blue:baseCharacterAnimations,red:baseCharacterAnimations};}}catch(e){originalSpriteError=String(e&&e.message||e);console.warn("Original sprite decode failed:",e);}try{if(window.PPTSpriteV2&&window.PPT_ORIGINAL_CHARACTERS){for(const [id,bundle] of Object.entries(window.PPT_ORIGINAL_CHARACTERS)){const characterAnimations=window.PPTSpriteV2.buildAnimations(bundle,"red",1);originalCharacterSets[id]={blue:characterAnimations,red:characterAnimations};}}}catch(e){originalSpriteError=originalSpriteError||String(e&&e.message||e);console.warn("Additional original character decode failed:",e);}try{if(window.PPTSpriteV2&&window.PPT_ORIGINAL_SPRITES?.effects?.bubble){originalFxSprite=window.PPTSpriteV2.buildAnimations({sprites:{bubble:window.PPT_ORIGINAL_SPRITES.effects.bubble}},"red",1).bubble;}}catch(e){originalSpriteError=originalSpriteError||String(e&&e.message||e);console.warn("Original effect decode failed:",e);}try{if(window.PPTSpriteV2&&window.PPT_ORIGINAL_MAP_TILES){for(const [key,entry] of Object.entries(window.PPT_ORIGINAL_MAP_TILES.tiles)){originalTileSet[key]=window.PPTSpriteV2.buildAnimations({sprites:{tile:entry}},"red",1).tile;}}}catch(e){originalSpriteError=originalSpriteError||String(e&&e.message||e);console.warn("Original Tile00 map tile decode failed:",e);}try{if(window.PPTSpriteV2&&window.PPT_ORIGINAL_ITEMS){for(const [key,entry] of Object.entries(window.PPT_ORIGINAL_ITEMS.sprites)){originalItemSet[key]=window.PPTSpriteV2.buildAnimations({sprites:{item:entry}},"red",1).item;}}}catch(e){originalSpriteError=originalSpriteError||String(e&&e.message||e);console.warn("Original pickup sprite decode failed:",e);}
 const assetStatus=document.getElementById("assetStatus");if(originalSpriteSets&&originalSpriteSets.blue&&originalSpriteSets.blue.walkDown){const loadedCharacterIds=["C00",...Object.keys(originalCharacterSets)].sort();assetStatus.textContent="原版素材已加载"+(window.PPT_ORIGINAL_MAP_LAYOUT?" · Village00":"");assetStatus.title=loadedCharacterIds.map(id=>id+" 原始角色图层已解码").join("；")+(originalTileSet.grass?"；Tile00 原版地面、道路、树木、房屋、箱子、喷泉、风车和草丛图层已解码":"")+(window.PPT_ORIGINAL_MAP_LAYOUT?"；Village00 15×13 地图、4 个出生点和原始障碍布局已加载":"")+(originalItemSet.power?"；MaxPower、Skate、Bomb 原版道具图层已解码":"");}else{assetStatus.textContent="原版角色素材：未加载";assetStatus.classList.add("failed");assetStatus.title=originalSpriteError||"未找到原始角色资源";}
@@ -68,6 +69,9 @@ function makeMap(){
    map[cell.row][cell.col]=cell.kind==="WALL"||cell.kind==="BARBED_WIRE"?1:(cell.kind==="BOX"||cell.kind==="MOVABLE_BOX"?2:0);
   }
   decorations=[];
+  const itemPlan=window.PPTOriginalItemRules?.precompute(layout,window.PPT_ORIGINAL_ITEMS?.itemRules,Math.floor(Math.random()*0x7fffffff));
+  hiddenItems=itemPlan?.cellHiddenItems||new Array(W*H).fill(null);
+  initialGroundItems=itemPlan?.initialGroundItems||[];
   return;
  }
  map=Array.from({length:H},(_,y)=>Array.from({length:W},(_,x)=>{
@@ -89,8 +93,9 @@ function spawn(){
   player(points[0].col,points[0].row,"blue",true,"C00"),player(points[1].col,points[1].row,"red",false,"C01"),
   player(points[2].col,points[2].row,"blue",false,"C02"),player(points[3].col,points[3].row,"red",false,"C03")
  ];
- bombs=[];flames=[];items=[];boxBreaks=[];round++;winner="";say("Village00 原版地图开战！保护队友，击败红队。");
+ bombs=[];flames=[];items=[];boxBreaks=[];initialGroundItems.forEach(entry=>{const type=gameItemType(entry.itemType);if(type)items.push({x:entry.col,y:entry.row,type});});round++;winner="";say("Village00 原版地图开战！保护队友，击败红队。");
 }
+function gameItemType(itemType){return itemType===0?"extra":itemType===1?"power":itemType===2?"speed":null;}
 function player(x,y,team,human=false,character="C00"){let p=center(x,y);return {x:p.x,y:p.y,team,human,character:originalCharacterSets[character]?character:"C00",alive:true,speed:human?2.8:2.1,bombMax:1,bombCount:0,power:2,shield:0,moveTimer:0,aiTimer:0,target:null,face:"down",moving:false,spriteStartedAt:performance.now(),blinkAt:performance.now()+2200+Math.random()*2600,blinkStartedAt:0,deadAt:0,celebrate:false,invuln:1000};}
 function walkable(x,y,who){
  if(!inside(x,y)||map[y][x]!==0)return false;
@@ -114,7 +119,7 @@ function placeBomb(p){
 }
 function explode(b){
  const dirs4=[[1,0],[-1,0],[0,1],[0,-1]],tiles=[[b.x,b.y]];
- for(const [dx,dy] of dirs4)for(let i=1;i<=b.power;i++){let x=b.x+dx*i,y=b.y+dy*i;if(!inside(x,y)||map[y][x]===1)break;tiles.push([x,y]);if(map[y][x]===2){const tileKey=mapBlockKeys[y]?.[x]||"boxRed",stateKey=tileKey+"Broken";if((mapDurability[y]?.[x]||1)>1){mapDurability[y][x]--;break;}map[y][x]=0;mapBlockKeys[y][x]=null;mapDurability[y][x]=0;boxBreaks.push({x,y,age:0,tileKey,stateKey});if(Math.random()<.28)items.push({x,y,type:["power","speed","extra"][Math.floor(Math.random()*3)]});break;}}
+ for(const [dx,dy] of dirs4)for(let i=1;i<=b.power;i++){let x=b.x+dx*i,y=b.y+dy*i;if(!inside(x,y)||map[y][x]===1)break;tiles.push([x,y]);if(map[y][x]===2){const tileKey=mapBlockKeys[y]?.[x]||"boxRed",stateKey=tileKey+"Broken";if((mapDurability[y]?.[x]||1)>1){mapDurability[y][x]--;break;}map[y][x]=0;mapBlockKeys[y][x]=null;mapDurability[y][x]=0;boxBreaks.push({x,y,age:0,tileKey,stateKey});const hidden=hiddenItems[y*W+x];if(hidden){const itemType=gameItemType(hidden.itemType);if(itemType)items.push({x,y,type:itemType});}hiddenItems[y*W+x]=null;break;}}
  const now=performance.now();tiles.forEach(([x,y])=>flames.push({x,y,life:650,max:650}));
  bombs.forEach(other=>{if(other!==b&&tiles.some(([x,y])=>x===other.x&&y===other.y))other.fuse=0;});
  players.forEach(p=>{if(!p.alive||p.shield>0)return;let c=cell(p.x,p.y);if(tiles.some(([x,y])=>x===c.x&&y===c.y)&&p.invuln<=0){p.alive=false;p.deadAt=now;p.spriteStartedAt=now;p.moving=false;}});
