@@ -98,7 +98,7 @@ function makeMap(){
    mapGroundKeys[cell.row][cell.col]=cell.groundKey;
    mapBlockKeys[cell.row][cell.col]=cell.blockKey;
    mapDurability[cell.row][cell.col]=cell.durability||0;
-   map[cell.row][cell.col]=cell.kind==="WALL"||cell.kind==="BARBED_WIRE"?1:(cell.kind==="BOX"||cell.kind==="MOVABLE_BOX"?2:0);
+   map[cell.row][cell.col]=cell.kind==="WALL"?1:(cell.kind==="BARBED_WIRE"?3:(cell.kind==="BOX"||cell.kind==="MOVABLE_BOX"?2:0));
   }
   decorations=[];
   const itemPlan=window.PPTOriginalItemRules?.precompute(layout,window.PPT_ORIGINAL_ITEMS?.itemRules,Math.floor(Math.random()*0x7fffffff));
