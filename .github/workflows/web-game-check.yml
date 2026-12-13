@@ -135,6 +135,7 @@ jobs:
           assert 'id="game"' in html and 'id="startBtn"' in html
           assert 'data-dir="up"' in html and 'id="bombBtn"' in html
           assert 'p.blinkStartedAt' in html and 'key="blink"' in html
+          assert 'idleBundle.states.blink' in html, "Each original character must use its own ObjectTable blink timing"
           bundle_text = Path("web/original-sprites.js").read_text()
           assert "window.PPT_ORIGINAL_SPRITES = " in bundle_text
           bundle_json = bundle_text.split("window.PPT_ORIGINAL_SPRITES = ", 1)[1].strip().rstrip(";")
