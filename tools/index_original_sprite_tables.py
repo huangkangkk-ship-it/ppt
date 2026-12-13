@@ -101,7 +101,7 @@ def main() -> int:
         "tables": {},
     }
 
-    layer_pattern = re.compile(r"^(.*?)(?:_[A-Za-z0-9]*Layer(?:Static|Adjust))$", re.IGNORECASE)
+    layer_pattern = re.compile(r"^(.*?)(?:_?[A-Za-z0-9]*Layer(?:Static|Adjust))$", re.IGNORECASE)
     for archive, rel in TABLES.items():
         path = root / rel
         data = path.read_bytes()
