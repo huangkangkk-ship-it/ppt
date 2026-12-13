@@ -13,8 +13,10 @@ for (const id of ["C01", "C02", "C03"]) {
   for (const [name, entry] of Object.entries(extra.sprites)) {
     const staticBytes = PPTSpriteV2.fromBase64(entry.static);
     const adjustBytes = entry.adjust ? PPTSpriteV2.fromBase64(entry.adjust) : null;
+    const staticCount = PPTSpriteV2.parseSpriteV2(staticBytes).frameCount;
+    const adjustCount = adjustBytes ? PPTSpriteV2.parseSpriteV2(adjustBytes).frameCount : 0;
     const decoded = PPTSpriteV2.compositeLayers(staticBytes, adjustBytes, "red");
-    if (!decoded.frameCount || decoded.frameCount !== PPTSpriteV2.parseSpriteV2(staticBytes).frameCount && !adjustBytes)
+    if (!decoded.frameCount || decoded.frameCount !== Math.max(staticCount, adjustCount))
       throw new Error(`${id}/${name}: invalid original Sprite v2 frame count`);
     for (const frame of decoded.frames) for (let p=3;p<frame.rgba.length;p+=4) if (frame.rgba[p]) decodedPixels++;
   }
