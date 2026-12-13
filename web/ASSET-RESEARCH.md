@@ -42,3 +42,27 @@ python3 tools/probe_original_assets.py --resource resource --output build/origin
 ```
 
 The script is read-only. The `web-game-check` GitHub Actions workflow runs it and uploads only the format/integrity report, not a second copy of the original art.
+
+## ObjectTable animation reference indexing
+
+The three original ObjectTable files have a common structure, confirmed by the upstream
+`tools/data/convert_cn_maps.py` parser:
+
+- a little-endian object count;
+- repeated object name + data offset entries;
+- `0xFFFFFFFF` offset marks a category node;
+- each non-category object contains actions;
+- each action contains an action name, resource name, frame count, and exactly
+  `frame_count * 8` bytes of frame records.
+
+The new `tools/index_original_sprite_tables.py` reads all three tables
+(`CharTE/ObjectTable/CharTEObjectTable.bin`,
+`EmoTE/ObjectTable/EmoTEObjectTable.bin`,
+`fx/ObjectTable/ObjectTable.bin`) and exports the action/resource/frame links.
+The 8-byte frame records are preserved as hex, not assigned guessed meanings.
+GitHub Actions uploads this index as `PPT-Original-Animation-Index`.
+
+This is a meaningful step toward the original animation pipeline, but it is not
+yet a decoded sprite renderer. The remaining work is to map frame records to
+resource frame payloads, decode the pixel format and offsets, and verify timing
+and layering against the original client before using them in the HTML game.
