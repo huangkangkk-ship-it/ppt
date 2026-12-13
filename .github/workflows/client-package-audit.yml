@@ -95,7 +95,8 @@ jobs:
             ':3838 .*LISTENING',
             ':47611 .*LISTENING',
             'java.exe',
-            'bnbemu.MainKt'
+            'bnbemu.MainKt',
+            '/serveronly'
           )
           foreach ($token in $required) {
             if (-not $source.Contains($token)) { throw "Launcher is missing required contract token: $token" }
@@ -133,19 +134,27 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "7-Zip extraction failed: $LASTEXITCODE" }
           "POPTAG_ROOT=$root" >> $env:GITHUB_ENV
 
-      - name: Start the bundled local server with the original PowerShell launcher
+      - name: Start the bundled server through the Winlator BAT in server-only mode
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $root = $env:POPTAG_ROOT
+          $launcher = Join-Path $root "Start-Winlator.bat"
+          Copy-Item (Join-Path $env:GITHUB_WORKSPACE "android/Start-Winlator.bat") $launcher
           Set-Location $root
-          & (Join-Path $root "Start.ps1") -ServerOnly
+          $output = & cmd.exe /d /c ('call "' + $launcher + '" /serveronly') 2>&1
+          $exitCode = $LASTEXITCODE
+          $output | ForEach-Object { Write-Host $_ }
+          if ($exitCode -ne 0) {
+            Get-Content (Join-Path $root "logs/winlator-server.log") -Tail 100 -ErrorAction SilentlyContinue
+            throw "Winlator BAT failed in native Windows server-only smoke test: exit $exitCode"
+          }
           $ports = @(Get-NetTCPConnection -State Listen -LocalPort 3838,47611 -ErrorAction SilentlyContinue | Select-Object -ExpandProperty LocalPort -Unique)
           if ((3838 -notin $ports) -or (47611 -notin $ports)) {
-            Get-Content (Join-Path $root "logs/server.err.log") -ErrorAction SilentlyContinue
-            throw "Bundled server did not open both expected ports."
+            Get-Content (Join-Path $root "logs/winlator-server.log") -Tail 100 -ErrorAction SilentlyContinue
+            throw "Winlator BAT did not start both expected server ports."
           }
-          Write-Host "Bundled server started and is listening on ports 3838 and 47611."
+          Write-Host "Winlator BAT successfully started the bundled server; both ports are listening."
           & (Join-Path $root "Stop.ps1")
 
       - name: Upload server startup logs on failure
