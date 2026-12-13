@@ -25,7 +25,7 @@
     const dims = [];
     for (let i = 0; i < atlasCount; i++) {
       const h = dv.getUint32(pos, true), w = dv.getUint32(pos + 4, true); pos += 8;
-      if (!w || !h || w * h > MAX_PIXELS) throw new Error("Sprite atlas dimensions out of bounds");
+      if (w * h > MAX_PIXELS) throw new Error("Sprite atlas dimensions out of bounds");
       dims.push({ width: w, height: h });
     }
     const frames = [];
