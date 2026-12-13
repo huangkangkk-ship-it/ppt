@@ -236,7 +236,7 @@
   function buildAnimations(bundle, colorName, scale) {
     const out = {};
     for (const [name, entry] of Object.entries(bundle.sprites)) {
-      const sprite = compositeLayers(fromBase64(entry.static), fromBase64(entry.adjust), colorName);
+      const sprite = compositeLayers(fromBase64(entry.static), entry.adjust ? fromBase64(entry.adjust) : null, colorName);
       out[name] = { ...sprite, canvases: makeCanvasFrames(sprite, scale || 1) };
     }
     return out;
