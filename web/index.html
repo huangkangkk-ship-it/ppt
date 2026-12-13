@@ -48,7 +48,7 @@ const W=15,H=13,T=40,OX=0,OY=0;
 const COLORS={blue:"#4ca9ff",red:"#ff626d"};
 let map=[],mapGroundKeys=[],mapBlockKeys=[],mapDurability=[],hiddenItems=[],initialGroundItems=[],players=[],bombs=[],flames=[],items=[],boxBreaks=[],decorations=[],running=false,paused=false,last=0,round=1,frame=0,winner="",keys={},touchDirs=new Set(),message="",messageUntil=0;
 let originalSpriteSets=null,originalCharacterSets={},originalSpriteError="",originalFxSprite=null,originalTileSet={},originalItemSet={};
-try{if(window.PPTSpriteV2&&window.PPT_ORIGINAL_SPRITES){const baseCharacterAnimations=window.PPTSpriteV2.buildAnimations(window.PPT_ORIGINAL_SPRITES,"red",1);originalSpriteSets={blue:baseCharacterAnimations,red:baseCharacterAnimations};}}catch(e){originalSpriteError=String(e&&e.message||e);console.warn("Original sprite decode failed:",e);}try{if(window.PPTSpriteV2&&window.PPT_ORIGINAL_CHARACTERS){for(const [id,bundle] of Object.entries(window.PPT_ORIGINAL_CHARACTERS)){const characterAnimations=window.PPTSpriteV2.buildAnimations(bundle,"red",1);originalCharacterSets[id]={blue:characterAnimations,red:characterAnimations};}}}catch(e){originalSpriteError=originalSpriteError||String(e&&e.message||e);console.warn("Additional original character decode failed:",e);}try{if(window.PPTSpriteV2&&window.PPT_ORIGINAL_SPRITES?.effects?.bubble){originalFxSprite=window.PPTSpriteV2.buildAnimations({sprites:{bubble:window.PPT_ORIGINAL_SPRITES.effects.bubble}},"red",1).bubble;}}catch(e){originalSpriteError=originalSpriteError||String(e&&e.message||e);console.warn("Original effect decode failed:",e);}try{if(window.PPTSpriteV2&&window.PPT_ORIGINAL_MAP_TILES){for(const [key,entry] of Object.entries(window.PPT_ORIGINAL_MAP_TILES.tiles)){originalTileSet[key]=window.PPTSpriteV2.buildAnimations({sprites:{tile:entry}},"red",1).tile;}}}catch(e){originalSpriteError=originalSpriteError||String(e&&e.message||e);console.warn("Original Tile00 map tile decode failed:",e);}try{if(window.PPTSpriteV2&&window.PPT_ORIGINAL_ITEMS){for(const [key,entry] of Object.entries(window.PPT_ORIGINAL_ITEMS.sprites)){originalItemSet[key]=window.PPTSpriteV2.buildAnimations({sprites:{item:entry}},"red",1).item;}}}catch(e){originalSpriteError=originalSpriteError||String(e&&e.message||e);console.warn("Original pickup sprite decode failed:",e);}
+try{if(window.PPTSpriteV2&&window.PPT_ORIGINAL_SPRITES){originalSpriteSets={blue:window.PPTSpriteV2.buildAnimations(window.PPT_ORIGINAL_SPRITES,"blue",1),red:window.PPTSpriteV2.buildAnimations(window.PPT_ORIGINAL_SPRITES,"red",1)};}}catch(e){originalSpriteError=String(e&&e.message||e);console.warn("Original sprite decode failed:",e);}try{if(window.PPTSpriteV2&&window.PPT_ORIGINAL_CHARACTERS){for(const [id,bundle] of Object.entries(window.PPT_ORIGINAL_CHARACTERS)){originalCharacterSets[id]={blue:window.PPTSpriteV2.buildAnimations(bundle,"blue",1),red:window.PPTSpriteV2.buildAnimations(bundle,"red",1)};}}}catch(e){originalSpriteError=originalSpriteError||String(e&&e.message||e);console.warn("Additional original character decode failed:",e);}try{if(window.PPTSpriteV2&&window.PPT_ORIGINAL_SPRITES?.effects?.bubble){originalFxSprite=window.PPTSpriteV2.buildAnimations({sprites:{bubble:window.PPT_ORIGINAL_SPRITES.effects.bubble}},"red",1).bubble;}}catch(e){originalSpriteError=originalSpriteError||String(e&&e.message||e);console.warn("Original effect decode failed:",e);}try{if(window.PPTSpriteV2&&window.PPT_ORIGINAL_MAP_TILES){for(const [key,entry] of Object.entries(window.PPT_ORIGINAL_MAP_TILES.tiles)){originalTileSet[key]=window.PPTSpriteV2.buildAnimations({sprites:{tile:entry}},"red",1).tile;}}}catch(e){originalSpriteError=originalSpriteError||String(e&&e.message||e);console.warn("Original Tile00 map tile decode failed:",e);}try{if(window.PPTSpriteV2&&window.PPT_ORIGINAL_ITEMS){for(const [key,entry] of Object.entries(window.PPT_ORIGINAL_ITEMS.sprites)){originalItemSet[key]=window.PPTSpriteV2.buildAnimations({sprites:{item:entry}},"red",1).item;}}}catch(e){originalSpriteError=originalSpriteError||String(e&&e.message||e);console.warn("Original pickup sprite decode failed:",e);}
 const assetStatus=document.getElementById("assetStatus");if(originalSpriteSets&&originalSpriteSets.blue&&originalSpriteSets.blue.walkDown){const loadedCharacterIds=["C00",...Object.keys(originalCharacterSets)].sort();assetStatus.textContent="原版素材已加载"+(window.PPT_ORIGINAL_MAP_LAYOUT?" · Village00":"");assetStatus.title=loadedCharacterIds.map(id=>id+" 原始角色图层已解码").join("；")+(originalTileSet.grass?"；Tile00 原版地面、道路、树木、房屋、箱子、喷泉、风车和草丛图层已解码":"")+(window.PPT_ORIGINAL_MAP_LAYOUT?"；Village00 15×13 地图、4 个出生点和原始障碍布局已加载":"")+(originalItemSet.power?"；Fire、Roller、Bomb 原版道具图层已解码":"")+(window.PPT_ORIGINAL_ITEMS?.itemRules?"；ItemAttr 143 项权重与原版随机池已加载":"");}else{assetStatus.textContent="原版角色素材：未加载";assetStatus.classList.add("failed");assetStatus.title=originalSpriteError||"未找到原始角色资源";}
 const dirs={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 const cell=(x,y)=>({x:Math.floor(x/T),y:Math.floor(y/T)});
@@ -99,7 +99,7 @@ function gameItemType(itemType){return itemType===0?"extra":itemType===1?"power"
 function player(x,y,team,human=false,character="C00"){let p=center(x,y);return {x:p.x,y:p.y,team,human,character:originalCharacterSets[character]?character:"C00",alive:true,speed:human?2.8:2.1,bombMax:1,bombCount:0,power:2,shield:0,moveTimer:0,aiTimer:0,target:null,face:"down",moving:false,spriteStartedAt:performance.now(),blinkAt:performance.now()+2200+Math.random()*2600,blinkStartedAt:0,deadAt:0,celebrate:false,invuln:1000};}
 function walkable(x,y,who){
  if(!inside(x,y)||map[y][x]!==0)return false;
- return !bombs.some(b=>b.x===x&&b.y===y&&!(b.owner===who&&b.age<180));
+ return !bombs.some(b=>b.x===x&&b.y===y&&!(b.owner===who&&b.ownerCanPass));
 }
 function tryMove(p,dx,dy,dt){
  if(!p.alive)return;
@@ -108,14 +108,15 @@ function tryMove(p,dx,dy,dt){
  if(!p.moving||p.face!==nextFace)p.spriteStartedAt=performance.now();p.face=nextFace;p.moving=true;
  let nx=p.x+dx*p.speed*dt/16.67,ny=p.y+dy*p.speed*dt/16.67;
  const r=17;
- const can=(x,y)=>{let pts=[[x-r,y-r],[x+r,y-r],[x-r,y+r],[x+r,y+r]];return pts.every(([a,b])=>walkable(Math.floor(a/T),Math.floor(b/T),p));};
+ const can=(x,y)=>{let pts=[[x-r,y-r],[x+r,y-r],[x-r,y+r],[x+r,y+r]];return pts.every(([a,b])=>walkable(Math.floor(a/T),Math.floor(b/T),p))&&players.every(q=>q===p||!q.alive||Math.hypot(x-q.x,y-q.y)>=25);};
  if(can(nx,p.y))p.x=nx;
  if(can(p.x,ny))p.y=ny;
+ const occupied=cell(p.x,p.y);bombs.forEach(b=>{if(b.owner===p&&b.ownerCanPass&&(occupied.x!==b.x||occupied.y!==b.y))b.ownerCanPass=false;});
 }
 function placeBomb(p){
  if(!running||paused||!p?.alive||p.bombCount>=p.bombMax)return;
  let c=cell(p.x,p.y);if(bombs.some(b=>b.x===c.x&&b.y===c.y))return;
- bombs.push({x:c.x,y:c.y,owner:p,age:0,fuse:2100,power:p.power,startedAt:performance.now()});p.bombCount++;
+ bombs.push({x:c.x,y:c.y,owner:p,ownerCanPass:true,age:0,fuse:2100,power:p.power,startedAt:performance.now()});p.bombCount++;
 }
 function explode(b){
  const dirs4=[[1,0],[-1,0],[0,1],[0,-1]],tiles=[[b.x,b.y]];
@@ -129,6 +130,8 @@ function update(dt){
  players.forEach(p=>{if(!p.alive)return;p.invuln=Math.max(0,p.invuln-dt);p.shield=Math.max(0,p.shield-dt);
  if(p.human){let dx=0,dy=0;if(keys.ArrowUp||keys.w||touchDirs.has("up"))dy--;if(keys.ArrowDown||keys.s||touchDirs.has("down"))dy++;if(keys.ArrowLeft||keys.a||touchDirs.has("left"))dx--;if(keys.ArrowRight||keys.d||touchDirs.has("right"))dx++;tryMove(p,dx,dy,dt);}
  else ai(p,dt);
+ const playerCell=cell(p.x,p.y);if(p.alive&&p.shield<=0&&p.invuln<=0&&flames.some(f=>f.x===playerCell.x&&f.y===playerCell.y)){p.alive=false;p.deadAt=performance.now();p.spriteStartedAt=p.deadAt;p.moving=false;}
+ if(!p.alive)return;
  let c=cell(p.x,p.y);let idx=items.findIndex(it=>it.x===c.x&&it.y===c.y);if(idx>=0){let it=items.splice(idx,1)[0];if(it.type==="power")p.power=Math.min(5,p.power+1);if(it.type==="speed")p.speed=Math.min(3.8,p.speed+.25);if(it.type==="extra")p.bombMax=Math.min(4,p.bombMax+1);}
  });
  bombs.forEach(b=>{b.age+=dt;b.fuse-=dt;});for(let i=bombs.length-1;i>=0;i--)if(bombs[i].fuse<=0){let b=bombs.splice(i,1)[0];b.owner.bombCount=Math.max(0,b.owner.bombCount-1);explode(b);}
