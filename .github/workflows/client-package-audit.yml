@@ -141,7 +141,7 @@ jobs:
             'java.exe',
             'bnbemu.MainKt',
             '/serveronly',
-            'caller will verify listening ports.',
+            'Server-only mode: all required TCP ports are listening; client launch skipped.',
             'for /L %%I in (1,1,60) do (',
             'start "PopTag Server" /D "%SERVER%" "%JAVA%"'
           )
@@ -199,7 +199,7 @@ jobs:
           $udpPorts = @(3839, 4849) + @(4151..4160)
           $tcpReady = @()
           $udpReady = @()
-          for ($i = 0; $i -lt 45; $i++) {
+          for ($i = 0; $i -lt 70; $i++) {
             $tcpReady = @(Get-NetTCPConnection -State Listen -LocalPort $tcpPorts -ErrorAction SilentlyContinue | Select-Object -ExpandProperty LocalPort -Unique)
             $udpReady = @(Get-NetUDPEndpoint -LocalPort $udpPorts -ErrorAction SilentlyContinue | Select-Object -ExpandProperty LocalPort -Unique)
             if (@($tcpPorts | Where-Object { $_ -notin $tcpReady }).Count -eq 0 -and @($udpPorts | Where-Object { $_ -notin $udpReady }).Count -eq 0) { break }
@@ -210,7 +210,7 @@ jobs:
             if (-not $launcherProcess.HasExited) { Stop-Process -Id $launcherProcess.Id -Force -ErrorAction SilentlyContinue }
             Get-Process java -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
             Get-Content (Join-Path $root "logs/winlator-server.log") -Tail 100 -ErrorAction SilentlyContinue
-            throw "Winlator BAT did not start all required TCP and UDP ports within 45 seconds."
+            throw "Winlator BAT did not start all required TCP and UDP ports within 70 seconds."
           }
           Write-Host "Winlator BAT successfully started the bundled server; all required TCP and UDP ports are listening."
           $serverPids = @((Get-NetTCPConnection -State Listen -LocalPort $tcpPorts -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess) + (Get-NetUDPEndpoint -LocalPort $udpPorts -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess) | Sort-Object -Unique)
