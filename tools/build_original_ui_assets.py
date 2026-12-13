@@ -17,6 +17,7 @@ EXTRA_FILES={
 REQUIRED=(
     "LoginStage/CAStage","LoginStage/LO_LogTable00","LoginStage/LO_BtLogOk",
     "Lobby/CAStageRenew","Lobby/LB_Img","Lobby/LB_Bt_T_CreateRenew",
+    "Lobby/LB_Bt_T_QuickJoinRenew","Lobby/LB_Bt_T_WaitRoomRenew",
     "Lobby/Dlg_Creat","Lobby/TextBox",
     "Prepare/CAStage","Prepare/Dlg_PRE-RoominfoRenew","Prepare/PRE_Bt_Roominfo",
     "Prepare/PRE_Bt_Ready","Prepare/PRE_Bt_Start","Prepare/PRE_Img",
