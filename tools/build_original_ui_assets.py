@@ -11,10 +11,13 @@ EXTRA_FILES={
     "Etc/BtCancel.bin","Etc/BtYes.bin","Etc/BtNo.bin",
 }
 REQUIRED=(
-    "LoginStage/LO_LogTable00","LoginStage/LO_BtLogOk",
-    "Lobby/LB_Img","Lobby/LB_Bt_T_CreateRenew",
-    "Lobby/TextBox","Prepare/Dlg_PRE-RoominfoRenew",
-    "Prepare/PRE_Bt_Roominfo",
+    "LoginStage/CAStage","LoginStage/LO_LogTable00","LoginStage/LO_BtLogOk",
+    "Lobby/CAStageRenew","Lobby/LB_Img","Lobby/LB_Bt_T_CreateRenew",
+    "Lobby/Dlg_Creat","Lobby/TextBox",
+    "Prepare/CAStage","Prepare/Dlg_PRE-RoominfoRenew",
+    "Prepare/PRE_Bt_Ready","Prepare/PRE_Bt_Start","Prepare/PRE_Img",
+    "GlobalUI/BtBack","GlobalUI/BtMenu","GlobalUI/MenuDlg_Back",
+    "Etc/TextBox",
 )
 def main():
     ap=argparse.ArgumentParser()
