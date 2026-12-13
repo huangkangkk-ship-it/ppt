@@ -37,6 +37,14 @@ if not exist "%CLIENT%" (
   goto FAIL
 )
 
+call :CHECK_CLIENT_DLL binkw32.dll || goto FAIL
+call :CHECK_CLIENT_DLL nmco3.dll || goto FAIL
+call :CHECK_CLIENT_DLL DWK.dll || goto FAIL
+call :CHECK_CLIENT_DLL Mss32.dll || goto FAIL
+call :CHECK_CLIENT_DLL ijl15.dll || goto FAIL
+call :CHECK_CLIENT_DLL D3D9.dll || goto FAIL
+call :CHECK_CLIENT_DLL d3dx9_30.dll || goto FAIL
+
 echo [1/4] Checking bundled Windows Java runtime...
 "%JAVA%" -version
 if errorlevel 1 (
@@ -113,3 +121,10 @@ if /I "%~1"=="/serveronly" exit /b 1
 pause
 endlocal
 exit /b 1
+
+:CHECK_CLIENT_DLL
+if not exist "%ROOT%client\%~1" (
+  echo [ERROR] Required client dependency is missing: "%ROOT%client\%~1"
+  exit /b 1
+)
+exit /b 0
