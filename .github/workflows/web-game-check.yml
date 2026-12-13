@@ -55,7 +55,13 @@ jobs:
           assert all(x["object_count"] > 0 and x["action_count"] > 0 for x in report["tables"].values())
           assert all(x["frame_count"] > 0 for x in report["tables"].values())
           assert report["tables"]["fx"]["resource_layer_reference_count"] > 0
-          print("Original ObjectTable actions linked to original layer resources")
+          catalog = report["tables"]["fx"]["character_animation_catalog"]
+          assert len(catalog) >= 10, f"Expected multiple original character objects, got {len(catalog)}"
+          for character_id in ("C00", "C01", "C02"):
+              objects = [x for x in catalog if x["object"].startswith(f"Character/{character_id}_")]
+              assert objects, f"Missing original ObjectTable entry for {character_id}"
+              assert any(a["frame_count"] > 0 and a["layers"] for x in objects for a in x["actions"]), f"No linked original animation layers for {character_id}"
+          print(f"Original character animation catalog verified: {len(catalog)} character variants")
           PY
       - name: Probe original animation frame records and linked layers
         run: |
