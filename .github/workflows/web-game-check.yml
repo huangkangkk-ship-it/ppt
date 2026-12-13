@@ -29,6 +29,16 @@ jobs:
           test -f resource/EmoTE/_idd_manifest.json
           test -f resource/fx/_idd_manifest.json
           echo "Original BnB resource archives and manifests are available"
+      - name: Package original BnB visual resources
+        run: |
+          mkdir -p build/original-resources
+          cd resource
+          zip -qr ../build/original-resources/PPT-Original-Character-Effects.zip \\
+            CharTE/CharDeco CharTE/AvatarDeco EmoTE/Character \\
+            fx/Character fx/Bomb fx/Map fx/Item \\
+            CharTE/_idd_manifest.json EmoTE/_idd_manifest.json fx/_idd_manifest.json
+          cd ..
+          ls -lh build/original-resources/PPT-Original-Character-Effects.zip
       - name: Check embedded JavaScript syntax
         run: |
           python3 - <<'PY'
@@ -52,6 +62,13 @@ jobs:
         run: |
           cd web
           zip -r ../PPT-Web-Offline.zip index.html README.md
+      - name: Upload original visual resources
+        uses: actions/upload-artifact@v4
+        with:
+          name: PPT-Original-Resources
+          path: build/original-resources/PPT-Original-Character-Effects.zip
+          if-no-files-found: error
+          retention-days: 30
       - name: Upload playable offline game
         uses: actions/upload-artifact@v4
         with:
