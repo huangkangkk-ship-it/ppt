@@ -34,10 +34,10 @@
    if(message.type==="rooms:update"){onlineRooms=message.rooms||[];if(!$("lobbyScreen").hidden)renderRooms();return;}
    if(message.type==="room:state"){
     currentRoom=message.room;ready=Boolean(currentRoom.members?.find(member=>member.id===currentRoom.selfId)?.ready);
-    if(!$("roomScreen").hidden)renderRoom();return;
+    if(!$("roomScreen").hidden||!$("createScreen").hidden||!$("lobbyScreen").hidden){renderRoom();show("roomScreen");}return;
    }
    if(message.type==="room:left"){currentRoom=null;ready=false;enterLobby();return;}
-   if(message.type==="room:started"){startBattle(message.match?.map||currentRoom?.map);return;}
+   if(message.type==="room:started"){if(currentRoom)currentRoom.status="playing";startBattle(message.match?.map||currentRoom?.map);return;}
    if(message.type==="error"){note(message.message||"大厅请求失败");alert(message.message||"大厅请求失败");}
   });
   ws.addEventListener("error",()=>note("在线大厅连接失败。请检查网关地址和服务器状态。"));
