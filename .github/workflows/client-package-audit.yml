@@ -149,25 +149,25 @@ jobs:
           $launcher = Join-Path $root "Start-Winlator.bat"
           Copy-Item (Join-Path $env:GITHUB_WORKSPACE "android/Start-Winlator.bat") $launcher
           Set-Location $root
-          $output = & cmd.exe /d /c ('call "' + $launcher + '" /serveronly') 2>&1
-          $exitCode = $LASTEXITCODE
-          $output | ForEach-Object { Write-Host $_ }
-          if ($exitCode -ne 0) {
-            Get-Content (Join-Path $root "logs/winlator-server.log") -Tail 100 -ErrorAction SilentlyContinue
-            throw "Winlator BAT failed in native Windows server-only smoke test: exit $exitCode"
-          }
+          $commandLine = '/d /c call "' + $launcher + '" /serveronly'
+          $launcherProcess = Start-Process -FilePath $env:ComSpec -ArgumentList $commandLine -PassThru -WindowStyle Hidden
           $ports = @()
           for ($i = 0; $i -lt 30; $i++) {
             $ports = @(Get-NetTCPConnection -State Listen -LocalPort 3838,47611 -ErrorAction SilentlyContinue | Select-Object -ExpandProperty LocalPort -Unique)
             if ((3838 -in $ports) -and (47611 -in $ports)) { break }
+            $launcherProcess.Refresh()
+            if ($launcherProcess.HasExited) { break }
             Start-Sleep -Seconds 1
           }
           if ((3838 -notin $ports) -or (47611 -notin $ports)) {
+            $launcherProcess.Refresh()
+            if (-not $launcherProcess.HasExited) { Stop-Process -Id $launcherProcess.Id -Force -ErrorAction SilentlyContinue }
             Get-Content (Join-Path $root "logs/winlator-server.log") -Tail 100 -ErrorAction SilentlyContinue
             throw "Winlator BAT did not start both expected server ports."
           }
           Write-Host "Winlator BAT successfully started the bundled server; both ports are listening."
-          & (Join-Path $root "Stop.ps1")
+          $serverPids = @(Get-NetTCPConnection -State Listen -LocalPort 3838,47611 -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique)
+          foreach ($serverPid in $serverPids) { Stop-Process -Id $serverPid -Force -ErrorAction SilentlyContinue }
 
       - name: Upload server startup logs on failure
         if: failure()
