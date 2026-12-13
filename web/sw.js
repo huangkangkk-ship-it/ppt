@@ -1,5 +1,5 @@
 "use strict";
-const CACHE_NAME = "ppt-web-offline-v9";
+const CACHE_NAME = "ppt-web-offline-v10";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -11,6 +11,7 @@ const APP_FILES = [
   "./original-map-layout.js",
   "./original-map-catalog.js",
   "./original-map-theme-assets.js",
+  "./original-map-runtime.js",
   "./original-items.js",
   "./item-rules.js",
   "./manifest.webmanifest",
