@@ -39,7 +39,7 @@ def main() -> int:
                 "width": decoded["width"], "height": decoded["height"],
                 "maxPlayer": decoded["maxPlayer"], "maxTeam": decoded["maxTeam"],
                 "spawns": decoded["spawns"], "cellKindCounts": decoded["cellKindCounts"],
-                "cells": decoded["cells"], "sourceSha256": digest,
+                "cells": [[c["groundObjectId"], c["blockObjectId"], c["kind"], c["durability"], c["widthCells"], c["heightCells"], c["isMovable"], c["isPinTile"]] for c in decoded["cells"]],\n                "itemTable": decoded["itemTable"], "sourceSha256": digest,
             })
         except Exception as exc:
             failures.append({"map": path.stem, "error": str(exc)})
@@ -51,7 +51,7 @@ def main() -> int:
         "mapCount": len(maps), "failureCount": len(failures),
         "objectTableSha256": hashlib.sha256(object_raw).hexdigest(),
         "tileInfoSha256": hashlib.sha256(tile_raw).hexdigest(),
-        "maps": maps, "failures": failures,
+        "objectNames": object_names, "maps": maps, "failures": failures,
         "original_assets_untouched": True,
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
