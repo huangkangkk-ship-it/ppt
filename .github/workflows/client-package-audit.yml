@@ -111,6 +111,7 @@ jobs:
             throw "Launcher did not reach the expected missing-runtime diagnostic."
           }
           Write-Host "Winlator launcher static contract and cmd.exe preflight failure path passed."
+          $global:LASTEXITCODE = 0
 
   windows-server-smoke-test:
     runs-on: windows-latest
