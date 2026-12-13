@@ -108,6 +108,7 @@ def main() -> int:
     item_rules = read_item_rules(item_attr_raw)
     item_rules["source"] = "fx/Attr/ItemAttr.bin"
     item_rules["sha256"] = item_attr_entry["sha256"]
+    item_rules["sourceData"] = base64.b64encode(item_attr_raw).decode("ascii")
 
     bundle = {
         "schema": "ppt/original-item-sprites@1",
