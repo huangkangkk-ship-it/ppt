@@ -54,7 +54,7 @@
   if(bg){
    section.style.backgroundImage="url("+bg.url+")";
    section.style.backgroundRepeat="no-repeat";section.style.backgroundPosition="center";
-   section.style.backgroundSize="cover";section.dataset.originalBackground=bg.key;
+   section.style.backgroundSize="contain";section.style.backgroundColor="#101827";section.dataset.originalBackground=bg.key;
   }else section.dataset.originalBackgroundMissing=group.background.join(",");
   if(card){
    if(paint(card,group.panel,"stretch"))card.dataset.originalPanel=card.dataset.originalSprite;
