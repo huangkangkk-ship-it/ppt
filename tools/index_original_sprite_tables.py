@@ -146,8 +146,34 @@ def main() -> int:
         examples_by_name = {o["name"]: o for o in examples}
         for obj in named_examples:
             examples_by_name[obj["name"]] = obj
+        character_catalog = []
+        if archive == "fx":
+            for obj in objects:
+                if not re.fullmatch(r"Character/C\\d+_[AB]", obj["name"]):
+                    continue
+                character_catalog.append({
+                    "object": obj["name"],
+                    "actions": [
+                        {
+                            "action": action["action"],
+                            "resource": action["resource"],
+                            "frame_count": action["frame_count"],
+                            "layers": [
+                                {
+                                    "path": layer["path"],
+                                    "size": layer["size"],
+                                    "sha256": layer["sha256"],
+                                }
+                                for layer in action["layer_files"]
+                            ],
+                        }
+                        for action in obj["actions"]
+                    ],
+                })
+
         report["tables"][archive] = {
             "path": rel,
+            "character_animation_catalog": character_catalog,
             "file_size": len(data),
             "object_count": len(objects),
             "category_count": len(categories),
