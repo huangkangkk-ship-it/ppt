@@ -241,14 +241,27 @@ function update(dt){
  const human=players.find(p=>p.human);hud.textContent=`蓝队 ${aliveBlue} · 红队 ${aliveRed}  |  泡泡 ${human?.bombCount||0}/${human?.bombMax||1}  |  火力 ${human?.power||2}`;
  if(aliveBlue===0||aliveRed===0){running=false;winner=aliveBlue?"蓝队胜利！":"红队胜利！";const winningTeam=aliveBlue?"blue":"red";players.filter(p=>p.alive&&p.team===winningTeam).forEach(p=>{p.celebrate=true;p.moving=false;p.spriteStartedAt=performance.now();});showEnd();}
 }
+function bombThreatensCell(b,x,y){
+ if(b.x===x&&b.y===y)return true;
+ const dirs4=[[1,0],[-1,0],[0,1],[0,-1]];
+ for(const [dx,dy] of dirs4){
+  for(let i=1;i<=b.power;i++){
+   const tx=b.x+dx*i,ty=b.y+dy*i;
+   if(!inside(tx,ty)||map[ty][tx]===1)break;
+   if(tx===x&&ty===y)return true;
+   if(map[ty][tx]===2)break;
+  }
+ }
+ return false;
+}
 function ai(p,dt){
  p.aiTimer-=dt;if(p.aiTimer>0&&p.target){tryMove(p,p.target.dx,p.target.dy,dt);return;}
  p.aiTimer=160+Math.random()*260;
  const me=cell(p.x,p.y),enemies=players.filter(q=>q.alive&&q.team!==p.team);
  let nearest=enemies.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
- let danger=flames.some(f=>f.x===me.x&&f.y===me.y)||bombs.some(b=>Math.abs(b.x-me.x)+Math.abs(b.y-me.y)<=b.power+1&&b.fuse<1000);
+ let danger=flames.some(f=>f.x===me.x&&f.y===me.y)||bombs.some(b=>b.fuse<1500&&bombThreatensCell(b,me.x,me.y));
  let choices=Object.entries(dirs).map(([name,[dx,dy]])=>({name,dx,dy,x:me.x+dx,y:me.y+dy})).filter(v=>walkable(v.x,v.y,p));
- if(danger){let safe=choices.filter(v=>!bombs.some(b=>Math.abs(b.x-v.x)+Math.abs(b.y-v.y)<=b.power&&b.fuse<1300));if(safe.length)choices=safe;}
+ if(danger){let safe=choices.filter(v=>!flames.some(f=>f.x===v.x&&f.y===v.y)&&!bombs.some(b=>b.fuse<1500&&bombThreatensCell(b,v.x,v.y)));if(safe.length)choices=safe;else{p.target=null;tryMove(p,0,0,dt);return;}}
  if(choices.length){let chosen;if(danger)chosen=choices[Math.floor(Math.random()*choices.length)];else if(nearest&&Math.random()<.62)chosen=choices.sort((a,b)=>Math.abs(a.x-cell(nearest.x,nearest.y).x)+Math.abs(a.y-cell(nearest.x,nearest.y).y)-(Math.abs(b.x-cell(nearest.x,nearest.y).x)+Math.abs(b.y-cell(nearest.x,nearest.y).y)))[0];else chosen=choices[Math.floor(Math.random()*choices.length)];p.target={dx:chosen.dx,dy:chosen.dy};}
  if(!danger&&nearest&&Math.abs(me.x-cell(nearest.x,nearest.y).x)+Math.abs(me.y-cell(nearest.x,nearest.y).y)<=3&&Math.random()<.48)placeBomb(p);
  tryMove(p,p.target?.dx||0,p.target?.dy||0,dt);
