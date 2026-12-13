@@ -89,3 +89,10 @@ python3 tools/build_original_map_catalog.py --resource resource --output web/ori
 python3 tools/build_original_map_theme_assets.py --resource resource --output web/original-map-theme-assets.js
 python3 tools/build_original_item_sprites.py --resource resource --output web/original-items.js
 ```
+
+## 经典大厅流程（网页客户端第一阶段）
+
+- 已新增经典风格登录入口、昵称游客进入、游戏大厅、房间列表、创建房间、房间等待位、准备状态和开始练习局的页面流程。
+- 从房间开始后会切换到现有 HTML5 对战原型；可从对局页返回房间。
+- 当前大厅明确为本地演示模式：昵称、房间列表和准备状态只在当前浏览器会话内有效，加入房间不会连接其他设备，也没有真实账号认证或多人同步。
+- 下一阶段需要为网页客户端增加网络协议适配层，并部署持续运行的网关/服务端。现有 PopTag 服务端使用 TCP/UDP 自定义协议，浏览器不能直接建立原始 TCP/UDP 连接，需由服务端提供 WebSocket 网关或等效桥接层，再实现真实登录、房间广播、玩家加入退出和同步开局。
