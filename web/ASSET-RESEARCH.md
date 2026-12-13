@@ -42,6 +42,18 @@ This is still a focused original-art port, not a complete PopTag recreation. The
 4. Test the complete build on Android and the Hisense projector browser for touch controls, frame rate, offline launch, and display scaling.
 5. Continue preserving source bytes; all browser decoding happens in memory.
 
+## Original level/map resource discovery (experimental)
+
+A separate read-only helper, `tools/inventory_original_level_resources.py`, was added to identify likely level/map files in the resource submodule. It records candidate paths, sizes, SHA-256 hashes, the first 64 bytes, and printable strings for format triage. It does not modify source assets and is intentionally not part of required CI yet: the first workflow integration did not complete successfully, and the inventory output must be validated before it can become a required build step.
+
+Run it manually from the repository root:
+
+```sh
+python3 tools/inventory_original_level_resources.py --resource resource --output build/original-assets/level-resource-inventory.json
+```
+
+The next step is to inspect the resulting candidate list and identify the actual level-layout container before writing a parser. No procedural map is being presented as an original level.
+
 ## Reproducible probe
 
 With the submodule checked out:
