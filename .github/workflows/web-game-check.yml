@@ -16,7 +16,7 @@ on:
       - ".github/workflows/web-game-check.yml"
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -62,6 +62,23 @@ jobs:
               assert objects, f"Missing original ObjectTable entry for {character_id}"
               assert any(a["frame_count"] > 0 and a["layers"] for x in objects for a in x["actions"]), f"No linked original animation layers for {character_id}"
           print(f"Original character animation catalog verified: {len(catalog)} character variants")
+          PY
+      - name: Build lossless additional original character bundles
+        run: |
+          python3 tools/build_original_character_bundles.py --resource resource --output web/original-characters.js --characters C01 C02 C03
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          text = Path("web/original-characters.js").read_text()
+          prefix = "window.PPT_ORIGINAL_CHARACTERS = "
+          assert text.startswith("/* Lossless original BnB character")
+          payload = json.loads(text.split(prefix, 1)[1].strip().rstrip(";"))
+          assert set(payload) == {"C01", "C02", "C03"}
+          for character, bundle in payload.items():
+              assert len(bundle["states"]) == 8 and len(bundle["sprites"]) == 8
+              for state in bundle["states"].values():
+                  assert state["steps"] and max(x["frameIndex"] for x in state["steps"]) < 65536
+          print("C01-C03 original Sprite v2 layers and ObjectTable actions packaged losslessly")
           PY
       - name: Probe original animation frame records and linked layers
         run: |
@@ -132,6 +149,7 @@ jobs:
           node --check /tmp/game.js
           node --check web/sprite-v2.js
           node --check web/original-sprites.js
+          node --check web/original-characters.js
           node tools/test_sprite_v2_node.js
       - name: Verify self-contained offline build
         run: |
@@ -158,7 +176,7 @@ jobs:
       - name: Package offline game
         run: |
           cd web
-          zip -r ../PPT-Web-Offline.zip index.html README.md sprite-v2.js original-sprites.js manifest.webmanifest icon.svg sw.js
+          zip -r ../PPT-Web-Offline.zip index.html README.md sprite-v2.js original-sprites.js original-characters.js manifest.webmanifest icon.svg sw.js
       - name: Upload playable offline game
         uses: actions/upload-artifact@v4
         with:
@@ -206,3 +224,15 @@ jobs:
           path: build/original-assets/asset-probe.json
           if-no-files-found: error
           retention-days: 30
+      - name: Commit generated original character bundles
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          git add web/original-characters.js
+          if git diff --cached --quiet; then
+            echo "Generated character bundles are already current"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Update generated original character bundles [skip ci]"
+            git push
+          fi
