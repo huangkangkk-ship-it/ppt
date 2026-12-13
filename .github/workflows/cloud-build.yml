@@ -64,12 +64,11 @@ jobs:
             java -cp "bnb-emu-1.0-SNAPSHOT.jar:lib/*" bnbemu.MainKt
           This bundle contains the server only. It is not an Android game client or APK.
           EOF
-          (cd dist && zip -qr PopTag-Server-Linux.zip PopTag-Server)
 
       - name: Upload server bundle
         uses: actions/upload-artifact@v4
         with:
           name: PopTag-Server-Linux
-          path: dist/PopTag-Server-Linux.zip
+          path: dist/PopTag-Server/
           if-no-files-found: error
           retention-days: 14
