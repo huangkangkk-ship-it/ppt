@@ -26,6 +26,12 @@ GitHub Actions 在 Windows Server 2025 上下载并校验原版整合包，执�
 
 这证明 BAT 的服务端启动路径在原生 Windows 环境可以工作；它不代表 Winlator 的 Wine 兼容层已通过测试，也不代表客户端 GUI 已显示或能够登录。
 
+## Linux 服务端构建验证
+
+独立的云端构建工作流运行上游回归测试并生成便携服务端目录包。GitHub Actions 随后直接启动该构建包，确认 TCP 3838、4848、4849、47611，以及 UDP 3839、4849、4151–4160 均已成功监听。最近一次完整测试通过：[GitHub Actions #49080530830](https://github.com/huangkangkk-ship-it/ppt/actions/runs/49080530830)。
+
+这项测试验证 Linux 服务端构建包可启动及其监听端口，不代表 Android 设备已运行该 Linux 包，也不替代 Winlator Windows 客户端测试。
+
 ## 对 Winlator 的意义
 
 Winlator 基于 Wine 的 Windows 兼容环境。原版入口并不是直接运行游戏，而是先要求 PowerShell，再使用 Windows 进程/网络管理 cmdlet。若该环境没有可用的 PowerShell 或对应 cmdlet，点击 `Start.cmd` 可能无法启动；只运行 `CA.exe` 又会缺少先行启动的本地服务端。
