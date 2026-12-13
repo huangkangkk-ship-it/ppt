@@ -17,6 +17,14 @@ def main() -> int:
     tile_info = read_tile_info(tile_raw)
     manifest = json.loads((fx / "_idd_manifest.json").read_text(encoding="utf-8"))
     entries = {e["file"].replace("\\\\", "/").casefold(): e for e in manifest["entries"]}
+    def norm(value: str) -> str:
+        return re.sub(r"[^a-z0-9]", "", value.casefold())
+    by_theme_and_stem = {}
+    for entry in manifest["entries"]:
+        rel = entry["file"].replace("\\\\", "/")
+        if "/" in rel:
+            folder, filename = rel.rsplit("/", 1)
+            by_theme_and_stem[(folder.casefold(), norm(Path(filename).stem))] = rel
     referenced = set()
     for map_path in (fx / "Map").glob("*.bin"):
         decoded = decode_map(map_path.read_bytes(), object_names, tile_info, require_sprite_mapping=False)
@@ -35,6 +43,8 @@ def main() -> int:
             missing.append({"object": name, "reason": "unsupported resource path"})
             continue
         rel = f"{theme}/{leaf}.bin"
+        if rel.casefold() not in entries:
+            rel = by_theme_and_stem.get((theme.casefold(), norm(leaf)), rel)
         path = fx / rel
         meta = entries.get(rel.casefold())
         if not path.is_file() or meta is None:
