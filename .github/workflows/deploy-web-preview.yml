@@ -32,7 +32,6 @@ jobs:
         run: |
           test -f web/index.html
           test -f web/portal.js
-          test -f web/lobby-config.js
           test -f web/sprite-v2.js
           test -f web/original-sprites.js
           test -f web/original-characters.js
@@ -55,7 +54,6 @@ jobs:
           node --check web/original-map-theme-assets.js
           node --check web/original-map-runtime.js
           node --check web/portal.js
-          node --check web/lobby-config.js
           python3 -c 'import json; p=open("web/original-map-theme-assets.js",encoding="utf-8").read(); d=json.loads(p.split("window.PPT_ORIGINAL_MAP_THEME_ASSETS = ",1)[1].strip().rstrip(";")); assert d["spriteCount"] > 0 and d["missingCount"] == 0 and len(d["objects"]) == d["referencedObjectCount"]; print("Original theme sprites:", d["spriteCount"], "missing:", d["missingCount"], "source bytes:", d["totalOriginalBytes"])'
           du -h web/original-map-theme-assets.js
           python3 -c 'import json; p=open("web/original-map-catalog.js",encoding="utf-8").read(); d=json.loads(p.split("window.PPT_ORIGINAL_MAP_CATALOG = ",1)[1].strip().rstrip(";")); assert d["mapCount"] == 746 and d["failureCount"] == 0; print("Loaded all", d["mapCount"], "original map templates")'
