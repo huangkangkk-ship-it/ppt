@@ -1,7 +1,7 @@
 # Original PopTag asset-format research
 
 This repository consumes the original assets through the read-only Git submodule at `resource`.
-The source files are not edited, re-encoded, renamed, or copied into the web runtime.
+The upstream source files are never edited. Selected original binary files are copied byte-for-byte into browser bundles; decoding and compositing happen in memory.
 
 ## Confirmed from the upstream manifests
 
@@ -19,19 +19,26 @@ The resource repository contains individual binary resource files and manifest m
 - The sample `CharTE/IDDX/IconA06_10_0001icon.bin` begins with `PACK0001`. Its container consists of repeated little-endian `compressed_size`, `raw_size`, and zlib payload blocks. The sampled file has two valid blocks (51 → 52 bytes and 772 → 1,412 bytes).
 - The original manifest SHA-256 values are used to check that sampled files remain byte-for-byte unchanged.
 
-These findings establish how to inspect the resource container, but **do not yet establish the pixel format or animation-frame layout**. The binary payload must not be guessed into a texture format.
+This was the initial format probe. Later Sprite v2 analysis established the frame-table and RLE pixel encodings for the selected `fx` character, bomb, and Tile00 map assets; unrelated PACK0001 icon payloads remain a separate, not-yet-decoded format.
 
-## Current web-game status
+## Current web-game status (updated)
 
-`web/index.html` is still the first playable Canvas gameplay prototype. Its simple drawn player shapes are placeholders, not original PopTag character models. It must not be described as a faithful original-art port yet.
+The playable Canvas prototype now uses selected original assets rather than only procedural placeholders:
+
+- Four distinct original characters C00-C03, with original Blink, Die, Faint, Hurrah, and four directional Walk actions and their ObjectTable frame/timing records.
+- Original Bubble00 bomb and explosion animation.
+- Original Tile00 Grass00, Road00, BoxGray, Tree00, and HouseBlue map graphics, plus the original seven-frame BoxGray Broken action.
+- Original source bytes are embedded losslessly in `original-sprites.js`, `original-characters.js`, and `original-map-tiles.js`. Gameplay rendering uses the identity palette so the original source pixels are not recolored.
+
+This is still a focused original-art port, not a complete PopTag recreation. The arena layout is procedural rather than reconstructed from original level files. Other map themes, all characters and effects, full item art, audio, menus, online services, and the original client rules remain incomplete.
 
 ## Next technical milestones
 
-1. Reverse the character/effect frame headers and their references in the object tables.
-2. Identify the pixel encoding, alpha/palette handling, frame dimensions, pivots, and timing.
-3. Build a read-only browser decoder and verify a single original character animation against the Windows client.
-4. Replace the placeholder player, bomb, flame, and tile drawings only after those exact original assets render correctly.
-5. Preserve source bytes; all browser decoding happens in memory.
+1. Decode additional original map themes and level layouts, then replace the procedural arena with original level data where available.
+2. Expand original effect and power-up coverage, including crate drop and item animations.
+3. Verify more animation states and collision/pivot alignment against the original Windows client.
+4. Test the complete build on Android and the Hisense projector browser for touch controls, frame rate, offline launch, and display scaling.
+5. Continue preserving source bytes; all browser decoding happens in memory.
 
 ## Reproducible probe
 
@@ -101,9 +108,7 @@ and the exact original `C00-WalkDown_ALayerStatic.bin` /
 `C00-WalkDown_ALayerAdjust.bin` files. The same mapping is confirmed for
 left, up, right, and blink actions. This is now machine-checked in CI.
 
-The index is still metadata, not decoded pixels. Next step is to reverse the
-layer binary payload layout and frame-record field meanings, then render this
-single six-frame walk cycle with the original bytes in the browser.
+This initial indexing step was later supplemented by the Sprite v2 decoder and browser renderer. For the selected `fx` character actions, frame records are now interpreted as `frameIndex:u32` plus `delayTicks:i32`, and the corresponding Sprite v2 frames are checked against those indices. The original 8-byte records remain preserved in the index for independent verification.
 
 
 ## Raw animation frame-record probe
