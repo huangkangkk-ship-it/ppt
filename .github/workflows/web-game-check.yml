@@ -35,3 +35,15 @@ jobs:
         run: |
           ! grep -Eo 'https?://[^" ]+' web/index.html
           echo "No external runtime dependencies found"
+
+      - name: Package offline game
+        run: |
+          cd web
+          zip -r ../PPT-Web-Offline.zip index.html README.md
+      - name: Upload playable offline game
+        uses: actions/upload-artifact@v4
+        with:
+          name: PPT-Web-Offline
+          path: PPT-Web-Offline.zip
+          if-no-files-found: error
+          retention-days: 30
