@@ -35,6 +35,7 @@ button:active{filter:brightness(1.25);transform:translateY(1px)}
 <section id="controls"><div><div class="pad"><button data-dir="up">▲</button><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div></div><div class="hint">移动<br>方向键 / WASD</div><button class="bomb" id="bombBtn">放泡泡</button><div class="hint">空格键<br>放置泡泡</div></section>
 <script src="sprite-v2.js"></script>
 <script src="original-sprites.js"></script>
+<script src="original-characters.js"></script>
 <script>
 "use strict";
 (()=>{
@@ -42,8 +43,8 @@ const canvas=document.getElementById("game"),ctx=canvas.getContext("2d"),overlay
 const W=13,H=9,T=60,OX=0,OY=0;
 const COLORS={blue:"#4ca9ff",red:"#ff626d"};
 let map=[],players=[],bombs=[],flames=[],items=[],running=false,paused=false,last=0,round=1,frame=0,winner="",keys={},touchDirs=new Set(),message="",messageUntil=0;
-let originalSpriteSets=null,originalSpriteError="",originalFxSprite=null;
-try{if(window.PPTSpriteV2&&window.PPT_ORIGINAL_SPRITES){originalSpriteSets={blue:window.PPTSpriteV2.buildAnimations(window.PPT_ORIGINAL_SPRITES,"blue",1),red:window.PPTSpriteV2.buildAnimations(window.PPT_ORIGINAL_SPRITES,"red",1)};}}catch(e){originalSpriteError=String(e&&e.message||e);console.warn("Original sprite decode failed:",e);}try{if(window.PPTSpriteV2&&window.PPT_ORIGINAL_SPRITES?.effects?.bubble){originalFxSprite=window.PPTSpriteV2.buildAnimations({sprites:{bubble:window.PPT_ORIGINAL_SPRITES.effects.bubble}},"red",1).bubble;}}catch(e){originalSpriteError=originalSpriteError||String(e&&e.message||e);console.warn("Original effect decode failed:",e);}const assetStatus=document.getElementById("assetStatus");if(originalSpriteSets&&originalSpriteSets.blue&&originalSpriteSets.blue.walkDown){assetStatus.textContent="原版角色素材：已加载";assetStatus.title="C00 原始角色图层已解码";}else{assetStatus.textContent="原版角色素材：未加载";assetStatus.classList.add("failed");assetStatus.title=originalSpriteError||"未找到原始角色资源";}
+let originalSpriteSets=null,originalCharacterSets={},originalSpriteError="",originalFxSprite=null;
+try{if(window.PPTSpriteV2&&window.PPT_ORIGINAL_SPRITES){originalSpriteSets={blue:window.PPTSpriteV2.buildAnimations(window.PPT_ORIGINAL_SPRITES,"blue",1),red:window.PPTSpriteV2.buildAnimations(window.PPT_ORIGINAL_SPRITES,"red",1)};}}catch(e){originalSpriteError=String(e&&e.message||e);console.warn("Original sprite decode failed:",e);}try{if(window.PPTSpriteV2&&window.PPT_ORIGINAL_CHARACTERS){for(const [id,bundle] of Object.entries(window.PPT_ORIGINAL_CHARACTERS)){originalCharacterSets[id]={blue:window.PPTSpriteV2.buildAnimations(bundle,"blue",1),red:window.PPTSpriteV2.buildAnimations(bundle,"red",1)};}}}catch(e){originalSpriteError=originalSpriteError||String(e&&e.message||e);console.warn("Additional original character decode failed:",e);}try{if(window.PPTSpriteV2&&window.PPT_ORIGINAL_SPRITES?.effects?.bubble){originalFxSprite=window.PPTSpriteV2.buildAnimations({sprites:{bubble:window.PPT_ORIGINAL_SPRITES.effects.bubble}},"red",1).bubble;}}catch(e){originalSpriteError=originalSpriteError||String(e&&e.message||e);console.warn("Original effect decode failed:",e);}const assetStatus=document.getElementById("assetStatus");if(originalSpriteSets&&originalSpriteSets.blue&&originalSpriteSets.blue.walkDown){assetStatus.textContent=originalCharacterSets.C01?"原版角色素材：C00 + C01 已加载":"原版角色素材：C00 已加载";assetStatus.title=originalCharacterSets.C01?"C00 / C01 原始角色图层已解码":"C00 原始角色图层已解码";}else{assetStatus.textContent="原版角色素材：未加载";assetStatus.classList.add("failed");assetStatus.title=originalSpriteError||"未找到原始角色资源";}
 const dirs={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 const cell=(x,y)=>({x:Math.floor(x/T),y:Math.floor(y/T)});
 const center=(x,y)=>({x:x*T+T/2,y:y*T+T/2});
@@ -62,7 +63,7 @@ function spawn(){
  ];
  bombs=[];flames=[];items=[];round++;winner="";say("开战！保护队友，击败红队。");
 }
-function player(x,y,team,human=false){let p=center(x,y);return {x:p.x,y:p.y,team,human,alive:true,speed:human?2.8:2.1,bombMax:1,bombCount:0,power:2,shield:0,moveTimer:0,aiTimer:0,target:null,face:"down",moving:false,spriteStartedAt:performance.now(),blinkAt:performance.now()+2200+Math.random()*2600,blinkStartedAt:0,deadAt:0,celebrate:false,invuln:1000};}
+function player(x,y,team,human=false){let p=center(x,y);return {x:p.x,y:p.y,team,human,character:team==="red"&&originalCharacterSets.C01?"C01":"C00",alive:true,speed:human?2.8:2.1,bombMax:1,bombCount:0,power:2,shield:0,moveTimer:0,aiTimer:0,target:null,face:"down",moving:false,spriteStartedAt:performance.now(),blinkAt:performance.now()+2200+Math.random()*2600,blinkStartedAt:0,deadAt:0,celebrate:false,invuln:1000};}
 function walkable(x,y,who){
  if(!inside(x,y)||map[y][x]!==0)return false;
  return !bombs.some(b=>b.x===x&&b.y===y&&!(b.owner===who&&b.age<180));
@@ -145,14 +146,18 @@ function draw(){
    p.blinkAt=now+2200+Math.random()*2600;
   }
   const set=originalSpriteSets&&originalSpriteSets[p.team];
-  const state=window.PPT_ORIGINAL_SPRITES.states[key];
+  const characterBundle=window.PPT_ORIGINAL_CHARACTERS?.[p.character];
+  const characterStates=characterBundle?.states||window.PPT_ORIGINAL_SPRITES.states;
+  const state=characterStates[key];
   const spriteKey=state?state.spriteKey:key;
+  const characterSet=originalCharacterSets[p.character]||originalSpriteSets;
+  const set=characterSet&&characterSet[p.team];
   const anim=set&&set[spriteKey];
   let sprite=null;
   if(anim&&anim.canvases.length){
    let fi=0;
    if(state&&state.steps.length){
-    const tick=window.PPT_ORIGINAL_SPRITES.tickMs;
+    const tick=characterBundle?.tickMs||window.PPT_ORIGINAL_SPRITES.tickMs;
     const total=state.steps.reduce((n,x)=>n+Math.max(1,x.delayTicks)*tick,0);
     let t=key==="blink"&&p.blinkStartedAt?now-p.blinkStartedAt:now-p.spriteStartedAt;
     if(key==="die")t=Math.min(Math.max(0,t),Math.max(0,total-1));
