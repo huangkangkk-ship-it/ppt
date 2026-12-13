@@ -172,6 +172,7 @@ jobs:
           node --check web/original-map-tiles.js
           node --check web/original-map-layout.js
           node --check web/original-items.js
+          node --check web/item-rules.js
           node tools/test_sprite_v2_node.js
       - name: Verify self-contained offline build
         run: |
