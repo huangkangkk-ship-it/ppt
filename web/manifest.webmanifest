@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "泡泡对战 · 单机版",
+  "short_name": "泡泡对战",
+  "description": "使用原版角色素材的离线泡泡对战游戏",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#101827",
+  "theme_color": "#101827",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
