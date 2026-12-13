@@ -37,7 +37,7 @@ jobs:
           from pathlib import Path
           from zipfile import ZipFile, ZIP_DEFLATED
           root = Path('.')
-          selected = ['CharTE/CharDeco', 'CharTE/AvatarDeco', 'EmoTE/Character', 'fx/Character', 'fx/Bomb', 'fx/Map', 'fx/Item', 'CharTE/_idd_manifest.json', 'EmoTE/_idd_manifest.json', 'fx/_idd_manifest.json']
+          selected = ['CharTE/CharDeco', 'CharTE/AvatarDeco', 'EmoTE/Character', 'fx/Character', 'fx/Bomb', 'fx/Map', 'fx/Item', 'fx/Monster', 'fx/Wave', 'fx/StaticChar', 'fx/Level', 'CharTE/_idd_manifest.json', 'EmoTE/_idd_manifest.json', 'fx/_idd_manifest.json'] + [p.relative_to(root).as_posix() for p in sorted(root.glob('fx/Tile*')) if p.is_dir()]
           out = Path('../build/original-resources/PPT-Original-Character-Effects.zip')
           with ZipFile(out, 'w', ZIP_DEFLATED, compresslevel=6) as z:
               for item in selected:
