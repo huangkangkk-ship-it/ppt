@@ -79,7 +79,7 @@ def main() -> int:
     fx_root = args.resource / "fx"
     manifest = json.loads((fx_root / "_idd_manifest.json").read_text(encoding="utf-8"))
     manifest_entries = {
-        entry["file"].replace("\\\\", "/").casefold(): entry
+        entry["file"].replace("\\", "/").casefold(): entry
         for entry in manifest["entries"]
     }
     tiles = {}
@@ -136,7 +136,7 @@ def main() -> int:
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
-        "/* Lossless original Tile00 Sprite v2 map layers and ObjectTable timings. */\\n"
+        "/* Lossless original Tile00 Sprite v2 map layers and ObjectTable timings. */\n"
         "window.PPT_ORIGINAL_MAP_TILES = "
         + json.dumps(bundle, ensure_ascii=False, separators=(",", ":"))
         + ";\\n",
