@@ -53,10 +53,14 @@ pushd "%SERVER%"
 start "PopTag Server" /D "%SERVER%" cmd.exe /d /c ""%JAVA%" -Djava.net.preferIPv4Stack=true -cp "classes;lib\*" bnbemu.MainKt >>"%SERVERLOG%" 2>&1"
 popd
 
+if /I "%~1"=="/serveronly" (
+  echo [OK] Server process launch command issued; caller will verify listening ports.
+  endlocal
+  exit /b 0
+)
+
 echo.
-set "MAXWAIT=60"
-if /I "%~1"=="/serveronly" set "MAXWAIT=20"
-echo [3/4] Waiting up to %MAXWAIT% seconds for BOTH server TCP ports 3838 and 47611...
+echo [3/4] Waiting up to 60 seconds for BOTH server TCP ports 3838 and 47611...
 set "READY=0"
 for /L %%I in (1,1,%MAXWAIT%) do (
   call :CHECK_SERVER_PORTS
@@ -70,19 +74,8 @@ if "%READY%"=="1" (
   echo Check server output:
   echo "%SERVERLOG%"
   echo.
-  if /I "%~1"=="/serveronly" (
-    echo [ERROR] Server-only smoke test cannot continue without both ports.
-    endlocal
-    exit /b 3
-  )
   choice /C YN /N /M "Try launching the game client anyway? [Y/N] "
   if errorlevel 2 exit /b 2
-)
-
-if /I "%~1"=="/serveronly" (
-  echo [OK] Server-only mode requested. Server is running; client launch skipped.
-  endlocal
-  exit /b 0
 )
 
 echo.
@@ -116,10 +109,7 @@ exit /b 1
 :FAIL
 echo.
 echo Launcher preflight failed. No game client was started.
-if /I "%~1"=="/serveronly" (
-  endlocal
-  exit /b 1
-)
+if /I "%~1"=="/serveronly" exit /b 1
 pause
 endlocal
 exit /b 1
