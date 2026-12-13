@@ -12,6 +12,7 @@ const APP_FILES = [
   "./original-map-catalog.js",
   "./original-map-theme-assets.js",
   "./original-map-runtime.js",
+  "./original-map-runtime.js",
   "./original-items.js",
   "./item-rules.js",
   "./manifest.webmanifest",
