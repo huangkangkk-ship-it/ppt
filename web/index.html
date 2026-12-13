@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#101827">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
 <title>泡泡对战 · 单机版</title>
 <style>
 :root{color-scheme:dark;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#101827;color:#f5f7fb}
@@ -179,5 +181,6 @@ window.addEventListener("keydown",e=>{let k=e.key.length===1?e.key.toLowerCase()
 window.addEventListener("keyup",e=>{let k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false;});
 document.getElementById("helpBtn").addEventListener("click",()=>{overlay.querySelector("h1").textContent="操作说明";overlay.querySelector("p").innerHTML="电脑：WASD / 方向键移动，空格放泡泡，Esc暂停。<br>手机：左侧方向键移动，右侧按钮放泡泡。<br>蓝队是你和蓝色队友，红队是敌方人机。";document.getElementById("startBtn").textContent="开始游戏";});
 makeMap();draw();requestAnimationFrame(loop);
+if("serviceWorker" in navigator && location.protocol!=="file:") navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(err=>console.warn("Offline cache registration failed:",err));
 })();
 </script></body></html>
