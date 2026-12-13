@@ -122,7 +122,7 @@ function ai(p,dt){
 function draw(){
  ctx.clearRect(0,0,canvas.width,canvas.height);
  const bg=ctx.createLinearGradient(0,0,0,540);bg.addColorStop(0,"#294d48");bg.addColorStop(1,"#193a39");ctx.fillStyle=bg;ctx.fillRect(0,0,780,540);
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){let px=x*T,py=y*T;const grass=originalTileSet.grass?.canvases?.[0];ctx.imageSmoothingEnabled=false;if(grass)ctx.drawImage(grass,px,py,T,T);else{ctx.fillStyle=(x+y)%2?"#477d65":"#51876b";ctx.fillRect(px,py,T,T);}
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){let px=x*T,py=y*T;const road=(x===Math.floor(W/2)||y===Math.floor(H/2))?originalTileSet.road?.canvases?.[0]:null;const grass=originalTileSet.grass?.canvases?.[0];ctx.imageSmoothingEnabled=false;if(road)ctx.drawImage(road,px,py,T,T);else if(grass)ctx.drawImage(grass,px,py,T,T);else{ctx.fillStyle=(x+y)%2?"#477d65":"#51876b";ctx.fillRect(px,py,T,T);}
  if(map[y][x]===1){const wall=(x+y)%2?originalTileSet.tree:originalTileSet.house;const image=wall?.canvases?.[0];if(image)ctx.drawImage(image,px+(T-image.width)/2,py+T-image.height);else{ctx.fillStyle="#33475d";ctx.fillRect(px+3,py+3,T-6,T-6);ctx.fillStyle="#526b83";ctx.fillRect(px+7,py+7,T-14,8);}}
  if(map[y][x]===2){const image=originalTileSet.box?.canvases?.[0];if(image)ctx.drawImage(image,px+(T-image.width)/2,py+(T-image.height)/2);else{ctx.fillStyle="#a66b3d";ctx.fillRect(px+5,py+5,T-10,T-10);ctx.fillStyle="#d99a57";ctx.fillRect(px+9,py+9,T-18,8);ctx.strokeStyle="#704326";ctx.strokeRect(px+5,py+5,T-10,T-10);}}
  }
