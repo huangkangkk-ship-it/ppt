@@ -12,7 +12,7 @@
    const copy=document.createElement("option");copy.value=option.value;copy.textContent=option.textContent;return copy;
   }));
  }
- function show(name){screens.forEach(id=>$(id).hidden=id!==name);}
+ function show(name){screens.forEach(id=>$(id).hidden=id!==name);window.PPTOriginalPortalUI?.show(name);}
  function note(message){$("portalNotice").textContent=message;}
  function renderRooms(){
   const body=$("roomRows");body.replaceChildren();
@@ -53,7 +53,7 @@
   const seats=$("roomSeats");seats.replaceChildren();
   for(let i=0;i<currentRoom.capacity;i++){
    const member=members[i],seat=document.createElement("div");seat.className="portal-seat"+(i===0?" self":"");
-   const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent=member?(i===0?"🧑":"🤖"):"＋";
+   const avatar=document.createElement("div");avatar.className="avatar";if(member){window.PPTOriginalPortalUI?.setSeatAvatar(avatar,i);}
    const title=document.createElement("strong");title.textContent=member?member.nickname:"空位";
    const noteEl=document.createElement("small");noteEl.textContent=member?(member.host?"玩家 · 房主":"电脑控制 · AI"):"空位";
    seat.append(avatar,title,noteEl);seats.append(seat);
