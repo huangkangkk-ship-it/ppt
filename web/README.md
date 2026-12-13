@@ -35,7 +35,7 @@
 - `original-sprites.js`：选定 C00 原始 `LayerStatic` / `LayerAdjust` 二进制文件的无损 Base64 封装，并包含从原始 `fx/ObjectTable/ObjectTable.bin` 解析出的动作帧序列。
 - `original-characters.js`：C01、C02、C03 的原始 Sprite v2 图层和 ObjectTable 动作帧/时序；四名玩家分别使用 C00-C03。
 - `original-map-tiles.js`：Tile00 的 Grass00、Road00、BoxGray、Tree00、HouseBlue、Fountain00、Windmill、Herb00 原始图层；BoxGray 破坏、喷泉、风车和草丛动作时序来自原始 ObjectTable。
-- `sprite-v2.js`：浏览器端 Sprite v2 解码器，处理 BGR24 RLE、RGB565 RLE、C1 分离 Alpha、帧裁剪、hotX/hotY 对齐、双层合成及队伍 HLS 颜色。
+- `sprite-v2.js`：浏览器端 Sprite v2 解码器，处理 BGR24 RLE、RGB565 RLE、C1 分离 Alpha、帧裁剪、hotX/hotY 对齐、双层合成及 HLS 调色支持；当前游戏使用 identity 调色，不改变原始像素。
 - `ASSET-RESEARCH.md`：资源格式、索引统计、解析验证和未完成事项。
 
 原始素材的图像内容没有被重新绘制或风格化；Base64 封装保留了所选二进制资源的原始字节。当前游戏渲染使用 identity 调色，不对原版像素做队伍染色。
