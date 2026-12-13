@@ -14,7 +14,7 @@ def main():
     manifest=json.loads((archive/"_idd_manifest.json").read_text(encoding="utf-8"))
     assets={}; skipped=[]
     for entry in manifest["entries"]:
-        rel=entry["file"].replace("\\\\","/")
+        rel=entry["file"].replace("\\","/")
         if not rel.casefold().endswith(".bin") or not rel.startswith(PREFIXES): continue
         path=archive/rel
         raw=path.read_bytes()
