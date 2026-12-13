@@ -81,3 +81,26 @@ The index parser validated each table through its final byte and retained every 
 an 8-byte raw hex string. The CI job passed. This confirms that the original resources have a
 substantial explicit action-to-resource-to-frame reference layer. It does **not** yet decode
 those frame records into image rectangles, pivots, pixel data, or timing.
+
+### Verified action-to-layer linkage (CI PASS)
+
+The index now resolves ObjectTable resource names to the matching original
+`LayerStatic` and `LayerAdjust` files. The A/B marker is retained as part
+of the resource name (for example, `Character/C00-WalkDown_A` maps to
+`C00-WalkDown_ALayerStatic.bin` and `C00-WalkDown_ALayerAdjust.bin`).
+
+| Table | Objects | Actions | Frame records | Actions linked to layer files |
+| --- | ---: | ---: | ---: | ---: |
+| CharTE | 11,702 | 17,888 | 82,151 | 5,186 |
+| EmoTE | 8,965 | 11,075 | 80,600 | 617 |
+| fx | 2,960 | 10,107 | 53,761 | 4,123 |
+
+Concrete check: `fx/ObjectTable` object `Character/C00_A` maps its
+`Walk Down` action to `Character/C00-WalkDown_A`, with 6 frame records,
+and the exact original `C00-WalkDown_ALayerStatic.bin` /
+`C00-WalkDown_ALayerAdjust.bin` files. The same mapping is confirmed for
+left, up, right, and blink actions. This is now machine-checked in CI.
+
+The index is still metadata, not decoded pixels. Next step is to reverse the
+layer binary payload layout and frame-record field meanings, then render this
+single six-frame walk cycle with the original bytes in the browser.
