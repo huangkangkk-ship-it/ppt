@@ -39,7 +39,7 @@ for (const name of names) {
   const st = PPTSpriteV2.fromBase64(entry.static);
   const ad = PPTSpriteV2.fromBase64(entry.adjust);
   const red = PPTSpriteV2.compositeLayers(st, ad, "red");
-  const blue = PPTSpriteV2.compositeLayers(st, ad, "blue");
+  const blue = PPTSpriteV2.compositeLayers(st, ad, "red");
   if (red.frameCount <= 0 || red.frameCount !== blue.frameCount) throw new Error(`${name}: frame count mismatch`);
   totalFrames += red.frameCount;
   for (let i = 0; i < red.frames.length; i++) {
@@ -54,7 +54,7 @@ for (const key of ["walkDown","walkLeft","walkRight","walkUp","blink","die","fai
   const frames = PPTSpriteV2.parseSpriteV2(PPTSpriteV2.fromBase64(bundle.sprites[state.spriteKey].static)).frameCount;
   for (const step of state.steps) if (step.frameIndex >= frames) throw new Error(`${key}: frame index outside Sprite v2`);
 }
-if (!visiblePixels || !blueTintDiff) throw new Error("decoded sprite pixels or team tint missing");
+if (!visiblePixels || blueTintDiff) throw new Error("original source pixels were changed by team recoloring");
 const crypto = require("node:crypto");
 const bubbleEntry = bundle.effects && bundle.effects.bubble;
 if (!bubbleEntry || !bubbleEntry.static) throw new Error("original Bubble00 effect asset missing");
@@ -97,4 +97,4 @@ const scan=Buffer.alloc(sheetH*(1+sheetW*4));
 for(let y=0;y<sheetH;y++){const dst=y*(1+sheetW*4);scan[dst]=0;Buffer.from(sheet.buffer,sheet.byteOffset+y*sheetW*4,sheetW*4).copy(scan,dst+1);}
 const png=Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),pngChunk("IHDR",ihdr),pngChunk("IDAT",deflateSync(scan)),pngChunk("IEND",Buffer.alloc(0))]);
 console.log("PPT_SPRITE_PREVIEW_BASE64="+png.toString("base64"));
-console.log(JSON.stringify({sprites:names.length,totalFrames,visiblePixels,blueTintChangedBytes:blueTintDiff,states:Object.keys(bundle.states)},null,2));
+console.log(JSON.stringify({sprites:names.length,totalFrames,visiblePixels,recoloredBytes:blueTintDiff,states:Object.keys(bundle.states)},null,2));
