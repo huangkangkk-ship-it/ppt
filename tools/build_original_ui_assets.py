@@ -11,8 +11,8 @@ EXTRA_FILES={
     "Etc/BtCancel.bin","Etc/BtYes.bin","Etc/BtNo.bin",
 }
 REQUIRED=(
-    "LoginStage/CAStage","LoginStage/LO_LogTable00","LoginStage/LO_BtLogOk",
-    "Lobby/CAStageRenew","Lobby/LB_Img","Lobby/LB_Bt_T_CreateRenew",
+    "LoginStage/CAStage","LoginStage/CAStage","LoginStage/LO_LogTable00","LoginStage/LO_BtLogOk",
+    "Lobby/CAStageRenew","Lobby/CAStageRenew","Lobby/LB_Img","Lobby/LB_Bt_T_CreateRenew",
     "Lobby/Dlg_Creat","Lobby/TextBox",
     "Prepare/CAStage","Prepare/Dlg_PRE-RoominfoRenew",
     "Prepare/PRE_Bt_Ready","Prepare/PRE_Bt_Start","Prepare/PRE_Img",
@@ -32,15 +32,22 @@ def main():
         if not rel.casefold().endswith(".bin") or not (rel.startswith(PREFIXES) or rel in EXTRA_FILES):
             continue
         raw=(archive/rel).read_bytes()
+        digest=hashlib.sha256(raw).hexdigest()
+        if entry.get("sha256") and digest!=entry["sha256"]:
+            raise SystemExit("Original SHA-256 mismatch: "+rel)
+        key=rel[:-4].replace("/","__")
+        if raw.startswith(b"\\xff\\xd8\\xff"):
+            assets[key]={
+                "name":rel[:-4],"format":"jpeg",
+                "imageData":"data:image/jpeg;base64,"+base64.b64encode(raw).decode("ascii"),
+                "source":{"path":"fx/"+rel,"sha256":digest,"bytes":len(raw)},
+            }
+            continue
         if len(raw)<16:
             skipped.append({"path":rel,"prefixHex":raw[:24].hex()}); continue
         frame_count,version,atlas_count=struct.unpack_from("<3I",raw,0)
         if version!=2 or frame_count<1 or atlas_count<1:
             skipped.append({"path":rel,"prefixHex":raw[:24].hex()}); continue
-        digest=hashlib.sha256(raw).hexdigest()
-        if entry.get("sha256") and digest!=entry["sha256"]:
-            raise SystemExit("Original SHA-256 mismatch: "+rel)
-        key=rel[:-4].replace("/","__")
         assets[key]={
             "name":rel[:-4],"static":base64.b64encode(raw).decode("ascii"),
             "adjust":None,"frameCount":frame_count,
