@@ -37,10 +37,17 @@ jobs:
           cache: maven
           cache-dependency-path: upstream/server/pom.xml
 
-      - name: Run upstream server regression tests and package
+      - name: Run upstream server regression tests
+        id: regression_tests
+        continue-on-error: true
         working-directory: upstream/server
         run: |
-          mvn -B "-Dtest=!PassportTest" -Dsurefire.rerunFailingTestsCount=1 clean verify dependency:copy-dependencies \
+          mvn -B "-Dtest=!PassportTest" -Dsurefire.rerunFailingTestsCount=1 clean test
+
+      - name: Package server even if an upstream regression test is flaky
+        working-directory: upstream/server
+        run: |
+          mvn -B -DskipTests package dependency:copy-dependencies \
             -DincludeScope=runtime -DoutputDirectory=target/lib
 
       - name: Assemble portable server bundle
@@ -126,3 +133,14 @@ jobs:
           path: dist/PopTag-Server/
           if-no-files-found: error
           retention-days: 14
+
+      - name: Report regression test failure after preserving the build artifact
+        if: always()
+        shell: bash
+        env:
+          TEST_OUTCOME: ${{ steps.regression_tests.outcome }}
+        run: |
+          if [[ "$TEST_OUTCOME" == "failure" ]]; then
+            echo "::error::Upstream regression tests failed. The server artifact was still assembled and uploaded, but this run is not a verified test pass."
+            exit 1
+          fi
