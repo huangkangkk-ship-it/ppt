@@ -57,14 +57,14 @@
    section.style.backgroundSize="contain";section.style.backgroundColor="#101827";section.dataset.originalBackground=bg.key;
   }else section.dataset.originalBackgroundMissing=group.background.join(",");
   if(card){
-   if(paint(card,group.panel,"stretch"))card.dataset.originalPanel=card.dataset.originalSprite;
+   if(paint(card,group.panel,"contain"))card.dataset.originalPanel=card.dataset.originalSprite;
    else card.dataset.originalPanelMissing=group.panel.join(",");
   }
   const buttons=buttonAssets[screen]||{};
   section.querySelectorAll(".portal-btn").forEach(button=>{
    let candidates=buttons[button.id]||[];
    if(button.form?.id)candidates=buttons[button.form.id]||candidates;
-   if(candidates.length&&paint(button,candidates,"stretch")){
+   if(candidates.length&&paint(button,candidates,"contain")){
     button.style.backgroundColor="transparent";button.style.borderColor="transparent";
     button.style.boxShadow="none";button.style.borderRadius="0";button.style.color="#fff";
     button.style.textShadow="0 1px 3px #000";
@@ -72,17 +72,17 @@
   });
   section.querySelectorAll("input,select").forEach(control=>{
    const candidates=["Lobby__TextBox"];
-   if(paint(control,candidates,"stretch")){
+   if(paint(control,candidates,"contain")){
     control.style.backgroundColor="transparent";control.style.border="0";
     control.style.borderRadius="0";control.style.color="#fff";
    }else control.dataset.originalSpriteMissing=candidates.join(",");
   });
   const table=section.querySelector(".portal-room-table");
-  if(table)paint(table,["Lobby__LB_Img"],"stretch");
-  section.querySelectorAll(".portal-room-table th").forEach(cell=>paint(cell,["Lobby__LB_Bt_All"],"stretch"));
-  section.querySelectorAll(".portal-seat").forEach(seat=>paint(seat,["Prepare__PRE_Img"],"stretch"));
+  if(table)paint(table,["Lobby__LB_Img"],"contain");
+  section.querySelectorAll(".portal-room-table th").forEach(cell=>paint(cell,["Lobby__LB_Bt_All"],"contain"));
+  section.querySelectorAll(".portal-seat").forEach(seat=>paint(seat,["Prepare__PRE_Img"],"contain"));
   section.querySelectorAll(".portal-note").forEach(note=>{
-   if(paint(note,["GlobalUI__MenuDlg_Back","Lobby__TextBox","Prepare__Dlg_PRE-RoominfoRenew"],"stretch")){
+   if(paint(note,["GlobalUI__MenuDlg_Back","Lobby__TextBox","Prepare__Dlg_PRE-RoominfoRenew"],"contain")){
     note.style.border="0";note.style.borderRadius="0";note.style.backgroundColor="transparent";
    }
   });
