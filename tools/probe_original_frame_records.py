@@ -13,12 +13,6 @@ TABLES = {
     "EmoTE": "EmoTE/ObjectTable/EmoTEObjectTable.bin",
     "fx": "fx/ObjectTable/ObjectTable.bin",
 }
-TARGETS = {
-    "fx": ("Character/C00_A", "Walk Down"),
-    "CharTE": ("Character/C00_A", "Walk Down"),
-    "EmoTE": ("Character/C00_EmotionA001", "Stand"),
-}
-
 def u32(b, p): return struct.unpack_from("<I", b, p)[0]
 def read_s(b, p):
     n=u32(b,p); p+=4
@@ -56,25 +50,37 @@ def main():
             "field_semantics":"unknown; raw values only","samples":{}}
     for group,rel in TABLES.items():
         objs=parse_table((root/rel).read_bytes())
-        target_name,target_action=TARGETS[group]
-        found=next((o for o in objs if o["name"]==target_name),None)
-        if found is None and group=="EmoTE":
-            found=next((o for o in objs if o["name"].startswith("Character/") and o["actions"]),None)
-        act=next((x for x in found["actions"] if x["action"]==target_action),None) if found else None
-        if act is None and found and found["actions"]: act=found["actions"][0]
-        if act is None: raise ValueError(f"sample action not found for {group}")
         manifest=json.loads((root/group/"_idd_manifest.json").read_text())
-        by_name={e["file"].replace("\\","/").casefold():e for e in manifest["entries"]}
+        by_name={e["file"].replace("\\\\","/").casefold():e for e in manifest["entries"]}
+        # Select a real object/action from this resource revision, not a guessed
+        # hard-coded name. Prefer Character objects with the most frame records.
+        choices=[]
+        for obj in objs:
+            for candidate in obj["actions"]:
+                linked_suffixes=[]
+                for suffix in ("LayerStatic","LayerAdjust"):
+                    rel=(candidate["resource"]+suffix+".bin")
+                    if rel.casefold() in by_name and (root/group/rel).is_file():
+                        linked_suffixes.append(suffix)
+                if linked_suffixes:
+                    priority=0 if obj["name"].startswith("Character/") else 1
+                    choices.append((priority,-candidate["frame_count"],obj["name"],candidate["action"],obj,candidate,linked_suffixes))
+        if not choices:
+            raise ValueError(f"no action with linked layer files found for {group}")
+        choices.sort(key=lambda x:(x[0],x[1],x[2],x[3]))
+        _,_,_,_,found,act,present=choices[0]
         linked=[]
         for suffix in ("LayerStatic","LayerAdjust"):
-            path=group+"/"+act["resource"]+suffix+".bin"
-            f=root/path
-            if not f.is_file(): continue
-            data=f.read_bytes(); entry=by_name.get((act["resource"]+suffix+".bin").casefold())
+            if suffix not in present: continue
+            rel=act["resource"]+suffix+".bin"
+            path=group+"/"+rel
+            data=(root/group/rel).read_bytes()
+            entry=by_name.get(rel.casefold())
+            digest=hashlib.sha256(data).hexdigest()
             words=[u32(data,i) for i in range(0,min(len(data),64)-3,4)]
-            linked.append({"path":path,"size":len(data),"sha256":hashlib.sha256(data).hexdigest(),
+            linked.append({"path":path,"size":len(data),"sha256":digest,
                            "manifest_sha256":entry.get("sha256") if entry else None,
-                           "matches_manifest":hashlib.sha256(data).hexdigest()==entry.get("sha256") if entry else None,
+                           "matches_manifest":digest==entry.get("sha256") if entry else None,
                            "first_64_bytes_hex":data[:64].hex(),"first_16_u32_le":words})
         report["samples"][group]={"object":found["name"],"action":act["action"],
             "resource":act["resource"],"frame_count":act["frame_count"],
