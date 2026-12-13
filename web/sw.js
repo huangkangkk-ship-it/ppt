@@ -7,6 +7,7 @@ const APP_FILES = [
   "./sprite-v2.js",
   "./original-sprites.js",
   "./original-characters.js",
+  "./original-map-tiles.js",
   "./manifest.webmanifest",
   "./icon.svg"
 ];
