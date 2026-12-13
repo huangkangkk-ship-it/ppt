@@ -10,6 +10,17 @@
 - 随包提供 Java 运行环境 `runtime/bin/java.exe`，经 PE 检查为 **Windows x64（PE32+）**；游戏 `CA.exe` 则为 **Windows x86（PE32）**。在 ARM64 安卓上通过 Winlator 运行时，Java 需要 Box64，32 位客户端还需要相应的 x86/WoW64 兼容支持。
 - `CA.exe` 是 PE32、Intel i386 的 32 位 Windows GUI 程序，大小约 7.3 MB。
 
+## 客户端二进制依赖审查
+
+对上游 Release 包进行 SHA-256 校验后，CI 只提取并检查了文件头和 DLL 导入表，没有把游戏二进制或资源上传到仓库：
+
+- `client/CA.exe`：PE32、Intel i386、Windows GUI。
+- `runtime/bin/java.exe`：PE32+、x86-64、Windows 控制台程序。
+- 客户端目录中的 `D3D9.dll`、`d3dx9_30.dll`、`binkw32.dll`、`nmco3.dll`、`DWK.dll`、`Mss32.dll`、`ijl15.dll` 等 DLL 均为 32 位 PE。
+- `CA.exe` 的静态导入包含 `DDRAW.dll`、`DINPUT8.dll`、`WINMM.dll`、`WS2_32.dll` 等。整合包还包含本地 `D3D9.dll` 和 `d3dx9_30.dll`，所以仅凭静态导入表不能断定游戏最终采用哪一种图形渲染路径。
+
+由此确认，Winlator 容器必须同时满足 x64 Java 与 x86 客户端/DLL 的兼容要求。启动器现在会在启动前检查关键客户端 DLL 是否齐全，避免因漏解压依赖而直接闪退。
+
 ## 原版启动过程
 
 1. `Start.cmd` 只负责调用 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0Start.ps1"`。
