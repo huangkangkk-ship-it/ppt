@@ -1,32 +1,26 @@
 "use strict";
-(()=> {
+(()=>{
  const data=window.PPT_ORIGINAL_UI_ASSETS;
  const decoder=window.PPTSpriteV2;
  if(!data?.assets||!decoder){document.documentElement.dataset.originalUi="missing";return;}
  const cache=new Map();
  function frame(candidates){
   for(const key of candidates){
-   const entry=data.assets[key];
-   if(!entry)continue;
+   const entry=data.assets[key];if(!entry)continue;
    if(!cache.has(key)){
-    try{
-     const sprite=decoder.buildAnimations({sprites:{asset:{static:entry.static,adjust:entry.adjust||null}}},"original",1).asset;
-     cache.set(key,sprite.canvases[0]);
-    }catch(error){console.warn("Original UI sprite decode failed",key,error);}
+    try{const sprite=decoder.buildAnimations({sprites:{asset:{static:entry.static,adjust:entry.adjust||null}}},"original",1).asset;cache.set(key,sprite.canvases[0]);}
+    catch(error){console.warn("Original UI sprite decode failed",key,error);}
    }
    if(cache.has(key))return {key,canvas:cache.get(key)};
   }
   return null;
  }
  function paint(element,candidates,mode="contain"){
-  if(!element)return false;
-  const item=frame(candidates);if(!item)return false;
+  if(!element)return false;const item=frame(candidates);if(!item)return false;
   element.style.backgroundImage="url("+item.canvas.toDataURL("image/png")+")";
-  element.style.backgroundRepeat="no-repeat";
-  element.style.backgroundPosition="center";
+  element.style.backgroundRepeat="no-repeat";element.style.backgroundPosition="center";
   element.style.backgroundSize=mode==="stretch"?"100% 100%":"contain";
-  element.dataset.originalSprite=item.key;
-  return true;
+  element.dataset.originalSprite=item.key;return true;
  }
  const characterCache=new Map();
  function setSeatAvatar(element,index){
@@ -45,36 +39,41 @@
   create:{background:["Lobby__CAStageRenew","Lobby__CAStage"],panel:["Lobby__Dlg_Creat","Lobby__Dlg_LB-NMCreate"],buttons:["Lobby__LB_Bt_T_CreateRenew"]},
   room:{background:["Prepare__Dlg_PRE-RoominfoRenew","Prepare__Dlg_PRE-NMRoominfo","Lobby__CAStageRenew"],panel:["Prepare__Dlg_PRE-RoominfoRenew","Prepare__Dlg_PRE-NMRoominfo"],buttons:["Prepare__PRE_Bt_Roominfo","Prepare__PRE_Bt_Selectmap"]}
  };
+ const screenIds={login:"loginScreen",lobby:"lobbyScreen",create:"createScreen",room:"roomScreen"};
  function apply(screen){
-  const group=groups[screen]||groups.login;
-  const portal=document.getElementById("portal");
-  const card=document.querySelector("#"+({login:"loginScreen",lobby:"lobbyScreen",create:"createScreen",room:"roomScreen"}[screen])+" .portal-card");
-  const section=document.getElementById(({login:"loginScreen",lobby:"lobbyScreen",create:"createScreen",room:"roomScreen"}[screen]));
-  const bg=frame(group.background);
-  if(bg){portal.style.backgroundImage="url("+bg.canvas.toDataURL("image/png")+")";portal.style.backgroundSize="cover";portal.style.backgroundPosition="center";portal.dataset.originalBackground=bg.key;}
+  const group=groups[screen]||groups.login,section=document.getElementById(screenIds[screen]||screenIds.login);
+  if(!section)return;
+  const card=section.querySelector(".portal-card"),bg=frame(group.background),portal=document.getElementById("portal");
+  if(bg){
+   section.style.backgroundImage="url("+bg.canvas.toDataURL("image/png")+")";
+   section.style.backgroundRepeat="no-repeat";section.style.backgroundPosition="center";
+   section.style.backgroundSize="cover";section.dataset.originalBackground=bg.key;
+  }
   if(card){paint(card,group.panel,"stretch");card.dataset.originalPanel=card.dataset.originalSprite||"";}
-  const buttons=[...section.querySelectorAll(".portal-btn")];
-  buttons.forEach((button,index)=>{
-   const candidates=group.buttons.concat(["GlobalUI__BtLobby","GlobalUI__BtMenu"]);
-   paint(button,candidates,"stretch");
-   button.style.backgroundColor="transparent";
-   button.style.borderColor="transparent";
-   button.style.boxShadow="none";
-   button.style.borderRadius="0";
-   button.style.color="#fff";
-   button.style.textShadow="0 1px 3px #000";
+  section.querySelectorAll(".portal-btn").forEach(button=>{
+   const specific=button.id==="createRoomBtn"?["Lobby__LB_Bt_T_CreateRenew"]:
+    button.id==="launchBtn"?["Prepare__PRE_Bt_Roominfo"]:
+    button.id==="cancelCreateBtn"||button.id==="leaveRoomBtn"?["GlobalUI__BtBack"]:
+    button.id==="changeNameBtn"?["GlobalUI__BtMenu"]:group.buttons;
+   if(paint(button,specific.concat(group.buttons,["GlobalUI__BtLobby","GlobalUI__BtMenu"]),"stretch")){
+    button.style.backgroundColor="transparent";button.style.borderColor="transparent";
+    button.style.boxShadow="none";button.style.borderRadius="0";button.style.color="#fff";
+    button.style.textShadow="0 1px 3px #000";
+   }
   });
   section.querySelectorAll("input,select").forEach(control=>{
-   control.style.backgroundImage="none";
-   control.style.backgroundColor="rgba(7,18,31,.72)";
-   control.style.border="1px solid rgba(255,255,255,.55)";
-   control.style.borderRadius="0";
-   control.style.color="#fff";
+   if(paint(control,["Etc__TextBox","Lobby__TextBox","GlobalUI__Dlg_Back"],"stretch")){
+    control.style.backgroundColor="transparent";control.style.border="0";
+    control.style.borderRadius="0";control.style.color="#fff";
+   }
   });
+  const table=section.querySelector(".portal-room-table");
+  if(table)paint(table,["Lobby__LB_Img","Lobby__Dlg_LB-RoomInfoImg"],"stretch");
+  section.querySelectorAll(".portal-room-table th").forEach(cell=>paint(cell,["Lobby__LB_Bt_All","Lobby__LB_Img"],"stretch"));
+  section.querySelectorAll(".portal-seat").forEach((seat,index)=>{if(index>0)paint(seat,["Prepare__Dlg_PRE-RoominfoRenew","Lobby__ReadyBox"],"stretch");});
+  portal.dataset.originalUiScreen=screen;
  }
- function show(name){
-  apply(({loginScreen:"login",lobbyScreen:"lobby",createScreen:"create",roomScreen:"room"})[name]||"login");
- }
+ function show(name){apply(({loginScreen:"login",lobbyScreen:"lobby",createScreen:"create",roomScreen:"room"})[name]||"login");}
  window.PPTOriginalPortalUI={show,setSeatAvatar,assetCount:Object.keys(data.assets).length,source:data.source};
  document.documentElement.dataset.originalUi="loaded";
  window.addEventListener("DOMContentLoaded",()=>show("loginScreen"),{once:true});
