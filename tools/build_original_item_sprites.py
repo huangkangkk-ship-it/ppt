@@ -54,10 +54,10 @@ def main() -> int:
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
-        "/* Lossless original PopTag pickup sprites; source bytes and manifest SHA-256 retained. */\\n"
+        "/* Lossless original PopTag pickup sprites; source bytes and manifest SHA-256 retained. */\n"
         "window.PPT_ORIGINAL_ITEMS = "
         + json.dumps(bundle, ensure_ascii=False, separators=(",", ":"))
-        + ";\\n",
+        + ";\n",
         encoding="utf-8",
     )
     print(json.dumps({
