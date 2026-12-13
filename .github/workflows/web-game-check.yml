@@ -118,9 +118,9 @@ jobs:
           assert 'data-dir="up"' in html and 'id="bombBtn"' in html
           assert 'p.blinkStartedAt' in html and 'key="blink"' in html
           bundle_text = Path("web/original-sprites.js").read_text()
-          match = re.search(r"window\\.PPT_ORIGINAL_SPRITES\\s*=\\s*(\\{.*\\});?\\s*$", bundle_text, re.S)
-          assert match, "Original sprite bundle JSON not found"
-          bundle = json.loads(match.group(1))
+          assert "window.PPT_ORIGINAL_SPRITES = " in bundle_text
+          bundle_json = bundle_text.split("window.PPT_ORIGINAL_SPRITES = ", 1)[1].strip().rstrip(";")
+          bundle = json.loads(bundle_json)
           blink = bundle["states"]["blink"]
           assert blink["spriteKey"] == "blink" and blink["steps"]
           import base64, struct
