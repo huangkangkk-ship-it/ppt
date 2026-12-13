@@ -171,7 +171,7 @@ function spawn(){
  bombs=[];flames=[];items=[];boxBreaks=[];initialGroundItems.forEach(entry=>{const type=gameItemType(entry.itemType);if(type)items.push({x:entry.col,y:entry.row,type});});round++;winner="";say(selectedMapName+" 原版地图开战！保护队友，击败红队。");
 }
 function gameItemType(itemType){return itemType===0?"extra":itemType===1?"power":itemType===2||itemType===3?"speed":null;}
-function player(x,y,team,human=false,character="C00"){let p=center(x,y);return {x:p.x,y:p.y,team,human,character:originalCharacterSets[character]?character:"C00",alive:true,speed:human?2.8:2.1,bombMax:1,bombCount:0,power:2,shield:0,moveTimer:0,aiTimer:0,target:null,face:"down",moving:false,pushTarget:null,pushHoldMs:0,spriteStartedAt:performance.now(),blinkAt:performance.now()+2200+Math.random()*2600,blinkStartedAt:0,deadAt:0,celebrate:false,invuln:1000};}
+function player(x,y,team,human=false,character="C00"){let p=center(x,y);return {x:p.x,y:p.y,team,human,character,alive:true,speed:human?2.8:2.1,bombMax:1,bombCount:0,power:2,shield:0,moveTimer:0,aiTimer:0,target:null,face:"down",moving:false,pushTarget:null,pushHoldMs:0,spriteStartedAt:performance.now(),blinkAt:performance.now()+2200+Math.random()*2600,blinkStartedAt:0,deadAt:0,celebrate:false,invuln:1000};}
 function walkable(x,y,who){
  if(!inside(x,y)||map[y][x]!==0)return false;
  return !bombs.some(b=>b.x===x&&b.y===y&&!(b.owner===who&&b.ownerCanPass));
@@ -310,7 +310,7 @@ function draw(){
   const characterStates=characterBundle?.states||window.PPT_ORIGINAL_SPRITES.states;
   const state=characterStates[key];
   const spriteKey=state?state.spriteKey:key;
-  const characterSet=originalCharacterSets[p.character]||originalSpriteSets;
+  const characterSet=p.character==="C00"?originalSpriteSets:originalCharacterSets[p.character];
   const set=characterSet&&characterSet[p.team];
   const anim=set&&set[spriteKey];
   let sprite=null;
@@ -355,8 +355,11 @@ document.getElementById("bombBtn").addEventListener("pointerdown",e=>{e.preventD
 document.querySelectorAll("[data-dir]").forEach(btn=>{let d=btn.dataset.dir;btn.addEventListener("pointerdown",e=>{e.preventDefault();touchDirs.add(d);btn.setPointerCapture?.(e.pointerId);});["pointerup","pointercancel","lostpointercapture"].forEach(ev=>btn.addEventListener(ev,()=>touchDirs.delete(d)));});
 window.addEventListener("keydown",e=>{let k=e.key.length===1?e.key.toLowerCase():e.key;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," ","w","a","s","d"].includes(k))e.preventDefault();keys[k]=true;if(k===" ")placeBomb(players.find(p=>p.human));if(k==="Escape")togglePause();});
 window.addEventListener("keyup",e=>{let k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false;});
+function clearGameInput(){keys={};touchDirs.clear();}
+window.addEventListener("blur",clearGameInput);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)clearGameInput();});
 document.getElementById("menuNote").textContent="已加载 "+(window.PPT_ORIGINAL_MAP_CATALOG?.mapCount||0)+" 张地图模板；可选 "+document.getElementById("mapSelect").options.length+" 张原版地图（含不同尺寸）。原版图块资源 "+(window.PPT_ORIGINAL_MAP_THEME_ASSETS?.spriteCount||0)+" 个。";
-document.getElementById("helpBtn").addEventListener("click",()=>{overlay.querySelector("h1").textContent="操作说明";overlay.querySelector("p").innerHTML="电脑：WASD / 方向键移动，空格放泡泡，Esc暂停。<br>手机：左侧方向键移动，右侧按钮放泡泡。<br>蓝队是你和蓝色队友，红队是敌方人机。";document.getElementById("startBtn").textContent="开始游戏";});
+document.getElementById("helpBtn").addEventListener("click",()=>{overlay.querySelector("h1").textContent="操作说明";overlay.querySelector("p").innerHTML="电脑：WASD 或方向键移动，空格放泡泡，Esc暂停/继续。<br>手机：按住左侧方向键持续移动，点按右侧“放泡泡”按钮；松开方向键停止。<br>泡泡约2.1秒后爆炸，火焰会沿四个方向延伸；躲开爆炸范围。<br>蓝队是你和蓝色队友，红队是敌方人机。";document.getElementById("startBtn").textContent="开始游戏";});
 makeMap();configureCanvas();draw();requestAnimationFrame(loop);
 window.addEventListener("resize",configureCanvas);
 if("serviceWorker" in navigator && location.protocol!=="file:") navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(err=>console.warn("Offline cache registration failed:",err));
