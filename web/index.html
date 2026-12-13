@@ -195,7 +195,7 @@ function draw(){
   const originalGround=originalCell?.groundName?originalMapRuntime.frame(originalCell.groundName,"Default",performance.now()):null;
   if(originalGround)ctx.drawImage(originalGround,px,py,T,T);else if(ground)ctx.drawImage(ground,px,py,T,T);else{ctx.fillStyle=(x+y)%2?"#477d65":"#51876b";ctx.fillRect(px,py,T,T);}
   const blockKey=mapBlockKeys[y]?.[x];
-  const blockStillExists=originalCell?.blockName&&(map[y][x]!==0||originalCell.kind==="PASSABLE");
+  const blockStillExists=originalMapRuntime?.shouldDrawBlock(originalCell,map[y][x]);
   const originalBlock=blockStillExists?originalMapRuntime.frame(originalCell.blockName,"Default",performance.now()):null;
   if(originalBlock)ctx.drawImage(originalBlock,px+(T-originalBlock.width)/2,py+T-originalBlock.height);
   else if(blockKey){
