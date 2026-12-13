@@ -10,6 +10,16 @@ require("../web/original-items.js");
 const crypto = require("node:crypto");
 const itemBundle = global.PPT_ORIGINAL_ITEMS;
 if (!itemBundle || itemBundle.schema !== "ppt/original-item-sprites@1") throw new Error("original pickup sprite bundle missing");
+const itemRules = itemBundle.itemRules;
+if (!itemRules || itemRules.items.length !== 143 || itemRules.headerDropPercent !== 60 || itemRules.poolSize !== 32768 || itemRules.maxPoolCursor !== 32767 || itemRules.emptyItem !== 255)
+  throw new Error("original ItemAttr rules metadata mismatch");
+const itemAttrBytes = PPTSpriteV2.fromBase64(itemRules.sourceData);
+if (crypto.createHash("sha256").update(itemAttrBytes).digest("hex") !== itemRules.sha256)
+  throw new Error("original ItemAttr source SHA-256 mismatch");
+const firstDropItems = itemRules.items.slice(0, 3);
+if (firstDropItems.map(x => x.name).join(",") !== "Item/ItemBomb,Item/ItemFire,Item/ItemRoller" || firstDropItems.map(x => x.weight).join(",") !== "3650,2800,2000")
+  throw new Error("original Bomb/Fire/Roller item weights mismatch");
+if (itemRules.items.filter(x => x.weight > 0).length !== 23) throw new Error("original positive item weight count mismatch");
 for (const key of ["power", "speed", "extra"]) {
   const entry = itemBundle.sprites[key];
   if (!entry || !entry.static) throw new Error(`original pickup sprite missing: ${key}`);
