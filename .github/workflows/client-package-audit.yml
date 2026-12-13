@@ -97,8 +97,7 @@ jobs:
             'java.exe',
             'bnbemu.MainKt',
             '/serveronly',
-            'Server-only smoke test cannot continue without both ports.',
-            'MAXWAIT=20',
+            'caller will verify listening ports.',
             'cmd.exe /d /c'
           )
           foreach ($token in $required) {
@@ -156,7 +155,12 @@ jobs:
             Get-Content (Join-Path $root "logs/winlator-server.log") -Tail 100 -ErrorAction SilentlyContinue
             throw "Winlator BAT failed in native Windows server-only smoke test: exit $exitCode"
           }
-          $ports = @(Get-NetTCPConnection -State Listen -LocalPort 3838,47611 -ErrorAction SilentlyContinue | Select-Object -ExpandProperty LocalPort -Unique)
+          $ports = @()
+          for ($i = 0; $i -lt 30; $i++) {
+            $ports = @(Get-NetTCPConnection -State Listen -LocalPort 3838,47611 -ErrorAction SilentlyContinue | Select-Object -ExpandProperty LocalPort -Unique)
+            if ((3838 -in $ports) -and (47611 -in $ports)) { break }
+            Start-Sleep -Seconds 1
+          }
           if ((3838 -notin $ports) -or (47611 -notin $ports)) {
             Get-Content (Join-Path $root "logs/winlator-server.log") -Tail 100 -ErrorAction SilentlyContinue
             throw "Winlator BAT did not start both expected server ports."
