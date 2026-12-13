@@ -29,9 +29,10 @@ The playable Canvas prototype now uses selected original assets rather than only
 - Original Bubble00 bomb and explosion animation.
 - Original pickup sprites for `fx/Item/MaxPower.bin`, `Skate.bin`, and `Bomb.bin`, with upstream SHA-256 values checked by the Node validation script.
 - Original Tile00 Grass00, Road00, BoxGray, Tree00, HouseBlue, Fountain00, Windmill, and Herb00 map graphics, with BoxGray break, fountain, windmill, and herb timing sourced from ObjectTable.
-- Original source bytes are embedded losslessly in `original-sprites.js`, `original-characters.js`, and `original-map-tiles.js`. Gameplay rendering uses the identity palette so the original source pixels are not recolored.
+- Original `fx/Item/MaxPower.bin`, `Skate.bin`, and `Bomb.bin` pickup sprites for firepower, speed, and extra-bomb drops; each embedded byte stream is checked against the upstream manifest SHA-256.
+- Original source bytes are embedded losslessly in `original-sprites.js`, `original-characters.js`, `original-map-tiles.js`, and `original-items.js`. Gameplay rendering uses the identity palette so the original source pixels are not recolored.
 
-This is still a focused original-art port, not a complete PopTag recreation. The arena layout is procedural rather than reconstructed from original level files. Other map themes, all characters and effects, full item art, audio, menus, online services, and the original client rules remain incomplete.
+This is still a focused original-art port, not a complete PopTag recreation. The arena layout is procedural rather than reconstructed from original level files. Other map themes, all characters and effects, additional item art, audio, menus, online services, and the original client rules remain incomplete.
 
 ## Next technical milestones
 
