@@ -61,6 +61,6 @@ Winlator 基于 Wine 的 Windows 兼容环境。原版入口并不是直接运�
 
 ## 实验性替代入口
 
-本仓库提供 [Start-Winlator.bat](Start-Winlator.bat)，尝试绕过 PowerShell：先运行随包 x64 Java 做预检，再启动本地服务端，并等待 TCP 3838 与 47611 两个端口都监听后启动原版客户端。将该文件复制到整合包根目录（与 `Start.cmd` 同一层）后，在 Winlator 中运行。服务端输出记录在 `logs/winlator-server.log`。
+本仓库提供 [Start-Winlator.bat](Start-Winlator.bat)，尝试绕过 PowerShell：先运行随包 x64 Java 做预检，再启动本地服务端，并等待 TCP 3838、4848、4849、47611 四个端口全部监听后启动原版客户端；Windows CI 另行检查 UDP 3839、4849、4151–4160。将该文件复制到整合包根目录（与 `Start.cmd` 同一层）后，在 Winlator 中运行。服务端输出记录在 `logs/winlator-server.log`。
 
-**限制：** 该 BAT 尚未在真实安卓手机上验证；端口检测只能确认 TCP 监听，不能证明游戏客户端 GUI 已成功渲染或已登录。Winlator 必须能运行随包 Windows x64 Java 和 32 位 x86 客户端。它是用于定位问题的实验脚本，不是已验证的 Android 移植。
+**限制：** 该 BAT 尚未在真实安卓手机上验证；端口检测只能确认服务端网络监听，不能证明游戏客户端 GUI 已成功渲染或已登录。Winlator 必须能运行随包 Windows x64 Java 和 32 位 x86 客户端。它是用于定位问题的实验脚本，不是已验证的 Android 移植。
