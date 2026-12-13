@@ -31,6 +31,7 @@
    button.addEventListener("click",()=>{currentRoom=room;ready=true;renderRoom();show("roomScreen");});
    action.append(button);row.append(action);body.append(row);
   });
+  window.PPTOriginalPortalUI?.show("lobbyScreen");
  }
  function enterLobby(){
   $("welcomeName").textContent=nickname+"，欢迎回来";
