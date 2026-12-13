@@ -101,7 +101,6 @@ def main() -> int:
         "tables": {},
     }
 
-    layer_pattern = re.compile(r"^(.*?)(?:_?[A-Za-z0-9]*Layer(?:Static|Adjust))$", re.IGNORECASE)
     for archive, rel in TABLES.items():
         path = root / rel
         data = path.read_bytes()
@@ -112,10 +111,14 @@ def main() -> int:
         for entry in manifest["entries"]:
             file_rel = entry["file"].replace("\\", "/")
             stem = file_rel[:-4] if file_rel.lower().endswith(".bin") else file_rel
-            match = layer_pattern.match(stem)
-            if not match:
-                continue
-            resource_name = match.group(1).casefold()
+            match = re.match(r"^(.*)_([A-Z])Layer(?:Static|Adjust)$", stem, re.IGNORECASE)
+            if match:
+                resource_name = match.group(1).casefold()
+            else:
+                match = re.match(r"^(.*)Layer(?:Static|Adjust)$", stem, re.IGNORECASE)
+                if not match:
+                    continue
+                resource_name = match.group(1).casefold()
             asset_path = root / archive / file_rel
             asset_data = asset_path.read_bytes()
             words = [u32(asset_data, i) for i in range(0, min(len(asset_data), 32) - 3, 4)]
