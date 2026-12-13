@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Losslessly collect every Sprite v2 tile layer referenced by original map templates."""
+"""Losslessly collect original Sprite v2 resources referenced by all map ObjectTable actions."""
 from __future__ import annotations
 import argparse, base64, hashlib, json, re, struct
 from pathlib import Path
 from build_original_map_layout import read_object_names, read_tile_info, decode_map
+from build_original_map_tiles import read_leaf_actions
 
 def main() -> int:
     parser = argparse.ArgumentParser()
@@ -30,48 +31,82 @@ def main() -> int:
         decoded = decode_map(map_path.read_bytes(), object_names, tile_info, require_sprite_mapping=False)
         for cell in decoded["cells"]:
             for object_id in (cell["groundObjectId"], cell["blockObjectId"]):
-                if object_id >= 0 and object_id < len(object_names):
+                if 0 <= object_id < len(object_names):
                     name = object_names[object_id]
                     if name.startswith("Tile") and "/" in name:
                         referenced.add(name)
-    sprites, missing = {}, []
+
+    resources, objects, missing = {}, {}, []
     total_original_bytes = 0
-    for name in sorted(referenced):
-        object_group, leaf = name.split("/", 1)
-        theme = object_group.split("_", 1)[0]
-        if "/" in leaf or not re.fullmatch(r"[A-Za-z0-9_ -]+", leaf):
-            missing.append({"object": name, "reason": "unsupported resource path"})
-            continue
-        rel = f"{theme}/{leaf}.bin"
-        if rel.casefold() not in entries:
-            rel = by_theme_and_stem.get((theme.casefold(), norm(leaf)), rel)
-        path = fx / rel
+    def load_resource(resource_name: str):
+        nonlocal total_original_bytes
+        rel = resource_name if resource_name.casefold().endswith(".bin") else resource_name + ".bin"
+        rel = rel.replace("\\\\", "/")
         meta = entries.get(rel.casefold())
-        if not path.is_file() or meta is None:
-            missing.append({"object": name, "resource": rel, "reason": "sprite file not found"})
-            continue
+        if meta is None and "/" in rel:
+            folder, filename = rel.rsplit("/", 1)
+            rel = by_theme_and_stem.get((folder.casefold(), norm(Path(filename).stem)), rel)
+            meta = entries.get(rel.casefold())
+        path = fx / rel
+        if meta is None or not path.is_file():
+            return None
         raw = path.read_bytes()
         digest = hashlib.sha256(raw).hexdigest()
         if digest != meta["sha256"]:
             raise ValueError(f"Source SHA-256 mismatch: {rel}")
         if len(raw) < 16:
-            missing.append({"object": name, "resource": rel, "reason": "not a Sprite v2 file"})
-            continue
+            return None
         frame_count, version, atlas_count = struct.unpack_from("<3I", raw)
         if version != 2 or frame_count < 1 or atlas_count < 1:
-            missing.append({"object": name, "resource": rel, "reason": "unsupported sprite header"})
-            continue
-        total_original_bytes += len(raw)
-        sprites[name] = {"static": base64.b64encode(raw).decode("ascii"), "adjust": None, "source": f"fx/{rel}", "sha256": digest, "frameCount": frame_count}
+            return None
+        if rel not in resources:
+            total_original_bytes += len(raw)
+            resources[rel] = {
+                "static": base64.b64encode(raw).decode("ascii"),
+                "adjust": None, "source": f"fx/{rel}", "sha256": digest,
+                "frameCount": frame_count,
+            }
+        return rel
+
+    for object_name in sorted(referenced):
+        object_actions = {}
+        try:
+            actions = read_leaf_actions(object_raw, object_name)
+        except Exception:
+            actions = {}
+        for action_name, action in actions.items():
+            rel = load_resource(action["resource"])
+            if rel is None:
+                missing.append({"object": object_name, "action": action_name, "resource": action["resource"], "reason": "action sprite resource not found or unsupported"})
+                continue
+            if any(step["frameIndex"] >= resources[rel]["frameCount"] for step in action["steps"]):
+                missing.append({"object": object_name, "action": action_name, "resource": rel, "reason": "ObjectTable frame index outside Sprite v2 frame table"})
+                continue
+            object_actions[action_name] = {"resource": rel, "steps": action["steps"]}
+        if not object_actions:
+            object_group, leaf = object_name.split("/", 1)
+            theme = object_group.split("_", 1)[0]
+            fallback = load_resource(f"{theme}/{leaf}")
+            if fallback:
+                object_actions["Default"] = {"resource": fallback, "steps": []}
+            else:
+                missing.append({"object": object_name, "reason": "no usable ObjectTable action or direct Sprite v2 resource"})
+        objects[object_name] = object_actions
+
     bundle = {
-        "schema": "ppt/original-map-theme-assets@1", "source": "krrr/BnbEmuResource",
-        "referencedObjectCount": len(referenced), "spriteCount": len(sprites),
-        "missingCount": len(missing), "totalOriginalBytes": total_original_bytes, "sprites": sprites, "missing": missing,
+        "schema": "ppt/original-map-theme-assets@2", "source": "krrr/BnbEmuResource",
+        "referencedObjectCount": len(referenced), "spriteCount": len(resources),
+        "missingCount": len(missing), "totalOriginalBytes": total_original_bytes,
+        "resources": resources, "objects": objects, "missing": missing,
         "original_assets_untouched": True,
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text("/* Lossless Sprite v2 layers referenced by original map templates. */\nwindow.PPT_ORIGINAL_MAP_THEME_ASSETS = " + json.dumps(bundle, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
-    print(json.dumps({"referenced_objects": len(referenced), "sprite_count": len(sprites), "missing_count": len(missing), "total_original_bytes": total_original_bytes, "missing_sample": missing[:30], "original_assets_untouched": True}, ensure_ascii=False, indent=2))
+    args.output.write_text("/* Lossless original Sprite v2 layers and ObjectTable actions for map objects. */\nwindow.PPT_ORIGINAL_MAP_THEME_ASSETS = " + json.dumps(bundle, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
+    print(json.dumps({
+        "referenced_objects": len(referenced), "sprite_count": len(resources),
+        "missing_count": len(missing), "total_original_bytes": total_original_bytes,
+        "missing_sample": missing[:30], "original_assets_untouched": True,
+    }, ensure_ascii=False, indent=2))
     return 0
 
 if __name__ == "__main__":
