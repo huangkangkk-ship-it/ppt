@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Losslessly package selected original Tile00 Sprite v2 layers and timings."""
+"""Losslessly package selected original Tile00 Sprite v2 layers and ObjectTable actions."""
 from __future__ import annotations
 
 import argparse
@@ -19,15 +19,6 @@ TILES = {
     "herb": "fx/Tile00/Herb00.bin",
 }
 
-ACTIONS = {
-    "boxBroken": ("Tile00_Box/BoxGray", "Broken", "box"),
-    "fountain": ("Tile00_Static/Fountain00", "Default", "fountain"),
-    "windmill": ("Tile00_Static/Windmill", "Default", "windmill"),
-    "herb": ("Tile00_Passable/Herb00", "Default", "herb"),
-    "herbShakeH": ("Tile00_Passable/Herb00", "ShakenHorz", "herb"),
-    "herbShakeV": ("Tile00_Passable/Herb00", "ShakenVert", "herb"),
-}
-
 
 def u32(data: bytes, pos: int) -> int:
     if pos < 0 or pos + 4 > len(data):
@@ -39,11 +30,11 @@ def read_string(data: bytes, pos: int) -> tuple[str, int]:
     size = u32(data, pos)
     pos += 4
     if size > 4096 or pos + size > len(data):
-        raise ValueError(f"Invalid ObjectTable string length {size}")
+        raise ValueError(f"Invalid ObjectTable string length: {size}")
     return data[pos:pos + size].decode("latin1"), pos + size
 
 
-def read_action(data: bytes, object_name: str, action_name: str, sprite_key: str) -> dict:
+def read_leaf_actions(data: bytes, object_name: str) -> dict[str, dict]:
     count = u32(data, 0)
     if count > 200_000:
         raise ValueError("Unreasonable ObjectTable entry count")
@@ -54,29 +45,29 @@ def read_action(data: bytes, object_name: str, action_name: str, sprite_key: str
         offset = u32(data, pos)
         pos += 4
         entries.append((name, offset))
-    offset = next((off for name, off in entries if name == object_name), None)
+    offset = next((value for name, value in entries if name == object_name), None)
     if offset is None or offset == 0xFFFFFFFF:
-        raise ValueError(f"Missing ObjectTable leaf {object_name}")
+        raise ValueError(f"Missing ObjectTable leaf: {object_name}")
     pos = offset
     action_count = u32(data, pos)
     pos += 4
-    if action_count > 100_000:
-        raise ValueError(f"Unreasonable action count in {object_name}")
+    if action_count > 4096:
+        raise ValueError(f"Unreasonable action count for {object_name}")
+    actions = {}
     for _ in range(action_count):
-        name, pos = read_string(data, pos)
-        _resource, pos = read_string(data, pos)
+        action, pos = read_string(data, pos)
+        resource, pos = read_string(data, pos)
         frame_count = u32(data, pos)
         pos += 4
-        if frame_count > 100_000 or pos + frame_count * 8 > len(data):
-            raise ValueError(f"Invalid frame records in {object_name}/{name}")
+        if frame_count > 16384 or pos + frame_count * 8 > len(data):
+            raise ValueError(f"Invalid frame records: {object_name}/{action}")
         steps = []
         for _ in range(frame_count):
             frame_index, delay_ticks = struct.unpack_from("<Ii", data, pos)
             pos += 8
             steps.append({"frameIndex": frame_index, "delayTicks": delay_ticks})
-        if name.casefold() == action_name.casefold():
-            return {"name": name, "spriteKey": sprite_key, "steps": steps}
-    raise ValueError(f"Missing ObjectTable action {object_name}/{action_name}")
+        actions[action] = {"resource": resource, "steps": steps}
+    return actions
 
 
 def main() -> int:
@@ -85,36 +76,55 @@ def main() -> int:
     parser.add_argument("--output", type=Path, default=Path("web/original-map-tiles.js"))
     args = parser.parse_args()
 
-    root = args.resource.resolve()
-    fx_root = root / "fx"
-    table = (fx_root / "ObjectTable" / "ObjectTable.bin").read_bytes()
+    fx_root = args.resource / "fx"
+    manifest = json.loads((fx_root / "_idd_manifest.json").read_text(encoding="utf-8"))
+    manifest_entries = {
+        entry["file"].replace("\\\\", "/").casefold(): entry
+        for entry in manifest["entries"]
+    }
     tiles = {}
     frame_counts = {}
     for key, relative in TILES.items():
-        path = root / relative
+        path = args.resource / relative
         raw = path.read_bytes()
         if len(raw) < 16:
             raise ValueError(f"Short Sprite v2 file: {path}")
         frames, version, atlas_count = struct.unpack_from("<3I", raw)
         if version != 2 or not frames or not atlas_count:
             raise ValueError(f"Invalid Sprite v2 header: {path}")
+        manifest_key = relative.removeprefix("fx/").casefold()
+        meta = manifest_entries.get(manifest_key)
+        if not meta:
+            raise ValueError(f"Missing manifest entry for {relative}")
+        frame_counts[key] = frames
         tiles[key] = {
             "static": base64.b64encode(raw).decode("ascii"),
             "adjust": None,
             "source": relative,
+            "sha256": meta["sha256"],
         }
-        frame_counts[key] = frames
 
+    object_table = (fx_root / "ObjectTable" / "ObjectTable.bin").read_bytes()
+    raw_states = {
+        "boxBroken": ("Tile00_Box/BoxGray", "Broken", "box"),
+        "fountain": ("Tile00_Static/Fountain00", "Default", "fountain"),
+        "windmill": ("Tile00_Static/Windmill", "Default", "windmill"),
+        "herb": ("Tile00_Passable/Herb00", "Default", "herb"),
+        "herbShakenHorz": ("Tile00_Passable/Herb00", "ShakenHorz", "herb"),
+        "herbShakenVert": ("Tile00_Passable/Herb00", "ShakenVert", "herb"),
+    }
     states = {}
-    for key, (object_name, action_name, sprite_key) in ACTIONS.items():
-        state = read_action(table, object_name, action_name, sprite_key)
-        max_frame = max((step["frameIndex"] for step in state["steps"]), default=-1)
-        if max_frame >= frame_counts[sprite_key]:
-            raise ValueError(
-                f"{object_name}/{action_name} refers to frame {max_frame}, "
-                f"but {sprite_key} contains {frame_counts[sprite_key]} frames"
-            )
-        states[key] = state
+    for key, (object_name, action_name, sprite_key) in raw_states.items():
+        action = read_leaf_actions(object_table, object_name).get(action_name)
+        if action is None:
+            raise ValueError(f"Missing ObjectTable action {object_name}/{action_name}")
+        if not action["steps"] or any(step["frameIndex"] >= frame_counts[sprite_key] for step in action["steps"]):
+            raise ValueError(f"Invalid frame reference in {object_name}/{action_name}")
+        states[key] = {
+            "name": action_name,
+            "spriteKey": sprite_key,
+            "steps": action["steps"],
+        }
 
     bundle = {
         "schema": "ppt/original-map-tile-bundle@1",
@@ -133,8 +143,8 @@ def main() -> int:
         encoding="utf-8",
     )
     print(json.dumps({
-        "tiles": {key: len(base64.b64decode(value["static"])) for key, value in tiles.items()},
-        "states": {key: len(value["steps"]) for key, value in states.items()},
+        "tiles": {key: {"bytes": len(base64.b64decode(value["static"])), "sha256": value["sha256"]} for key, value in tiles.items()},
+        "states": {key: [step["frameIndex"] for step in value["steps"]] for key, value in states.items()},
         "original_assets_untouched": True,
     }, ensure_ascii=False, indent=2))
     return 0
