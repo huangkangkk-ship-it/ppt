@@ -154,7 +154,7 @@ def main():
             path=root/rel
             report["samples"][name][kind]={"path":rel,**parse_sprite(path.read_bytes(),rel)}
     args.output.parent.mkdir(parents=True,exist_ok=True)
-    args.output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+    args.output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps({name:{kind:{"frames":v["frame_count"],"atlases":v["atlas_count"],
         "encodings":sorted({a["encoding"] for a in v["atlases"]}),
         "dimensions":[[a["width"],a["height"]] for a in v["atlases"]]}
