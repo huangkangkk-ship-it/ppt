@@ -142,6 +142,38 @@ def parse_sprite(raw,label):
                 "max_y":max((-f["hot_y"]+f["height"] for f in nonempty),default=0),
             }}
 
+def parse_object_table_leaf_states(raw):
+    count=u32(raw,0);p=4;entries=[]
+    if count>200000: raise ValueError("unreasonable ObjectTable name count")
+    for _ in range(count):
+        n=u32(raw,p);p+=4
+        if n>4096 or p+n+4>len(raw): raise ValueError("bad ObjectTable name")
+        name=raw[p:p+n].decode("latin1");p+=n
+        off=u32(raw,p);p+=4
+        entries.append((name,off))
+    leaves={}
+    for name,off in entries:
+        if off==0xffffffff: continue
+        q=off;state_count=u32(raw,q);q+=4
+        if state_count>4096: raise ValueError(f"bad state count: {name}")
+        states=[]
+        for _ in range(state_count):
+            n=u32(raw,q);q+=4
+            if n>512 or q+n+4>len(raw): raise ValueError(f"bad state name: {name}")
+            state=raw[q:q+n].decode("latin1").rstrip("\\x00");q+=n
+            n=u32(raw,q);q+=4
+            if n>512 or q+n+4>len(raw): raise ValueError(f"bad sprite path: {name}/{state}")
+            sprite=raw[q:q+n].decode("latin1").rstrip("\\x00");q+=n
+            step_count=u32(raw,q);q+=4
+            if step_count>16384 or q+step_count*8>len(raw): raise ValueError(f"bad step list: {name}/{state}")
+            steps=[]
+            for _ in range(step_count):
+                frame=u32(raw,q);ticks=i32(raw,q+4);q+=8
+                steps.append({"frame_index":frame,"delay_ticks":ticks,"delay_ms":ticks*30 if ticks>0 else 500})
+            states.append({"name":state,"sprite_path":sprite,"steps":steps})
+        leaves[name]=states
+    return leaves
+
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--resource",type=Path,default=Path("resource"))
@@ -153,11 +185,27 @@ def main():
         for kind,rel in zip(("static","adjust"),pair):
             path=root/rel
             report["samples"][name][kind]={"path":rel,**parse_sprite(path.read_bytes(),rel)}
+    # The fx ObjectTable leaf stores animation steps as (frameIndex:u32, delayTicks:i32).
+    # Validate the named C00 Walk Down state against the Sprite v2 frame table.
+    ot_path=root/"fx/ObjectTable/ObjectTable.bin"
+    leaves=parse_object_table_leaf_states(ot_path.read_bytes())
+    c00=leaves.get("Character/C00_A")
+    if c00 is None: raise ValueError("ObjectTable leaf Character/C00_A missing")
+    walk=next((st for st in c00 if st["name"].lower()=="walk down"),None)
+    if walk is None: raise ValueError("Character/C00_A Walk Down state missing")
+    walk_sprite=report["samples"]["fx_C00_WalkDown_A"]["static"]
+    for step in walk["steps"]:
+        if step["frame_index"]>=walk_sprite["frame_count"]:
+            raise ValueError(f"ObjectTable frame index {step['frame_index']} exceeds sprite frame count")
+    report["object_table"]={"leaf":"Character/C00_A","state":walk["name"],
+        "sprite_path":walk["sprite_path"],"steps":walk["steps"],
+        "tick_ms":30,"sprite_frame_count":walk_sprite["frame_count"]}
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    print(json.dumps({name:{kind:{"frames":v["frame_count"],"atlases":v["atlas_count"],
-        "encodings":sorted({a["encoding"] for a in v["atlases"]}),
-        "dimensions":[[a["width"],a["height"]] for a in v["atlases"]]}
+    print(json.dumps({
+        "samples":{name:{kind:{"frames":v["frame_count"],"atlases":v["atlas_count"],
+        "encodings":sorted({a["encoding"] for a in v["atlases"]})}
         for kind,v in sample.items()} for name,sample in report["samples"].items()},
-        ensure_ascii=False,indent=2))
+        "object_table":report["object_table"]
+    },ensure_ascii=False,indent=2))
 if __name__=="__main__": raise SystemExit(main())
