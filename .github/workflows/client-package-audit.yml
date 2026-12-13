@@ -155,15 +155,14 @@ jobs:
           for ($i = 0; $i -lt 30; $i++) {
             $ports = @(Get-NetTCPConnection -State Listen -LocalPort 3838,47611 -ErrorAction SilentlyContinue | Select-Object -ExpandProperty LocalPort -Unique)
             if ((3838 -in $ports) -and (47611 -in $ports)) { break }
-            $launcherProcess.Refresh()
-            if ($launcherProcess.HasExited) { break }
             Start-Sleep -Seconds 1
           }
           if ((3838 -notin $ports) -or (47611 -notin $ports)) {
             $launcherProcess.Refresh()
             if (-not $launcherProcess.HasExited) { Stop-Process -Id $launcherProcess.Id -Force -ErrorAction SilentlyContinue }
+            Get-Process java -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
             Get-Content (Join-Path $root "logs/winlator-server.log") -Tail 100 -ErrorAction SilentlyContinue
-            throw "Winlator BAT did not start both expected server ports."
+            throw "Winlator BAT did not start both expected server ports within 30 seconds."
           }
           Write-Host "Winlator BAT successfully started the bundled server; both ports are listening."
           $serverPids = @(Get-NetTCPConnection -State Listen -LocalPort 3838,47611 -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique)
