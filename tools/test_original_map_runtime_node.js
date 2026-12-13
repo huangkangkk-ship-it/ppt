@@ -23,7 +23,8 @@ global.window = {
         Idle: { resource: "Tile00/Grass00.bin", steps: [{ frameIndex: 0, delayTicks: 10 }] }
       },
       "Tile00_Box/BoxGray": {
-        Default: { resource: "Tile00/BoxGray.bin", steps: [{ frameIndex: 0, delayTicks: 10 }] }
+        Default: { resource: "Tile00/BoxGray.bin", steps: [{ frameIndex: 0, delayTicks: 10 }] },
+        Broken: { resource: "Tile00/BoxGray.bin", steps: [{ frameIndex: 0, delayTicks: 3 }, { frameIndex: 0, delayTicks: 7 }] }
       }
     }
   },
@@ -55,6 +56,8 @@ assert.equal(prepared.canPush(prepared.cells[1], 1, false), false, "movable box 
 assert.equal(prepared.canPush(prepared.cells[1], 0, true), false, "movable box cannot enter a bomb cell");
 assert.equal(prepared.missing.length, 0);
 assert.equal(prepared.frame("Tile00_Box/BoxGray", "Default", 100).source, "original-bytes");
+assert.equal(prepared.frame("Tile00_Box/BoxGray", "Broken", 0).source, "original-bytes", "box destruction must resolve the original ObjectTable Broken action");
+assert.equal(prepared.actionDuration("Tile00_Box/BoxGray", "Broken"), 300, "ObjectTable frame delays must determine the destruction animation lifetime");
 assert.equal(window.PPTOriginalMapRuntime.cacheSize(), 2);
 const itemLayout = {
   mapName: prepared.name, width: prepared.width, height: prepared.height,
