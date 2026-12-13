@@ -68,6 +68,11 @@ if "%READY%"=="1" (
   echo Check server output:
   echo "%SERVERLOG%"
   echo.
+  if /I "%~1"=="/serveronly" (
+    echo [ERROR] Server-only smoke test cannot continue without both ports.
+    endlocal
+    exit /b 3
+  )
   choice /C YN /N /M "Try launching the game client anyway? [Y/N] "
   if errorlevel 2 exit /b 2
 )
