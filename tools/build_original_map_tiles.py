@@ -17,6 +17,13 @@ TILES = {
     "fountain": "fx/Tile00/Fountain00.bin",
     "windmill": "fx/Tile00/Windmill.bin",
     "herb": "fx/Tile00/Herb00.bin",
+    "grass1": "fx/Tile00/Grass01.bin",
+    "road1": "fx/Tile00/Road01.bin",
+    "road2": "fx/Tile00/Road02.bin",
+    "boxRed": "fx/Tile00/BoxRed.bin",
+    "boxOrange": "fx/Tile00/BoxOrange.bin",
+    "houseRed": "fx/Tile00/HouseRed.bin",
+    "houseYellow": "fx/Tile00/HouseYellow.bin",
 }
 
 
@@ -107,6 +114,8 @@ def main() -> int:
     object_table = (fx_root / "ObjectTable" / "ObjectTable.bin").read_bytes()
     raw_states = {
         "boxBroken": ("Tile00_Box/BoxGray", "Broken", "box"),
+        "boxRedBroken": ("Tile00_Box/BoxRed", "Broken", "boxRed"),
+        "boxOrangeBroken": ("Tile00_Box/BoxOrange", "Broken", "boxOrange"),
         "fountain": ("Tile00_Static/Fountain00", "Default", "fountain"),
         "windmill": ("Tile00_Static/Windmill", "Default", "windmill"),
         "herb": ("Tile00_Passable/Herb00", "Default", "herb"),
