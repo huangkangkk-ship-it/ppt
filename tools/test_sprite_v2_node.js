@@ -29,4 +29,31 @@ for (const key of ["walkDown","walkLeft","walkRight","walkUp","blink","die","fai
   for (const step of state.steps) if (step.frameIndex >= frames) throw new Error(`${key}: frame index outside Sprite v2`);
 }
 if (!visiblePixels || !blueTintDiff) throw new Error("decoded sprite pixels or team tint missing");
+const { deflateSync } = require("node:zlib");
+const walkStatic = PPTSpriteV2.fromBase64(bundle.sprites.walkDown.static);
+const walkAdjust = PPTSpriteV2.fromBase64(bundle.sprites.walkDown.adjust);
+const redWalk = PPTSpriteV2.compositeLayers(walkStatic, walkAdjust, "red");
+const blueWalk = PPTSpriteV2.compositeLayers(walkStatic, walkAdjust, "blue");
+const sheetW = redWalk.width * redWalk.frameCount;
+const sheetH = redWalk.height * 2;
+const sheet = new Uint8Array(sheetW * sheetH * 4);
+for (let row=0;row<2;row++) {
+  const frames=row===0?redWalk.frames:blueWalk.frames;
+  for(let fi=0;fi<frames.length;fi++) {
+    const fr=frames[fi].rgba;
+    for(let y=0;y<redWalk.height;y++) {
+      const src=y*redWalk.width*4;
+      const dst=((row*redWalk.height+y)*sheetW+fi*redWalk.width)*4;
+      sheet.set(fr.subarray(src,src+redWalk.width*4),dst);
+    }
+  }
+}
+const crcTable=Array.from({length:256},(_,n)=>{let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xedb88320^(c>>>1)):(c>>>1);return c>>>0;});
+function crc32(buf){let c=0xffffffff;for(const v of buf)c=crcTable[(c^v)&255]^(c>>>8);return (c^0xffffffff)>>>0;}
+function pngChunk(type,data){const t=Buffer.from(type),d=Buffer.from(data),len=Buffer.alloc(4);len.writeUInt32BE(d.length);const crc=Buffer.alloc(4);crc.writeUInt32BE(crc32(Buffer.concat([t,d])));return Buffer.concat([len,t,d,crc]);}
+const ihdr=Buffer.alloc(13);ihdr.writeUInt32BE(sheetW,0);ihdr.writeUInt32BE(sheetH,4);ihdr[8]=8;ihdr[9]=6;
+const scan=Buffer.alloc(sheetH*(1+sheetW*4));
+for(let y=0;y<sheetH;y++){const dst=y*(1+sheetW*4);scan[dst]=0;Buffer.from(sheet.buffer,sheet.byteOffset+y*sheetW*4,sheetW*4).copy(scan,dst+1);}
+const png=Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),pngChunk("IHDR",ihdr),pngChunk("IDAT",deflateSync(scan)),pngChunk("IEND",Buffer.alloc(0))]);
+console.log("PPT_SPRITE_PREVIEW_BASE64="+png.toString("base64"));
 console.log(JSON.stringify({sprites:names.length,totalFrames,visiblePixels,blueTintChangedBytes:blueTintDiff,states:Object.keys(bundle.states)},null,2));
