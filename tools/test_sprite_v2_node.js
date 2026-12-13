@@ -35,8 +35,8 @@ if (!bubbleEntry || !bubbleEntry.static) throw new Error("original Bubble00 effe
 const bubbleBytes = PPTSpriteV2.fromBase64(bubbleEntry.static);
 const bubbleSha = crypto.createHash("sha256").update(bubbleBytes).digest("hex");
 if (bubbleSha !== bundle.effects.bubbleSha256) throw new Error("Bubble00 original bytes SHA-256 mismatch");
-const bubbleAnim = PPTSpriteV2.buildAnimations({ sprites: { bubble: bubbleEntry } }, "red", 1).bubble;
-if (bubbleAnim.frameCount !== 9 || bubbleAnim.canvases.length !== 9) throw new Error("Bubble00 Sprite v2 frames failed to decode");
+const bubbleAnim = PPTSpriteV2.compositeLayers(bubbleBytes, null, "red");
+if (bubbleAnim.frameCount !== 9 || bubbleAnim.frames.length !== 9) throw new Error("Bubble00 Sprite v2 frames failed to decode");
 for (const key of ["bubbleLock", "bubbleExp"]) {
   const state = bundle.states[key];
   if (!state || !state.steps.length) throw new Error(`Bubble ObjectTable state missing: ${key}`);
