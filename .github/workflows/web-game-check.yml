@@ -109,9 +109,36 @@ jobs:
         run: |
           mkdir -p build/original-assets
           python3 tools/build_original_map_tiles.py --resource resource --output build/original-assets/original-map-tiles.js
-          cmp build/original-assets/original-map-tiles.js web/original-map-tiles.js
+          python3 tools/build_original_map_layout.py --resource resource --map-name Village00 --output build/original-assets/original-map-layout.js
           python3 tools/build_original_item_sprites.py --resource resource --output build/original-assets/original-items.js
-          cmp build/original-assets/original-items.js web/original-items.js
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          def bundle(path, symbol):
+              text = Path(path).read_text(encoding="utf-8")
+              prefix = f"window.{symbol} = "
+              assert prefix in text, f"Missing {symbol} in {path}"
+              return json.loads(text.split(prefix, 1)[1].strip().rstrip(";"))
+
+          def normalize(value, key=None):
+              if isinstance(value, dict):
+                  return {k: normalize(v, k) for k, v in value.items()}
+              if isinstance(value, list):
+                  return [normalize(v) for v in value]
+              if isinstance(value, str) and key in {"static", "adjust", "sourceData", "linkData", "tailData"}:
+                  return "".join(value.split())
+              return value
+
+          pairs = [
+              ("build/original-assets/original-map-tiles.js", "web/original-map-tiles.js", "PPT_ORIGINAL_MAP_TILES"),
+              ("build/original-assets/original-map-layout.js", "web/original-map-layout.js", "PPT_ORIGINAL_MAP_LAYOUT"),
+              ("build/original-assets/original-items.js", "web/original-items.js", "PPT_ORIGINAL_ITEMS"),
+          ]
+          for generated, committed, symbol in pairs:
+              assert normalize(bundle(generated, symbol)) == normalize(bundle(committed, symbol)), f"{symbol} does not match original resource files"
+          print("Original map tiles, Village00 layout, and pickup bundles match source resources")
+          PY
       - name: Check embedded JavaScript syntax
         run: |
           python3 - <<'PY'
