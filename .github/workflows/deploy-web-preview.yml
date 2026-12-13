@@ -59,6 +59,7 @@ jobs:
           node --check web/original-items.js
           node --check web/item-rules.js
           node tools/test_sprite_v2_node.js
+          node tools/test_original_map_runtime_node.js
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
