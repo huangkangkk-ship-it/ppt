@@ -4,7 +4,7 @@
 
 ## 运行
 
-将整个 `web` 目录保持在同一文件夹内，直接用现代浏览器打开 `index.html`。推荐 Chrome / Edge。游戏需要同时加载本地的 `sprite-v2.js`、`original-sprites.js`、`original-characters.js`、`original-map-tiles.js`、`original-map-layout.js` 和 `original-items.js`，不要只复制 index.html。
+将整个 `web` 目录保持在同一文件夹内，直接用现代浏览器打开 `index.html`。推荐 Chrome / Edge。游戏需要同时加载本地的 `sprite-v2.js`、`original-sprites.js`、`original-characters.js`、`original-map-tiles.js`、`original-map-layout.js` 和 `original-items.js` 和 `item-rules.js`，不要只复制 index.html。
 
 ## 安装到安卓 / 离线运行
 
@@ -74,7 +74,7 @@ The resource-aware build now extracts C01, C02, and C03 directly from the origin
 
 ### Original Tile00 map assets
 
-The arena uses original Tile00 `Grass00/Grass01`, `Road00/Road01/Road02`, `BoxGray/BoxRed/BoxOrange`, `Tree00`, `HouseRed/HouseBlue/HouseYellow`, `Fountain00`, `Windmill`, and `Herb00` Sprite v2 files. These are losslessly embedded in `original-map-tiles.js`; the original BoxGray, BoxRed, and BoxOrange Broken actions and fountain/windmill/herb animation records come from ObjectTable. The arena layout now comes from the original `fx/Map/Village00.bin`: 15 columns by 13 rows, four original spawn points, 93 solid cells, 70 breakable boxes, and 32 open cells. The map source bytes and SHA-256 are embedded in `original-map-layout.js`; ground and block object IDs are resolved through the original ObjectTable and TileInfoList. The original Village00 item-drop weight overrides and fixed-item table are also preserved, although the live drop algorithm is still simplified. Other original maps are not yet wired into the game.
+The arena uses original Tile00 `Grass00/Grass01`, `Road00/Road01/Road02`, `BoxGray/BoxRed/BoxOrange`, `Tree00`, `HouseRed/HouseBlue/HouseYellow`, `Fountain00`, `Windmill`, and `Herb00` Sprite v2 files. These are losslessly embedded in `original-map-tiles.js`; the original BoxGray, BoxRed, and BoxOrange Broken actions and fountain/windmill/herb animation records come from ObjectTable. The arena layout now comes from the original `fx/Map/Village00.bin`: 15 columns by 13 rows, four original spawn points, 93 solid cells, 70 breakable boxes, and 32 open cells. The map source bytes and SHA-256 are embedded in `original-map-layout.js`; ground and block object IDs are resolved through the original ObjectTable and TileInfoList. The original Village00 item-drop table and all 143 ItemAttr definitions are preserved; the original 32,768-entry weighted pool and MSVC LCG precomputation now determine box contents. The current game displays the original Bomb, Fire, and Roller drops; other weighted item effects are not implemented yet. Other original maps are not yet wired into the game.
 
 ## 从原始资源重新生成素材包
 
