@@ -116,7 +116,18 @@ jobs:
           Path("/tmp/game.js").write_text(scripts[0])
           assert 'id="game"' in html and 'id="startBtn"' in html
           assert 'data-dir="up"' in html and 'id="bombBtn"' in html
-          print("HTML structure checks passed")
+          assert 'p.blinkStartedAt' in html and 'key="blink"' in html
+          bundle_text = Path("web/original-sprites.js").read_text()
+          match = re.search(r"window\\.PPT_ORIGINAL_SPRITES\\s*=\\s*(\\{.*\\});?\\s*$", bundle_text, re.S)
+          assert match, "Original sprite bundle JSON not found"
+          bundle = json.loads(match.group(1))
+          blink = bundle["states"]["blink"]
+          assert blink["spriteKey"] == "blink" and blink["steps"]
+          import base64, struct
+          blink_bytes = base64.b64decode(bundle["sprites"]["blink"]["static"])
+          blink_frame_count = struct.unpack_from("<I", blink_bytes, 0)[0]
+          assert max(step["frameIndex"] for step in blink["steps"]) < blink_frame_count
+          print("HTML structure and original idle-blink animation references passed")
           PY
           node --check /tmp/game.js
           node --check web/sprite-v2.js
