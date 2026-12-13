@@ -149,7 +149,7 @@ def main() -> int:
         character_catalog = []
         if archive == "fx":
             for obj in objects:
-                if not re.fullmatch(r"Character/C\\d+_[AB]", obj["name"]):
+                if not re.fullmatch(r"Character/C\d+_[AB]", obj["name"]):
                     continue
                 character_catalog.append({
                     "object": obj["name"],
