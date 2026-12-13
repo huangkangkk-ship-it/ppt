@@ -191,7 +191,7 @@ def main():
     leaves=parse_object_table_leaf_states(ot_path.read_bytes())
     c00=leaves.get("Character/C00_A")
     if c00 is None: raise ValueError("ObjectTable leaf Character/C00_A missing")
-    walk=next((st for st in c00 if st["name"].lower()=="walk down"),None)
+    walk=next((st for st in c00 if st["name"].lower().endswith("walk down")),None)
     if walk is None: raise ValueError("Character/C00_A Walk Down state missing")
     walk_sprite=report["samples"]["fx_C00_WalkDown_A"]["static"]
     for step in walk["steps"]:
