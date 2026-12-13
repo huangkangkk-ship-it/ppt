@@ -113,7 +113,7 @@ def main() -> int:
         "window.PPT_ORIGINAL_CHARACTERS = window.PPT_ORIGINAL_CHARACTERS || {};\n"
         f"window.PPT_ORIGINAL_CHARACTERS[{json.dumps(args.character)}] = "
         + json.dumps(bundle, separators=(",", ":"), ensure_ascii=False)
-        + ";\\n",
+        + ";\n",
         encoding="utf-8",
     )
     print(json.dumps({
