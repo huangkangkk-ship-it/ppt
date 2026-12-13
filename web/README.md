@@ -63,3 +63,7 @@ GitHub Actions 会：
 ### Original character animation update
 
 The game now plays the original C00 idle blink action while characters stand still. Moving interrupts the blink and resumes the matching original walk direction. The source sprite bytes and timing records are preserved; the CI workflow validates the blink frame references.
+
+### Original character set
+
+The resource-aware build now extracts C01, C02, and C03 directly from the original `fx` ObjectTable and Sprite v2 layer files. Together with C00, the four in-game players use distinct original character models and the original Blink, Die, Faint, Hurrah, and four directional Walk actions. The generated `original-characters.js` file contains lossless base64 copies of the original layer bytes and the original frame/timing records; it is regenerated from the read-only resource submodule during CI and committed to the web app when changed.
