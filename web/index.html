@@ -128,7 +128,7 @@ function spawn(){
  bombs=[];flames=[];items=[];boxBreaks=[];initialGroundItems.forEach(entry=>{const type=gameItemType(entry.itemType);if(type)items.push({x:entry.col,y:entry.row,type});});round++;winner="";say(selectedMapName+" 原版地图开战！保护队友，击败红队。");
 }
 function gameItemType(itemType){return itemType===0?"extra":itemType===1?"power":itemType===2||itemType===3?"speed":null;}
-function player(x,y,team,human=false,character="C00"){let p=center(x,y);return {x:p.x,y:p.y,team,human,character:originalCharacterSets[character]?character:"C00",alive:true,speed:human?2.8:2.1,bombMax:1,bombCount:0,power:2,shield:0,moveTimer:0,aiTimer:0,target:null,face:"down",moving:false,spriteStartedAt:performance.now(),blinkAt:performance.now()+2200+Math.random()*2600,blinkStartedAt:0,deadAt:0,celebrate:false,invuln:1000};}
+function player(x,y,team,human=false,character="C00"){let p=center(x,y);return {x:p.x,y:p.y,team,human,character:originalCharacterSets[character]?character:"C00",alive:true,speed:human?2.8:2.1,bombMax:1,bombCount:0,power:2,shield:0,moveTimer:0,aiTimer:0,target:null,face:"down",moving:false,pushTarget:null,pushHoldMs:0,spriteStartedAt:performance.now(),blinkAt:performance.now()+2200+Math.random()*2600,blinkStartedAt:0,deadAt:0,celebrate:false,invuln:1000};}
 function walkable(x,y,who){
  if(!inside(x,y)||map[y][x]!==0)return false;
  return !bombs.some(b=>b.x===x&&b.y===y&&!(b.owner===who&&b.ownerCanPass));
