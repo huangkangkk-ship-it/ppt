@@ -138,6 +138,7 @@ function update(dt){
  flames.forEach(f=>f.life-=dt);flames=flames.filter(f=>f.life>0);
  boxBreaks.forEach(b=>b.age+=dt);boxBreaks=boxBreaks.filter(b=>{const state=window.PPT_ORIGINAL_MAP_TILES?.states?.[b.stateKey];const duration=state?state.steps.reduce((n,x)=>n+Math.max(1,x.delayTicks)*(window.PPT_ORIGINAL_MAP_TILES.tickMs||30),0):210;return b.age<duration;});
  const aliveBlue=players.filter(p=>p.team==="blue"&&p.alive).length,aliveRed=players.filter(p=>p.team==="red"&&p.alive).length;
+ const human=players.find(p=>p.human);hud.textContent=`蓝队 ${aliveBlue} · 红队 ${aliveRed}  |  泡泡 ${human?.bombCount||0}/${human?.bombMax||1}  |  火力 ${human?.power||2}`;
  if(aliveBlue===0||aliveRed===0){running=false;winner=aliveBlue?"蓝队胜利！":"红队胜利！";const winningTeam=aliveBlue?"blue":"red";players.filter(p=>p.alive&&p.team===winningTeam).forEach(p=>{p.celebrate=true;p.moving=false;p.spriteStartedAt=performance.now();});showEnd();}
 }
 function ai(p,dt){
