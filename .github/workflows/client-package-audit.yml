@@ -115,6 +115,9 @@ jobs:
   windows-server-smoke-test:
     runs-on: windows-latest
     steps:
+      - name: Checkout migration workspace
+        uses: actions/checkout@v4
+
       - name: Download and extract verified upstream package
         shell: pwsh
         run: |
