@@ -89,9 +89,11 @@ def main() -> int:
     table = table_path.read_bytes()
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     files = {}
+    manifest_by_path = {}
     for entry in manifest["entries"]:
         relative = entry["file"].replace("\\", "/")
         files[relative.casefold()] = fx_root / relative
+        manifest_by_path[relative.casefold()] = entry
 
     output = {
         "schema": "ppt/original-character-bundles@1",
@@ -120,7 +122,9 @@ def main() -> int:
             adjust_rel = (base + "LayerAdjust.bin").casefold()
             static_path = files.get(static_rel)
             adjust_path = files.get(adjust_rel)
-            if static_path is None or not static_path.is_file():
+            static_meta = manifest_by_path.get(static_rel)
+            adjust_meta = manifest_by_path.get(adjust_rel)
+            if static_path is None or not static_path.is_file() or static_meta is None:
                 raise FileNotFoundError(f"Missing original static layer: fx/{base}LayerStatic.bin")
             static_bytes = static_path.read_bytes()
             if len(static_bytes) < 16:
@@ -139,6 +143,8 @@ def main() -> int:
                 "static": base64.b64encode(static_bytes).decode("ascii"),
                 "adjust": base64.b64encode(adjust_bytes).decode("ascii") if adjust_bytes else None,
                 "source": f"fx/{base}LayerStatic.bin",
+                "staticSha256": static_meta["sha256"],
+                "adjustSha256": adjust_meta["sha256"] if adjust_bytes and adjust_meta else None,
             }
             state_map[key] = {
                 "name": state["name"],
