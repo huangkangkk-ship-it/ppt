@@ -4,7 +4,7 @@ services:
     runtime: docker
     plan: starter
     dockerfilePath: ./gateway/Dockerfile
-    dockerContext: .
+    dockerContext: ./gateway
     healthCheckPath: /health
     envVars:
       - key: HOST
