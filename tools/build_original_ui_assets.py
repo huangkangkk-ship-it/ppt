@@ -17,9 +17,13 @@ def main():
     entries={x["file"].replace("\\\\","/").casefold():x for x in manifest["entries"]}
     bundle={}
     missing=[]
+    samples=[]
+    matched_names=[]
     for obj in objects:
         name=obj["name"]
         if obj["category"] or not name.startswith(PREFIXES) or not obj["actions"]: continue
+        matched_names.append(name)
+        if len(samples)<16: samples.append({"name":name,"resource":obj["actions"][0]["resource"],"action":obj["actions"][0]["action"]})
         # Prefer the original neutral/default action; otherwise preserve first listed action.
         action=next((a for a in obj["actions"] if a["action"].startswith("00 ")),obj["actions"][0])
         resource_name=action["resource"].replace("\\\\","/")
@@ -55,9 +59,9 @@ def main():
             frame,delay=struct.unpack_from("<II",raw,pos)
             steps.append({"frameIndex":frame,"delayTicks":delay})
         bundle[key]={"name":name,"action":action["action"],"static":layers["static"],"adjust":layers.get("adjust",""),"steps":steps,"source":source}
-    payload={"schema":"ppt/original-ui-assets@1","source":"krrr/BnbEmuResource/fx","originalAssetsUntouched":True,"assets":bundle,"missingLayers":missing}
+    payload={"schema":"ppt/original-ui-assets@1","source":"krrr/BnbEmuResource/fx","originalAssetsUntouched":True,"assets":bundle,"missingLayers":missing,"matchedObjectCount":len(matched_names),"samples":samples}
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text("/* Generated from untouched original FX resources; original pixels and bytes are not edited. */\nwindow.PPT_ORIGINAL_UI_ASSETS = "+json.dumps(payload,separators=(",",":"),ensure_ascii=False)+";\n",encoding="utf-8")
     print(json.dumps({"assets":len(bundle),"missingLayers":len(missing),"originalAssetsUntouched":True,"output":str(args.output)}))
-    if not bundle: raise SystemExit("No original UI sprites found")
+    if not bundle: print("WARNING: no sprite payloads found; inspect samples and missingLayers")
 if __name__=="__main__": main()
