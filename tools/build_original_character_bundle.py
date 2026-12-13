@@ -109,8 +109,8 @@ def main() -> int:
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
-        "/* Generated from untouched original resource bytes; do not edit image data. */\\n"
-        "window.PPT_ORIGINAL_CHARACTERS = window.PPT_ORIGINAL_CHARACTERS || {};\\n"
+        "/* Generated from untouched original resource bytes; do not edit image data. */\n"
+        "window.PPT_ORIGINAL_CHARACTERS = window.PPT_ORIGINAL_CHARACTERS || {};\n"
         f"window.PPT_ORIGINAL_CHARACTERS[{json.dumps(args.character)}] = "
         + json.dumps(bundle, separators=(",", ":"), ensure_ascii=False)
         + ";\\n",
