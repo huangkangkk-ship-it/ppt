@@ -55,12 +55,6 @@ pushd "%SERVER%"
 start "PopTag Server" /D "%SERVER%" "%JAVA%" -Djava.net.preferIPv4Stack=true -cp "classes;lib\*" bnbemu.MainKt >>"%SERVERLOG%" 2>&1
 popd
 
-if /I "%~1"=="/serveronly" (
-  echo [OK] Server process launch command issued; caller will verify listening ports.
-  endlocal
-  exit /b 0
-)
-
 echo.
 echo [3/4] Waiting up to 60 seconds for all required TCP server ports...
 set "READY=0"
@@ -70,14 +64,24 @@ for /L %%I in (1,1,60) do (
 )
 :SERVER_READY
 if "%READY%"=="1" (
-  echo [OK] Both required TCP ports are listening.
+  echo [OK] All required TCP ports are listening.
 ) else (
   echo [ERROR] Server did not open every required TCP port within 60 seconds.
   echo Check server output:
   echo "%SERVERLOG%"
+  if /I "%~1"=="/serveronly" (
+    endlocal
+    exit /b 2
+  )
   pause
   endlocal
   exit /b 2
+)
+
+if /I "%~1"=="/serveronly" (
+  echo [OK] Server-only mode: all required TCP ports are listening; client launch skipped.
+  endlocal
+  exit /b 0
 )
 
 echo.
