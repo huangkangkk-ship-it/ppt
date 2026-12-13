@@ -84,6 +84,21 @@ jobs:
           assert all(x["static"]["size"] > 0 and x["adjust"]["size"] > 0 for x in report["layer_pairs"].values())
           print("Original layer pair and packed icon structural probe passed")
           PY
+      - name: Validate original Sprite v2 atlases and RLE pixels
+        run: |
+          python3 tools/validate_original_sprite_v2.py --resource resource --output build/original-assets/sprite-v2-validation.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("build/original-assets/sprite-v2-validation.json").read_text())
+          assert report["original_assets_untouched"] is True
+          assert len(report["samples"]) == 4
+          for sample in report["samples"].values():
+              for layer in sample.values():
+                  assert layer["version"] == 2 and layer["frame_count"] > 0
+                  assert layer["atlas_count"] > 0 and layer["nonempty_frames"] > 0
+          print("Original Sprite v2 headers, frame tables, atlas bounds, and RLE streams validated")
+          PY
       - name: Check embedded JavaScript syntax
         run: |
           python3 - <<'PY'
@@ -136,6 +151,14 @@ jobs:
         with:
           name: PPT-Original-Layer-Layout-Probe
           path: build/original-assets/layer-layout-probe.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload original Sprite v2 validation
+        uses: actions/upload-artifact@v4
+        with:
+          name: PPT-Original-Sprite-v2-Validation
+          path: build/original-assets/sprite-v2-validation.json
           if-no-files-found: error
           retention-days: 30
 
