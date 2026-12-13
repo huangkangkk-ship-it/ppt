@@ -27,7 +27,7 @@ A true Android port requires one of these routes:
 
 ## Current build/test policy
 
-The cloud workflow runs the upstream Maven regression suite using the same exclusion documented by the upstream release notes (`PassportTest` is excluded because its historical packet capture is missing). It allows one automatic retry for an intermittent failing test, then packages the server and uploads it as an Actions artifact. The project POM targets Java 17, so the workflow now builds with Java 17. One completed run passed all 327 executed tests; another run exposed a failure in `GameOverTest.allMonsterStagesCanClearUsingTheCompactInitialNativeObjectIds`, so the retry is intended to distinguish transient test instability from a repeatable defect.
+The cloud workflow runs the upstream Maven regression suite using the same exclusion documented by the upstream release notes (`PassportTest` is excluded because its historical packet capture is missing). It allows one automatic retry for an intermittent failing test. The build/package phase is separate, so a flaky test does not prevent an artifact from being assembled and uploaded; if the retry still fails, the workflow ends in a failed state after preserving the artifact. The project POM targets Java 17, so the workflow builds with Java 17. Latest full verification: 337 tests, 0 failures, 0 errors, 0 skipped; one transient failure in `ZombieRoundTest.allTransformedPlayersReceiveOneZombieVictoryResult` passed on retry. The packaged Linux server then passed the complete TCP/UDP listener smoke test.
 
 ## No false completion claims
 
