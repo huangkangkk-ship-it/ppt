@@ -49,6 +49,19 @@ jobs:
           PY
           cd ..
           ls -lh build/original-resources/PPT-Original-Character-Effects.zip
+      - name: Probe original resource formats without modifying assets
+        run: |
+          python3 tools/probe_original_assets.py --resource resource --output build/original-assets/asset-probe.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("build/original-assets/asset-probe.json").read_text())
+          assert report["original_assets_untouched"] is True
+          assert len(report["samples"]) == 9
+          assert all(x.get("matches_manifest") is True for x in report["samples"] if x.get("matches_manifest") is not None)
+          assert any(x.get("container", {}).get("signature") == "PACK0001" for x in report["samples"])
+          print("Original asset integrity and PACK0001 block checks passed")
+          PY
       - name: Check embedded JavaScript syntax
         run: |
           python3 - <<'PY'
@@ -84,5 +97,13 @@ jobs:
         with:
           name: PPT-Web-Offline
           path: PPT-Web-Offline.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload original asset format report
+        uses: actions/upload-artifact@v4
+        with:
+          name: PPT-Original-Asset-Format-Report
+          path: build/original-assets/asset-probe.json
           if-no-files-found: error
           retention-days: 30
