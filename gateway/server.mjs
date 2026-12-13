@@ -11,7 +11,7 @@ const rooms = new Map();
 const clients = new Set();
 
 function cleanText(value, max) {
-  return String(value ?? "").replace(/[\\u0000-\\u001f\\u007f]/g, "").trim().slice(0, max);
+  return String(value ?? "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, max);
 }
 function send(ws, type, data = {}) {
   if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type, ...data }));
@@ -158,7 +158,7 @@ export function createLobbyServer() {
   const wss = new WebSocketServer({ noServer: true, maxPayload: 16 * 1024 });
   server.on("upgrade", (req, socket, head) => {
     if (req.url !== "/ws" || (ALLOWED_ORIGIN && req.headers.origin !== ALLOWED_ORIGIN)) {
-      socket.write("HTTP/1.1 403 Forbidden\\r\\n\\r\\n");
+      socket.write("HTTP/1.1 403 Forbidden\r\n\r\n");
       socket.destroy();
       return;
     }
